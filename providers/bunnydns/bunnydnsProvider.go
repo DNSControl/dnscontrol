@@ -15,6 +15,8 @@ type bunnydnsProvider struct {
 	zonesMu  sync.Mutex
 	zones    map[string]*zone
 	observer providers.ConversionObserver
+	scripts  map[int64]*script // script ID -> script, lazily loaded
+	codes    map[int64]string  // script ID -> code, lazily loaded
 }
 
 func (b *bunnydnsProvider) SetConversionObserver(observer providers.ConversionObserver) {
@@ -30,6 +32,7 @@ func init() {
 			"ALIAS:Can:Bunny flattens CNAME records into A/AAAA records dynamically",
 			"BUNNY_DNS_PZ",
 			"BUNNY_DNS_RDR",
+			"BUNNY_DNS_SCRIPT",
 			"HTTPS",
 			"PTR",
 			"SVCB",

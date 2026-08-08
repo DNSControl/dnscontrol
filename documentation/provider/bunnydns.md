@@ -160,7 +160,7 @@ If a domain does not exist in your Bunny account, DNSControl will automatically 
 ## Custom record types
 
 DNSControl supports only the custom record types listed below for Bunny DNS. Other Bunny-specific types
-(such as Script or Flatten) are not supported and will be ignored by DNSControl and left as-is.
+(such as Flatten) are not supported and will be ignored by DNSControl and left as-is.
 
 ### Redirect
 
@@ -179,6 +179,16 @@ You can configure Bunny's Pull Zone type with `BUNNY_DNS_PZ`. The target is the 
 {% code title="dnsconfig.js" %}
 ```javascript
     BUNNY_DNS_PZ("@", 12345),
+```
+{% endcode %}
+
+### Script
+
+You can configure Bunny's Script type with `BUNNY_DNS_SCRIPT`. The target is the script code, which DNSControl deploys to Bunny via the Edge Scripting API. The script is named `dnscontrol-<full domain and subdomain>` (e.g. `dnscontrol-cdn.example.com` for a record at `cdn.example.com`) and is matched by that name on subsequent runs, so the code is updated in place when it changes. When the record is deleted, the script is deleted as well. Scripts not created by DNSControl are never modified or deleted.
+
+{% code title="dnsconfig.js" %}
+```javascript
+    BUNNY_DNS_SCRIPT("cdn", "export default { async fetch() { return new Response('hello'); } };"),
 ```
 {% endcode %}
 
@@ -202,5 +212,5 @@ You can configure Bunny's Pull Zone type with `BUNNY_DNS_PZ`. The target is the 
   - [get-zones](../commands/get-zones.md): ✅
   - [AUTODNSSEC](../language-reference/domain-modifiers/AUTODNSSEC_ON.md): ✅
 - Supported Record Types
-  - [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [BUNNY_DNS_PZ](../language-reference/domain-modifiers/BUNNY_DNS_PZ.md) [BUNNY_DNS_RDR](../language-reference/domain-modifiers/BUNNY_DNS_RDR.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SVCB](../language-reference/domain-modifiers/SVCB.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
+  - [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [BUNNY_DNS_PZ](../language-reference/domain-modifiers/BUNNY_DNS_PZ.md) [BUNNY_DNS_RDR](../language-reference/domain-modifiers/BUNNY_DNS_RDR.md) [BUNNY_DNS_SCRIPT](../language-reference/domain-modifiers/BUNNY_DNS_SCRIPT.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SVCB](../language-reference/domain-modifiers/SVCB.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 <!-- provider-features-end -->
