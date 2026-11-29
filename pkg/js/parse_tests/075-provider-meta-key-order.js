@@ -21,7 +21,11 @@ D("example.com", REG, DnsProvider(DNS),
     A("@", "192.0.2.1"),
 );
 D("example.org", REG, SERVICE("dns2", 2, {
-        settings: { url: "https://example.com/?a=1&b=2", count: 2026112901, ratio: 1.50 },
+        settings: {
+            url: "https://example.com/?a=1&b=2",
+            count: 2026112901,
+            ratio: 1.50
+        },
         another: "value",
     }),
     A("@", "192.0.2.2"),
