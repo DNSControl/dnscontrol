@@ -329,18 +329,15 @@ func makeTests() []*TestGroup {
 
 		testgroup("HTTPS-Ech",
 			not(
-				"SAKURACLOUD", // NB(tlim): rejectif code is broken.
-				// Last tested in 2025-12-04. Turns out that Vercel implements an unknown validation
-				// on the `ech` parameter, and our dummy base64 string are being rejected with:
-				//
-				// Invalid base64 string: [our base64] (key: ech)
-				//
-				// Since Vercel's validation process is unknown and not documented, we can't implement
-				// a rejectif within auditrecord to reject them statically.
-				//
-				// Let's just ignore ECH test for Vercel for now.
-				"VERCEL",
-				"HEDNS", // BUG: https://github.com/DNSControl/dnscontrol/issues/4328
+			//"SAKURACLOUD", // NB(tlim): rejectif code is broken.
+			// Last tested in 2025-12-04. Turns out that Vercel implements an unknown validation
+			// on the `ech` parameter, and our dummy base64 string are being rejected with:
+			//
+			// Invalid base64 string: [our base64] (key: ech)
+			//
+			// Since Vercel's validation process is unknown and not documented, we can't implement
+			// a rejectif within auditrecord to reject them statically.
+			//
 			),
 			tc("Start",
 				tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2,h3" port="999"`)),
@@ -370,18 +367,16 @@ func makeTests() []*TestGroup {
 
 		testgroup("SVCB-Ech",
 			not(
-				"SAKURACLOUD", // NB(tlim): rejectif code is broken.
-				// Last tested in 2025-12-04. Turns out that Vercel implements an unknown validation
-				// on the `ech` parameter, and our dummy base64 string are being rejected with:
-				//
-				// Invalid base64 string: [our base64] (key: ech)
-				//
-				// Since Vercel's validation process is unknown and not documented, we can't implement
-				// a rejectif within auditrecord to reject them statically.
-				//
-				// Let's just ignore ECH test for Vercel for now.
-				"VERCEL",
-				"HEDNS", // BUG: https://github.com/DNSControl/dnscontrol/issues/4328
+			//"SAKURACLOUD", // NB(tlim): rejectif code is broken.
+			// Last tested in 2025-12-04. Turns out that Vercel implements an unknown validation
+			// on the `ech` parameter, and our dummy base64 string are being rejected with:
+			//
+			// Invalid base64 string: [our base64] (key: ech)
+			//
+			// Since Vercel's validation process is unknown and not documented, we can't implement
+			// a rejectif within auditrecord to reject them statically.
+			//
+			// Let's just ignore ECH test for Vercel for now.
 			),
 			tc("Start",
 				tr("@", dnsv2.TypeSVCB, `3 example.com. alpn="h2,h3" port="999"`)),
