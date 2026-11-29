@@ -20,12 +20,13 @@ builds:
         goarch: "386"
     ldflags:
       - -linkmode=internal -s -w
-      - -X github.com/DNSControl/dnscontrol/v4/pkg/version.version={{ .Version }}
-before:
-  hooks:
-    - go fmt ./...
-    - go mod tidy
-    - go generate ./...
+      - -X github.com/DNSControl/dnscontrol/v5/pkg/version.version={{ .Version }}
+# No "before" hooks (go fmt / go mod tidy / go generate). The "PR: Check
+# git status" workflow already runs all of those on every PR and fails if
+# they change any tracked file, so main is always clean. Running them here
+# only cost ~2.5 minutes per release, and since GoReleaser validates the git
+# state *before* running hooks, a hook that did change something would have
+# silently produced a release built from a modified tree.
 changelog:
   sort: asc
   use: github

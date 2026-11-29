@@ -99,6 +99,16 @@ gh pr create --base main --title "Release $VERSION" --body ""
    - **skip_longtest** (optional, default off): **danger** — skips the full `longtest` integration gate. Use only for an emergency release or when the suite is known-broken. When set, the run is loudly annotated and the job summary records that tests were skipped. (`preflight` still runs, so an invalid version or an existing tag still blocks the release.)
 4. Click **Run workflow**.
 
+{% hint style="info" %}
+**Build speed:** the release restores a build cache written by
+**"RELEASE: Warm build cache"** (`release_cache_warm.yml`), which runs every
+few days and whenever `go.mod`/`go.sum` change on `main`. With a warm cache
+the GoReleaser build takes a few minutes; without one (evicted, or a new Go
+version just shipped) it compiles all 8 targets from scratch, about 20
+minutes. If it has been a while, or Go just had a release, run that workflow
+by hand first.
+{% endhint %}
+
 The workflow then, in order:
 
 1. **preflight** — validates the version; refuses if the tag already exists.

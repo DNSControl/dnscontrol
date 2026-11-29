@@ -193,15 +193,39 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # setup-go's built-in cache is off: it restored the ~3 GB cache written
+      # by the PR workflows (2.5 minutes), whose objects don't match the
+      # CGO_ENABLED=0 cross-compiles GoReleaser does, so it saved nothing.
+      # The dedicated release cache below is used instead.
       - name: Set up Go
+        id: setup-go
         uses: actions/setup-go@v7
         with:
           go-version: "stable"
+          cache: false
 
-      # Stringer is needed because .goreleaser includes "go generate ./..."
-      - name: Install stringer
-        run: |
-          go install golang.org/x/tools/cmd/stringer@latest
+      # Restore the GoReleaser build cache (compiled packages for every
+      # release target, plus the module cache). Without it, every release
+      # compiles all 8 targets from scratch: ~20 minutes on a 4-core runner.
+      # With it, only packages changed since the cache was written are
+      # recompiled.
+      #
+      # RESTORE ONLY: this job never writes a cache. The cache is written
+      # solely by release_cache_warm.yml, which runs only on main and builds
+      # merged code. PR workflows cannot write caches visible to main, so a
+      # PR cannot poison what a release restores. If the cache is missing
+      # (evicted after 7 days unused, or a new Go version), the build is
+      # just slow, as before. The key format must match
+      # release_cache_warm.yml.
+      - name: Restore GoReleaser build cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: goreleaser-${{ runner.os }}-go${{ steps.setup-go.outputs.go-version }}-${{ hashFiles('go.sum') }}
+          restore-keys: |
+            goreleaser-${{ runner.os }}-go${{ steps.setup-go.outputs.go-version }}-
 
       # Compute the changelog's current/previous tags ourselves.
       #
