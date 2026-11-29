@@ -1,6 +1,7 @@
 package js
 
 import (
+	"bytes"
 	_ "embed" // Used to embed helpers.js in the binary.
 	"encoding/json"
 	"errors"
@@ -168,6 +169,9 @@ func executeJavascript(name string, script []byte, devMode bool, variables map[s
 	if err = json.Unmarshal([]byte(value.String()), conf); err != nil {
 		return nil, err
 	}
+	if err := sortMetadataKeys(conf); err != nil {
+		return nil, err
+	}
 
 	// dc.Name and related fields are not populated when the DomainConfig is created from dnsconfig.js.  We need to populate them here.
 	// This includes IDN processing, setting up Tags, stripping the "!tag" from .Name, and more.
@@ -185,6 +189,54 @@ func executeJavascript(name string, script []byte, devMode bool, variables map[s
 	}
 
 	return conf, nil
+}
+
+// sortMetadataKeys sorts the object keys in the provider metadata that
+// conf keeps as raw JSON. otto, the JavaScript engine DNSControl used
+// before sobek, wrote object keys in sorted order; sobek writes them in the
+// order the config declares them, as JavaScript requires. Sorting keeps
+// the IR (e.g. "print-ir" output) the same as before.
+func sortMetadataKeys(conf *models.DNSConfig) error {
+	var err error
+	for _, r := range conf.Registrars {
+		if r.Metadata, err = sortJSONKeys(r.Metadata); err != nil {
+			return fmt.Errorf("registrar %s: %w", r.Name, err)
+		}
+	}
+	for _, p := range conf.DNSProviders {
+		if p.Metadata, err = sortJSONKeys(p.Metadata); err != nil {
+			return fmt.Errorf("DNS provider %s: %w", p.Name, err)
+		}
+	}
+	for _, dc := range conf.Domains {
+		for name, meta := range dc.DNSProviderMetadata {
+			if dc.DNSProviderMetadata[name], err = sortJSONKeys(meta); err != nil {
+				return fmt.Errorf("domain %s, DNS provider %s: %w", dc.Name, name, err)
+			}
+		}
+	}
+	return nil
+}
+
+// sortJSONKeys returns raw with the keys of every object sorted. Numbers
+// keep their exact text, and characters such as "&" are not escaped.
+func sortJSONKeys(raw json.RawMessage) (json.RawMessage, error) {
+	if len(raw) == 0 {
+		return raw, nil
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var v any
+	if err := dec.Decode(&v); err != nil {
+		return nil, err
+	}
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(v); err != nil { // Maps are encoded with sorted keys.
+		return nil, err
+	}
+	return bytes.TrimRight(buf.Bytes(), "\n"), nil
 }
 
 // GetHelpers returns the contents of helpers.js, or the embedded version.
