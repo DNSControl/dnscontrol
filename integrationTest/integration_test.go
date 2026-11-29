@@ -329,15 +329,7 @@ func makeTests() []*TestGroup {
 
 		testgroup("HTTPS-Ech",
 			not(
-			//"SAKURACLOUD", // NB(tlim): rejectif code is broken.
-			// Last tested in 2025-12-04. Turns out that Vercel implements an unknown validation
-			// on the `ech` parameter, and our dummy base64 string are being rejected with:
-			//
-			// Invalid base64 string: [our base64] (key: ech)
-			//
-			// Since Vercel's validation process is unknown and not documented, we can't implement
-			// a rejectif within auditrecord to reject them statically.
-			//
+				"SAKURACLOUD", // Provider rejects target with "example" in name.
 			),
 			tc("Start",
 				tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2,h3" port="999"`)),
@@ -346,7 +338,7 @@ func makeTests() []*TestGroup {
 			// Some providers (e.g. NAMEOCEAN) reject ech values that don't parse.
 			tc("Add an ECH key",
 				tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2,h3" port="999" ech="AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA=="`)),
-			// ech=1000 is the normalized sentinel produced by ech=IGNORE.
+			// ech=1000 is the sentinel produced by ech=IGNORE.
 			tc("IGNORE ECH",
 				tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2,h3" port="999" ech="1000"`)).ExpectNoChanges(),
 			tc("Ignore the ECH key while changing other values",
@@ -367,16 +359,7 @@ func makeTests() []*TestGroup {
 
 		testgroup("SVCB-Ech",
 			not(
-			//"SAKURACLOUD", // NB(tlim): rejectif code is broken.
-			// Last tested in 2025-12-04. Turns out that Vercel implements an unknown validation
-			// on the `ech` parameter, and our dummy base64 string are being rejected with:
-			//
-			// Invalid base64 string: [our base64] (key: ech)
-			//
-			// Since Vercel's validation process is unknown and not documented, we can't implement
-			// a rejectif within auditrecord to reject them statically.
-			//
-			// Let's just ignore ECH test for Vercel for now.
+				"SAKURACLOUD", // Provider rejects target with "example" in name.
 			),
 			tc("Start",
 				tr("@", dnsv2.TypeSVCB, `3 example.com. alpn="h2,h3" port="999"`)),
