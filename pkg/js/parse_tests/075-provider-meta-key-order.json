@@ -1,18 +1,6 @@
 {
-  "registrars": [
-    {
-      "name": "reg",
-      "type": "NONE",
-      "meta": {
-        "apple": "a",
-        "zebra": "z"
-      }
-    }
-  ],
   "dns_providers": [
     {
-      "name": "dns",
-      "type": "BIND",
       "meta": {
         "default_ns": [
           "ns2.example.com.",
@@ -26,7 +14,9 @@
           "refresh": 3600,
           "retry": 600
         }
-      }
+      },
+      "name": "dns",
+      "type": "BIND"
     },
     {
       "name": "dns2",
@@ -35,54 +25,64 @@
   ],
   "domains": [
     {
-      "name": "example.com",
-      "uniquename": "example.com",
-      "registrar": "reg",
       "dnsProviders": {
         "dns": -1
       },
+      "name": "example.com",
       "records": [
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "@",
-          "name_unicode": "@",
           "comparablev3": "192.0.2.1",
           "filepos": "[line:21:5]",
-          "rdata": "192.0.2.1"
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "192.0.2.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "reg",
+      "uniquename": "example.com"
     },
     {
-      "name": "example.org",
-      "uniquename": "example.org",
-      "registrar": "reg",
-      "dnsProviders": {
-        "dns2": 2
-      },
       "dnsProviderMetadata": {
         "dns2": {
           "another": "value",
           "settings": {
             "count": 2026112901,
             "ratio": 1.5,
-            "url": "https://example.com/?a=1\u0026b=2"
+            "url": "https://example.com/?a=1&b=2"
           }
         }
       },
+      "dnsProviders": {
+        "dns2": 2
+      },
+      "name": "example.org",
       "records": [
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
+          "comparablev3": "192.0.2.2",
+          "filepos": "[line:31:5]",
           "name": "@",
           "name_unicode": "@",
-          "comparablev3": "192.0.2.2",
-          "filepos": "[line:27:5]",
-          "rdata": "192.0.2.2"
+          "rdata": "192.0.2.2",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "reg",
+      "uniquename": "example.org"
+    }
+  ],
+  "registrars": [
+    {
+      "meta": {
+        "apple": "a",
+        "zebra": "z"
+      },
+      "name": "reg",
+      "type": "NONE"
     }
   ]
 }
