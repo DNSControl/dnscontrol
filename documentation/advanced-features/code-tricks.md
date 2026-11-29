@@ -88,21 +88,37 @@ Solution 2: Use a loop. (Note: See caveats below.)
 {% code title="dnsconfig.js" %}
 ```javascript
 // The domains are parked. Use the exact same records for each.
-_.each(
-  [
-    "example1.tld",
-    "example2.tld",
-    "example3.tld",
-  ],
-  function (d) {
-    D(d, REGISTRAR("namecom"), SERVICE("my_dns_provider"),
-       A("@", "10.2.3.4"),
-       CNAME("www", "@"),
-    );
-  }
-);
+[
+  "example1.tld",
+  "example2.tld",
+  "example3.tld",
+].forEach(function (d) {
+  D(d, REGISTRAR("namecom"), SERVICE("my_dns_provider"),
+     A("@", "10.2.3.4"),
+     CNAME("www", "@"),
+  );
+});
 ```
 {% endcode %}
+
+## Replacing underscore.js
+
+`dnsconfig.js` has always been able to use [underscore.js](https://underscorejs.org/) as `_` (for example, `_.each(...)`). This is deprecated: DNSControl prints a warning when a configuration uses `_`, and `_` will be removed in a release on or after 2028-11-29. Plain JavaScript does the same jobs:
+
+| underscore.js | Plain JavaScript |
+|---|---|
+| `_.each(list, fn)` | `list.forEach(fn)` |
+| `_.map(list, fn)` | `list.map(fn)` |
+| `_.filter(list, fn)` | `list.filter(fn)` |
+| `_.contains(list, x)` | `list.includes(x)` |
+| `_.keys(obj)` | `Object.keys(obj)` |
+| `_.values(obj)` | `Object.values(obj)` |
+| `_.extend(obj, other)` | `Object.assign(obj, other)` |
+| `_.isArray(x)` | `Array.isArray(x)` |
+| `_.isString(x)` | `typeof x === "string"` |
+| `_.isNumber(x)` | `typeof x === "number"` |
+| `_.isFunction(x)` | `typeof x === "function"` |
+| `_.uniq(list)` | `[...new Set(list)]` |
 
 ## Caveats about getting too fancy
 

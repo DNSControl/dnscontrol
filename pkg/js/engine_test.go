@@ -9,6 +9,7 @@ package js
 // any position information, since those depend on the engine.
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -537,4 +538,35 @@ func TestMetadataKeysSorted(t *testing.T) {
 	testifyrequire.Equal(t,
 		`{"another":"value","settings":{"count":2026112901,"ratio":1.5,"url":"https://example.com/?a=1&b=2"}}`,
 		string(conf.Domains[1].DNSProviderMetadata["dns2"]))
+}
+
+// TestUnderscoreDeprecationWarning checks that using _ prints one warning
+// per run, and that configs that don't use _ print none.
+func TestUnderscoreDeprecationWarning(t *testing.T) {
+	tests := []struct {
+		desc, script string
+		warnings     int
+	}{
+		{"not used", `D("x.com", "none", TXT("@", "ok"));`, 0},
+		{"typeof does not count", `D("x.com", "none", TXT("@", typeof _));`, 0},
+		{"helpers alone do not count", `D("x.com", "none", A("@", "1.2.3.4", TTL("1h")), SPF_BUILDER({label: "@", parts: ["v=spf1", "-all"]}));`, 0},
+		{"property", `var n = _.map([1, 2], function (x) { return x; }).length; D("x.com", "none", TXT("@", "" + n));`, 1},
+		{"called", `var n = _([1, 2]).size(); D("x.com", "none", TXT("@", "" + n));`, 1},
+		{"many uses warn once", `_.each([1, 2, 3], function () { _.isString("x"); }); D("x.com", "none", TXT("@", "" + _.keys({a: 1})));`, 1},
+		{"in a callback", `setTimeout(function () { D("x.com", "none", TXT("@", _.first(["a"]))); }, 1);`, 1},
+	}
+	for _, tst := range tests {
+		t.Run(tst.desc, func(t *testing.T) {
+			var out bytes.Buffer
+			previous := warningWriter
+			warningWriter = &out
+			t.Cleanup(func() { warningWriter = previous })
+
+			runTXT(t, tst.script)
+			testifyrequire.Equal(t, tst.warnings, strings.Count(out.String(), "WARNING: dnsconfig.js uses _ (underscore.js), which is deprecated"), "output: %q", out.String())
+			if tst.warnings > 0 {
+				testifyrequire.Contains(t, out.String(), "2028-11-29")
+			}
+		})
+	}
 }

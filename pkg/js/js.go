@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"os"
@@ -26,10 +27,47 @@ var helpersJsStatic string
 var helpersJsFileName = "pkg/js/helpers.js"
 
 // underscore.js has always been available to dnsconfig.js as "_".
-// helpers.js does not use it.
+// helpers.js does not use it. It is deprecated; see
+// https://github.com/DNSControl/dnscontrol/issues/5142
 //
 //go:embed underscore-min.js
 var underscoreJs string
+
+// warningWriter is where engine deprecation warnings go. It is stderr, not
+// the printer (stdout), so that "print-ir > ir.json" still writes JSON.
+var warningWriter io.Writer = os.Stderr
+
+// underscoreWarning is printed (once per run) when a config uses "_".
+const underscoreWarning = "WARNING: dnsconfig.js uses _ (underscore.js), which is deprecated and will be removed in a release on or after 2028-11-29. " +
+	"Use plain JavaScript instead; see https://docs.dnscontrol.org/advanced-features/code-tricks\n"
+
+// deprecateUnderscore replaces the global "_" with a Proxy for it that
+// calls warn the first time "_" is used: a property is read (as in
+// _.each), or "_" is called (as in _(list)). typeof _ does not count.
+const deprecateUnderscore = `(function (warn) {
+    var real = globalThis._;
+    var warned = false;
+    function use() {
+        if (!warned) {
+            warned = true;
+            warn();
+        }
+    }
+    globalThis._ = new Proxy(real, {
+        get: function (target, key, receiver) {
+            use();
+            return Reflect.get(target, key, receiver);
+        },
+        apply: function (target, self, args) {
+            use();
+            return Reflect.apply(target, self, args);
+        },
+        construct: function (target, args, newTarget) {
+            use();
+            return Reflect.construct(target, args, newTarget);
+        },
+    });
+})`
 
 // currentDirectory is the current directory as used by require().
 // This is used to emulate nodejs-style require() directory handling.
@@ -131,6 +169,9 @@ func executeJavascript(name string, script []byte, devMode bool, variables map[s
 	}
 
 	if _, err := r.run("underscore-min.js", underscoreJs); err != nil {
+		return nil, err
+	}
+	if err := r.deprecateUnderscore(); err != nil {
 		return nil, err
 	}
 
@@ -448,6 +489,24 @@ func (r *jsRuntime) jsPanic(call sobek.FunctionCall) sobek.Value {
 
 	// Won't be actually executed
 	return sobek.Undefined()
+}
+
+// deprecateUnderscore makes the first use of "_" print underscoreWarning.
+func (r *jsRuntime) deprecateUnderscore() error {
+	v, err := r.run("deprecate-underscore.js", deprecateUnderscore)
+	if err != nil {
+		return err
+	}
+	install, ok := sobek.AssertFunction(v)
+	if !ok {
+		return errors.New("deprecate-underscore.js did not return a function")
+	}
+	warn := func(sobek.FunctionCall) sobek.Value {
+		fmt.Fprint(warningWriter, underscoreWarning)
+		return sobek.Undefined()
+	}
+	_, err = install(sobek.Undefined(), r.vm.ToValue(warn))
+	return err
 }
 
 // throw raises a JavaScript Error with message str.
