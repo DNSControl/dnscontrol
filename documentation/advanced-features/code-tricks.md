@@ -112,7 +112,7 @@ However, we don't recommend you get too fancy.
 
 *A new JS interpreter may break your code:*
 
-Some day we may change from the [Otto JS interpreter](https://github.com/robertkrimen/otto) to something else. This may break your configuration if you depend on unusual or obscure behavior of Otto.
+DNSControl runs `dnsconfig.js` with the [sobek JavaScript engine](https://github.com/grafana/sobek). (Earlier releases used [Otto](https://github.com/robertkrimen/otto).) If we change interpreters again, configurations that depend on unusual or obscure behavior of the interpreter may break.
 
 Loops and macros are fine. Just don't get too fancy.
 

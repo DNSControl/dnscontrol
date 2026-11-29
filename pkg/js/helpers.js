@@ -472,7 +472,7 @@ function stringToDuration(v) {
     if (matches == null) {
         throw v + " is not a valid duration string";
     }
-    unit = "s";
+    var unit = "s";
     if (matches[2]) {
         unit = matches[2];
     }
@@ -809,166 +809,6 @@ function parseDMMCoordinatesString(inputString) {
         lati: lati,
         long: long,
     };
-}
-
-// builds a uint8 with 4 bit mantissa, 4 bit exponent from a float.
-function getENotationInt(x) {
-    /*
-       9000000000cm = 9e9 == 153 (9^4 + 9) or 9<<4 + 9
-       800000000cm = 8e8 == 136 (8^4 + 8) or 8<<4 + 8
-       70000000cm = 7e7 == 119 (7^4 + 7) or 7<<4 + 7
-       6000000cm = 6e6 == 102 (6^4 + 6) or 6<<4 + 6
-       1000000cm = 1e6 == 22 (1^4 + 6) or 1<<4 + 6
-       500000cm = 5e5 == 85 (5^4 + 5) or 5<<4 + 5
-       40000cm = 4e4 == 68 (4^4 + 4) or 4<<4 + 4
-       3000cm = 3e3 == 51 (3^4 + 3) or 3<<4 + 3
-       1000cm = 1e3 == 19 (1^4 + 3) or 1<<4 + 1
-       200cm = 2e2 == 34 (2^4 + 2) or 2<<4 + 2
-       10cm = 1e1 == 17 (1^4 + 1) or 1<<4 + 1
-       1cm = 1e0 == 16 (1^4 + 0) or 0<<4 + 0
-       0cm = 0e0 == 0
-    */
-    size = x * 100; // get cm value
-
-    // Convert the number to scientific notation
-    var exp = Math.floor(Math.log10(size)); // Get the exponent (base 10)
-    var mantissa = size / Math.pow(10, exp); // Normalize mantissa
-
-    // Normalize the mantissa to fit into 4 bits (between 0 and 15)
-    while (mantissa < 1 && exp > 0) {
-        mantissa *= 10;
-        exp -= 1;
-    }
-
-    /* Four-bit values greater than 9 are undefined, as are values with a base
-    of zero and a non-zero exponent.
-    */
-
-    // Ensure mantissa and exponent are within 4-bit range (0-15) but no greater than 9
-    mantissa = Math.floor(mantissa); // We truncate decimals
-    if (mantissa > 9) {
-        mantissa = 9; // Cap mantissa at 9
-    }
-    if (exp < 0) {
-        exp = 0; // We cap negative exponents at 0
-    } else if (exp > 9) {
-        exp = 9; // Cap exponent at 9
-    }
-    // convert it to 4bit:4bit uint8
-    m_e = (mantissa << 4) | (exp & 0xf);
-    return m_e;
-}
-
-// Checks LOC parameters and if all is well, renders them into a 'target' string.
-// The LOC record has no target string parameter. It only renders one via String().
-function locStringBuilder(record, args) {
-    record.name = args.name;
-
-    // technically, we don't need this part to build the text target, but
-    // it is a good sanity check to compare with later on down the chain
-    // when you're in the weeds with maths.
-    // Tests depend on it being present. Changes here must reflect in tests.
-    nsstring = "";
-    ewstring = "";
-    precisionbuffer = "";
-    ns = args.ns.toUpperCase();
-    ew = args.ew.toUpperCase();
-
-    // Handle N/S coords - can use also s1.toFixed(3)
-    nsstring =
-        args.d1.toString() +
-        " " +
-        args.m1.toString() +
-        " " +
-        args.s1.toString() +
-        " ";
-    var nsmatches = args.ns.match(/^([NnSs])$/);
-    if (nsmatches == null) {
-        throw v + " is not a valid latitude modifier";
-    } else {
-        nsstring += ns + " ";
-    }
-    // Handle E/W coords - can use also s2.toFixed(3)
-    ewstring =
-        args.d2.toString() +
-        " " +
-        args.m2.toString() +
-        " " +
-        args.s2.toString() +
-        " ";
-    var nsmatches = args.ew.match(/^([EeWw])$/);
-    if (nsmatches == null) {
-        throw v + " is not a valid longitude modifier";
-    } else {
-        ewstring += ew + " ";
-    }
-
-    // handle altitude, size, horizontal precision, vertical precision
-    // alt -100000.00 .. 42849672.95m
-    // size, horizontal precision, vertical precision 0 .. 90000000.00m
-    precisionbuffer =
-        (args.alt < -100000
-            ? -100000
-            : args.alt > 42849672.95
-              ? 42849672.95
-              : args.alt.toString()) + "m";
-    precisionbuffer +=
-        " " +
-        (args.siz > 90000000
-            ? 90000000
-            : args.siz < 0
-              ? 0
-              : args.siz.toString()) +
-        "m";
-    precisionbuffer +=
-        " " +
-        (args.hp > 90000000 ? 90000000 : args.hp < 0 ? 0 : args.hp.toString()) +
-        "m";
-    precisionbuffer +=
-        " " +
-        (args.vp > 90000000 ? 90000000 : args.vp < 0 ? 0 : args.vp.toString()) +
-        "m";
-
-    record.target = nsstring + ewstring + precisionbuffer;
-
-    return record;
-}
-
-// Renders LOC type internal properties from D˚M'S" parameters.
-// Change anything here at your peril.
-function locDMSBuilder(record, args) {
-    LOCEquator = Math.pow(2, 31); // RFC 1876, Section 2.
-    LOCPrimeMeridian = Math.pow(2, 31); // RFC 1876, Section 2.
-    LOCHours = 60 * 1000;
-    LOCDegrees = 60 * LOCHours;
-    LOCAltitudeBase = 100000;
-
-    lat = args.d1 * LOCDegrees + args.m1 * LOCHours + args.s1 * 1000;
-    lon = args.d2 * LOCDegrees + args.m2 * LOCHours + args.s2 * 1000;
-    if (ns == "N") record.loclatitude = LOCEquator + lat;
-    // S
-    else record.loclatitude = LOCEquator - lat;
-    if (ew == "E") record.loclongitude = LOCPrimeMeridian + lon;
-    // W
-    else record.loclongitude = LOCPrimeMeridian - lon;
-    // Altitude
-    record.localtitude = parseInt((args.alt + LOCAltitudeBase) * 100);
-    // 'cast' altitude to fit 'uint32'
-    record.localtitude =
-        record.localtitude > 4294967295
-            ? 4294967295
-            : record.localtitude < 0
-              ? 0
-              : record.localtitude;
-    // Size
-    record.locsize = getENotationInt(args.siz);
-    // Horizontal Precision
-    m_e = args.hp;
-    record.lochorizpre = getENotationInt(args.hp);
-
-    // Vertical Precision
-    m_e = args.vp;
-    record.locvertpre = getENotationInt(args.vp);
 }
 
 // Post-validation function for LOC that checks if degrees and minutes are integers
@@ -1347,7 +1187,7 @@ function LOC_BUILDER_DD(value) {
     var lati = ConvertDDToDMS(value.x, false);
     var long = ConvertDDToDMS(value.y, true);
 
-    dms = { lati: lati, long: long };
+    var dms = { lati: lati, long: long };
 
     return LOC_builder_push(value, dms);
 }
@@ -1414,8 +1254,8 @@ function LOC_BUILDER_STR(value) {
 }
 
 function LOC_builder_push(value, dms) {
-    r = []; // The list of records to return.
-    p = {}; // The metaparameters to set on the LOC record.
+    var r = []; // The list of records to return.
+    var p = {}; // The metaparameters to set on the LOC record.
     // rawloc = "";
 
     // Generate a LOC record with the metaparameters.
@@ -1526,16 +1366,16 @@ function SPF_BUILDER(value) {
         value.raw = "_rawspf";
     }
 
-    r = []; // The list of records to return.
-    p = {}; // The metaparameters to set on the main TXT record.
-    rawspf = value.parts.join(" "); // The unaltered SPF settings.
+    var r = []; // The list of records to return.
+    var p = {}; // The metaparameters to set on the main TXT record.
+    var rawspf = value.parts.join(" "); // The unaltered SPF settings.
 
     // If flattening is requested, generate a TXT record with the raw SPF settings.
     if (value.flatten && value.flatten.length > 0) {
         p.flatten = value.flatten.join(",");
         // Only add the raw spf record if it isn't an empty string
         if (value.raw !== "") {
-            rp = {};
+            var rp = {};
             if (value.ttl) {
                 r.push(TXT(value.raw, rawspf, rp, TTL(value.ttl)));
             } else {
@@ -1616,7 +1456,7 @@ function CAA_BUILDER(value) {
     if (value.ttl) {
         CAA_TTL = TTL(value.ttl);
     }
-    r = []; // The list of records to return.
+    var r = []; // The list of records to return.
 
     if (value.iodef) {
         if (value.iodef_critical) {
@@ -2235,14 +2075,9 @@ function rawrecordBuilder(type, noLabel, optionalsFn) {
             rawArgs.push(arguments[i]);
         }
 
-        // Record which line called this record type.
-        // NB(tlim): Hopefully we can find a better way to do this in the
-        // future. Right now we're faking that there was an error just to parse
-        // out the line number. That's inefficient but I can't find anything better.
-        // This will certainly break if we change to a different Javascript interpreter.
-        // Hopefully any other interpreter will have a better way to do this.
-        var positionLines = new Error().stack.split("\n");
-        var position = positionLines[positionLines.length - 2];
+        // Record which line called this record type. _filepos() (in Go)
+        // returns the position of the outermost frame on the call stack.
+        var position = _filepos();
 
         return function (d) {
             var record = {

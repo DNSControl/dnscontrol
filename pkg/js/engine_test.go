@@ -10,6 +10,7 @@ package js
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -44,18 +45,6 @@ func resetDirectories(t *testing.T) {
 	oldCur, oldCfg := currentDirectory, configDirectory
 	currentDirectory, configDirectory = ".", ""
 	t.Cleanup(func() { currentDirectory, configDirectory = oldCur, oldCfg })
-}
-
-// skipClearTimeoutUnderRace skips tests that call clearTimeout() when the
-// race detector is on. ottoext's Loop.Remove calls Loop.Ready from a new
-// goroutine, which reads Loop.closed without a lock while Loop.Run writes
-// it (and can send on the closed channel). This goes away with the move
-// to sobek: https://github.com/DNSControl/dnscontrol/issues/5135
-func skipClearTimeoutUnderRace(t *testing.T) {
-	t.Helper()
-	if raceEnabled {
-		t.Skip("ottoext's clearTimeout has a data race; see issue 5135")
-	}
 }
 
 // enableFetch turns on fetch() for the duration of the test.
@@ -102,16 +91,12 @@ func TestTimers(t *testing.T) {
 	}
 	for _, tst := range tests {
 		t.Run(tst.desc, func(t *testing.T) {
-			if strings.Contains(tst.script, "clear") {
-				skipClearTimeoutUnderRace(t)
-			}
 			testifyrequire.Equal(t, tst.want, runTXT(t, tst.script))
 		})
 	}
 }
 
 func TestClearTimeoutLeavesNoDomain(t *testing.T) {
-	skipClearTimeoutUnderRace(t)
 	conf, err := ExecuteJavascriptString([]byte(`
 		var c = setTimeout(function () { D("y.com", "none"); }, 1);
 		clearTimeout(c);`), true, nil)
@@ -382,7 +367,9 @@ func TestBuiltinArgumentErrors(t *testing.T) {
 		{"REV no args", `REV()`, "REV takes exactly one argument"},
 		{"REV bad input", `REV("notanip")`, "not an IP address"},
 		{"REVCOMPAT no args", `REVCOMPAT()`, "REVCOMPAT takes exactly one argument"},
-		{"REVCOMPAT bad mode", `REVCOMPAT("bogus")`, "bogus"},
+		// Any error: the mode is process-wide and can be set only once, so
+		// this fails with "already set" if another test set it first.
+		{"REVCOMPAT bad mode", `REVCOMPAT("bogus")`, ""},
 		{"HASH one arg", `HASH("sha1")`, "HASH takes exactly two arguments"},
 		{"HASH bad algorithm", `HASH("md5", "x")`, "invalid algorithm md5 given"},
 		{"PANIC no args", `PANIC()`, "PANIC takes exactly one argument"},
@@ -428,4 +415,95 @@ func TestCLIVariables(t *testing.T) {
 		true, map[string]string{"myvar": "hello"})
 	testifyrequire.NoError(t, err)
 	testifyrequire.Equal(t, "hello|string", conf.Domains[0].Records[0].GetTargetTXTJoined())
+}
+
+// TestModernSyntax checks that dnsconfig.js may use ES2015+ features,
+// which otto (the previous engine, ES5 only) rejected.
+func TestModernSyntax(t *testing.T) {
+	tests := []struct{ desc, script, want string }{
+		{"let, const and arrow functions",
+			`const double = (x) => x * 2; let n = double(21); D("x.com", "none", TXT("@", "" + n));`, "42"},
+		{"template literals",
+			"const host = `www`; D(\"x.com\", \"none\", TXT(\"@\", `${host}.x.com`));", "www.x.com"},
+		{"destructuring and spread",
+			`const { a, ...rest } = { a: 1, b: 2, c: 3 }; const l = [...Object.keys(rest), a];
+			D("x.com", "none", TXT("@", l.join(",")));`, "b,c,1"},
+		{"classes",
+			`class Site { constructor(n) { this.n = n; } label() { return this.n + "-site"; } }
+			D("x.com", "none", TXT("@", new Site("a").label()));`, "a-site"},
+		{"ES2016+ library functions",
+			`D("x.com", "none", TXT("@", [[1, 2].includes(2), Object.entries({ k: 1 })[0].join("=")].join(",")));`,
+			"true,k=1"},
+		{"regex lookahead",
+			`D("x.com", "none", TXT("@", "" + /^foo(?=bar)/.test("foobar")));`, "true"},
+		{"async/await",
+			`async function main() {
+				const v = await new Promise((resolve) => setTimeout(() => resolve("later"), 1));
+				D("x.com", "none", TXT("@", v));
+			}
+			main();`, "later"},
+	}
+	for _, tst := range tests {
+		t.Run(tst.desc, func(t *testing.T) {
+			testifyrequire.Equal(t, tst.want, runTXT(t, tst.script))
+		})
+	}
+}
+
+// TestFilePos checks the filepos recorded for each record: where the
+// outermost frame on the stack was when the record was made. For a record
+// made in a helper function, that is the call to the helper.
+func TestFilePos(t *testing.T) {
+	conf, err := ExecuteJavascriptString([]byte(`function mk() { return A("b", "1.2.3.5"); }
+D("x.com", "none",
+  A("a", "1.2.3.4"),
+  mk()
+);
+setTimeout(function () {
+  D_EXTEND("x.com",   CNAME("c", "a"));
+}, 1);
+`), true, nil)
+	testifyrequire.NoError(t, err)
+	got := map[string]string{}
+	for _, r := range conf.Domains[0].Records {
+		got[r.Name] = r.FilePos
+	}
+	testifyrequire.Equal(t, map[string]string{
+		"a": "[line:3:3]",
+		"b": "[line:4:3]", // The call to mk().
+		// In a callback, the outermost frame is the callback. (otto
+		// reported "<unknown>" here.)
+		"c": "[line:7:23]",
+	}, got)
+}
+
+// TestErrorsNameTheFile checks that errors say which file they are in.
+func TestErrorsNameTheFile(t *testing.T) {
+	dir := t.TempDir()
+	testifyrequire.NoError(t, os.WriteFile(dir+"/lib.js", []byte("var x = 1;\nthrow new Error(\"lib failed\");\n"), 0o644))
+	testifyrequire.NoError(t, os.WriteFile(dir+"/dnsconfig.js", []byte("require(\"./lib.js\");\n"), 0o644))
+	testifyrequire.NoError(t, os.WriteFile(dir+"/syntax.js", []byte("D(\"x.com\", \"none\"\n"), 0o644))
+
+	_, err := ExecuteJavaScript(dir+"/dnsconfig.js", false, nil)
+	testifyrequire.ErrorContains(t, err, "lib failed")
+	testifyrequire.ErrorContains(t, err, "lib.js:2")
+
+	_, err = ExecuteJavaScript(dir+"/syntax.js", false, nil)
+	testifyrequire.ErrorContains(t, err, "syntax.js")
+}
+
+func TestCleanJSError(t *testing.T) {
+	tests := []struct{ in, want string }{
+		{"ReferenceError: AA is not defined at dnsconfig.js:2:25(12)", "ReferenceError: AA is not defined at dnsconfig.js:2:25"},
+		{"SyntaxError: SyntaxError: Unexpected end of input at x.js:4:1", "SyntaxError: Unexpected end of input at x.js:4:1"},
+		{"Error: no such file at github.com/DNSControl/dnscontrol/v5/pkg/js.(*jsRuntime).require-fm (native)", "Error: no such file"},
+		{"plain message", "plain message"},
+	}
+	for _, tst := range tests {
+		got := cleanJSError(errors.New(tst.in))
+		testifyrequire.Equal(t, tst.want, got.Error())
+	}
+	// The original error stays available.
+	orig := errors.New("x at a.js:1:1(3)")
+	testifyrequire.ErrorIs(t, cleanJSError(orig), orig)
 }
