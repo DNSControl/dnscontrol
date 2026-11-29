@@ -507,3 +507,34 @@ func TestCleanJSError(t *testing.T) {
 	orig := errors.New("x at a.js:1:1(3)")
 	testifyrequire.ErrorIs(t, cleanJSError(orig), orig)
 }
+
+func TestSortJSONKeys(t *testing.T) {
+	tests := []struct{ in, want string }{
+		{``, ``},
+		{`{"b":1,"a":{"d":[{"z":1,"y":2}],"c":null}}`, `{"a":{"c":null,"d":[{"y":2,"z":1}]},"b":1}`},
+		// Numbers keep their text; "&" and "<" are not escaped.
+		{`{"n":2026112901,"f":1.50,"big":12345678901234567890,"u":"a&b<c"}`,
+			`{"big":12345678901234567890,"f":1.50,"n":2026112901,"u":"a&b<c"}`},
+		{`["b","a"]`, `["b","a"]`}, // Arrays keep their order.
+	}
+	for _, tst := range tests {
+		got, err := sortJSONKeys(json.RawMessage(tst.in))
+		testifyrequire.NoError(t, err)
+		testifyrequire.Equal(t, tst.want, string(got))
+	}
+}
+
+// TestMetadataKeysSorted checks the raw JSON of provider metadata, whose
+// key order TestParsedFiles cannot see (it compares decoded JSON). The keys
+// must be sorted whatever order the config (or the engine) uses.
+func TestMetadataKeysSorted(t *testing.T) {
+	conf, err := ExecuteJavaScript("pkg/js/parse_tests/075-provider-meta-key-order.js", true, nil)
+	testifyrequire.NoError(t, err)
+	testifyrequire.Equal(t, `{"apple":"a","zebra":"z"}`, string(conf.Registrars[0].Metadata))
+	testifyrequire.Equal(t,
+		`{"default_ns":["ns2.example.com.","ns1.example.com."],"default_soa":{"expire":604800,"master":"ns1.example.com.","mbox":"hostmaster.example.com.","minttl":1440,"refresh":3600,"retry":600}}`,
+		string(conf.DNSProviders[0].Metadata))
+	testifyrequire.Equal(t,
+		`{"another":"value","settings":{"count":2026112901,"ratio":1.5,"url":"https://example.com/?a=1&b=2"}}`,
+		string(conf.Domains[1].DNSProviderMetadata["dns2"]))
+}
