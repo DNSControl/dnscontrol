@@ -1,0 +1,94 @@
+name: "RELEASE: Warm build cache"
+
+# Keeps a GoReleaser build cache warm so that "RELEASE: Make release
+# candidate" (release_draft.yml) doesn't compile all 8 release targets from
+# scratch (~20 minutes on a 4-core runner). release_draft.yml only RESTORES
+# this cache; this workflow is the only writer.
+#
+# Why it runs when it does:
+#   * schedule: GitHub evicts caches not accessed for 7 days, and releases
+#     are often further apart than that. Every 5 days keeps it alive (the
+#     gap is at most 6 days across a month boundary). On an exact hit this
+#     only restores the cache, which counts as an access.
+#   * push to main touching go.mod/go.sum: a dependency bump changes the
+#     cache key, so rebuild then (cheap, since restore-keys reuses the
+#     previous cache and only the changed modules recompile).
+#   * workflow_dispatch: run it by hand right before a release if it has
+#     been a while.
+#
+# Security: this runs only on main (schedule and push run the default
+# branch), so the cache is built only from merged, trusted code. Caches
+# written by PR workflows are scoped to the PR and are never visible to
+# main, so a PR cannot plant a cache that a release restores.
+on:
+  schedule:
+    - cron: "23 5 */5 * *"
+  push:
+    branches:
+      - main
+    paths:
+      - go.mod
+      - go.sum
+      - .goreleaser.yml
+      - .github/workflows/release_cache_warm.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  warm:
+    name: Warm GoReleaser build cache
+    if: github.repository == 'DNSControl/dnscontrol' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Must match release_draft.yml: same Go version spec, no setup-go cache.
+      - name: Set up Go
+        id: setup-go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "stable"
+          cache: false
+
+      # The key format must match release_draft.yml.
+      - name: Restore GoReleaser build cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: goreleaser-${{ runner.os }}-go${{ steps.setup-go.outputs.go-version }}-${{ hashFiles('go.sum') }}
+          restore-keys: |
+            goreleaser-${{ runner.os }}-go${{ steps.setup-go.outputs.go-version }}-
+
+      # Compile every release target exactly as the release does (same
+      # .goreleaser.yml builds section, same flags, same checkout path), so
+      # the cached package objects are the ones the release will look up.
+      # Skipped on an exact hit: the restore above already refreshed it.
+      - name: Build all release targets
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: latest
+          args: build --snapshot --clean
+
+      - name: Save GoReleaser build cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: goreleaser-${{ runner.os }}-go${{ steps.setup-go.outputs.go-version }}-${{ hashFiles('go.sum') }}
