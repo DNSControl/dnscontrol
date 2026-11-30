@@ -40,9 +40,7 @@ func (*nameoceanProvider) AuditRecords(records models.Records) []error {
 
 	a.Add("TXT", rejectif.TxtLongerThan(maxTXTLength)) // Last verified 2026-11-20
 
-	errs := a.Audit(records)
-	errs = append(errs, srvOnePerLabel(records)...)
-	return errs
+	return a.Audit(records)
 }
 
 // caaFlagNotZeroOr128 rejects CAA flags other than 0 and 128 (critical).
@@ -68,25 +66,6 @@ func caaTargetHasDoubleQuotes(rc *models.RecordConfig) error {
 		return errors.New("caa target has double quotes")
 	}
 	return nil
-}
-
-// srvOnePerLabel rejects more than one SRV record at a label: NameOcean
-// stores one SRV record per name.
-func srvOnePerLabel(records models.Records) []error {
-	var errs []error
-	seen := map[string]bool{}
-	for _, rc := range records {
-		if rc.Type != "SRV" {
-			continue
-		}
-		label := rc.GetLabelFQDN()
-		if seen[label] {
-			errs = append(errs, fmt.Errorf("only one SRV record per label is supported (%s)", label))
-			continue
-		}
-		seen[label] = true
-	}
-	return errs
 }
 
 // nsTargetIsZoneApex rejects a delegation whose nameserver is the zone itself

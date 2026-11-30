@@ -67,7 +67,6 @@ NameOcean also has HTTP redirects (`REDIRECT`), which are a NameOcean feature ra
 * `DS` records are supported for delegated subdomains only. For the zone's own DNSSEC, use the NameOcean dashboard (`AUTODNSSEC_ON` is not implemented yet).
 * TXT values cannot contain double quotes, start or end with a space, or be longer than 506 characters.
 * CAA records accept the `issue`, `issuewild` and `iodef` tags, with flags `0` or `128`.
-* A label can hold only one SRV record.
 * NameOcean manages some records itself (for example the address behind an HTTP redirect and ACME challenge TXT records). They are not part of the zone document and DNSControl does not see or change them.
 
 ## Feature Summary
