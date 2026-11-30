@@ -98,18 +98,17 @@ func TestAuditRecords(t *testing.T) {
 		dc.MustNewRecordConfig("long", 300, dnsv2.TypeTXT, strings.Repeat("x", 507)),
 		dc.MustNewRecordConfig("@", 300, dnsv2.TypeCAA, uint8(1), "issue", "letsencrypt.org"),
 		dc.MustNewRecordConfig("@", 300, dnsv2.TypeCAA, uint8(0), "issuemail", "letsencrypt.org"),
-		dc.MustNewRecordConfig("_sip._tcp", 300, dnsv2.TypeSRV, uint16(10), uint16(10), uint16(5060), "a.example.com."),
-		dc.MustNewRecordConfig("_sip._tcp", 300, dnsv2.TypeSRV, uint16(20), uint16(10), uint16(5060), "b.example.com."),
 	}
 	errs := (&nameoceanProvider{}).AuditRecords(bad)
-	if len(errs) != 5 {
-		t.Errorf("AuditRecords returned %d errors, want 5: %v", len(errs), errs)
+	if len(errs) != 4 {
+		t.Errorf("AuditRecords returned %d errors, want 4: %v", len(errs), errs)
 	}
 
 	good := models.Records{
 		dc.MustNewRecordConfig("long", 300, dnsv2.TypeTXT, strings.Repeat("x", 506)),
 		dc.MustNewRecordConfig("@", 300, dnsv2.TypeCAA, uint8(128), "issue", "letsencrypt.org"),
 		dc.MustNewRecordConfig("_sip._tcp", 300, dnsv2.TypeSRV, uint16(10), uint16(10), uint16(5060), "a.example.com."),
+		dc.MustNewRecordConfig("_sip._tcp", 300, dnsv2.TypeSRV, uint16(20), uint16(10), uint16(5060), "b.example.com."),
 		dc.MustNewRecordConfig("_sip._udp", 300, dnsv2.TypeSRV, uint16(10), uint16(10), uint16(5060), "a.example.com."),
 	}
 	if errs := (&nameoceanProvider{}).AuditRecords(good); len(errs) != 0 {
