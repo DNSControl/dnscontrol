@@ -18,7 +18,7 @@ require (
 	github.com/aws/aws-sdk-go-v2 v1.48.0
 	github.com/aws/aws-sdk-go-v2/config v1.33.19
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.1
-	github.com/aws/aws-sdk-go-v2/service/route53 v1.71.0
+	github.com/aws/aws-sdk-go-v2/service/route53 v1.73.0
 	github.com/aws/aws-sdk-go-v2/service/route53domains v1.47.0
 	github.com/aws/aws-sdk-go-v2/service/sts v1.52.0
 	github.com/babolivier/go-doh-client v0.0.0-20201028162107-a76cff4cb8b6
