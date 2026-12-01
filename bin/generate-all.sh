@@ -3,9 +3,14 @@
 echo ========== go fmt
 go fmt ./...
 
-if [ -x node_modules/.bin/prettier ]; then
-  echo ========== prettier
-  node_modules/.bin/prettier --write pkg/js/helpers.js
+echo ========== prettier
+if command -v prettier >/dev/null 2>&1; then
+  prettier --write pkg/js/helpers.js
+else
+  echo "prettier not found, skipping. To install it:"
+  echo "  macOS:  brew install prettier"
+  echo "  Other:  npm install --global prettier"
+  echo "  See https://prettier.io/docs/install"
 fi
 
 echo ========== bin/fmtjson-all.sh

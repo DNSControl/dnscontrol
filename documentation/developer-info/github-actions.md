@@ -48,12 +48,20 @@ Commit the resulting changes.
 
 **How to fix locally:**
 
+Install Prettier if you don't have it:
+
 ```bash
-npm install
-node_modules/.bin/prettier --write pkg/js/helpers.js
+brew install prettier          # macOS
+npm install --global prettier  # other platforms
 ```
 
-Commit the resulting changes. Prettier configuration is in `.prettierrc`.
+Then run:
+
+```bash
+prettier --write pkg/js/helpers.js
+```
+
+Commit the resulting changes. Prettier configuration is in `.prettierrc`. CI runs a pinned version of Prettier (see `.github/workflows/pr_check_git_status.yml`). If your local version differs, the output may differ slightly.
 
 ### Check: fmtjson
 
