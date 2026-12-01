@@ -13,9 +13,11 @@ name: "RELEASE: Make release candidate"
 #
 # Either way, GoReleaser produces a DRAFT release; the release job then
 # cosign-signs checksums.txt (keyless, one Sigstore bundle) and uploads the
-# bundle alongside the artifacts, the "provenance" job generates SLSA
-# provenance (multiple.intoto.jsonl), and the "upload-provenance" job
-# attaches it to the same draft. You edit the notes and click publish.
+# bundle alongside the artifacts, and registers GitHub-native build
+# attestations for every release artifact (what "gh attestation verify"
+# talks to). The "provenance" job generates SLSA provenance
+# (multiple.intoto.jsonl), and the "upload-provenance" job attaches it to
+# the same draft. You edit the notes and click publish.
 
 on:
   push:
@@ -115,8 +117,11 @@ jobs:
     permissions:
       packages: write
       contents: write
-      # Keyless cosign signing needs this job's OIDC identity token.
+      # Keyless cosign signing and the build-attestations step below need
+      # this job's OIDC identity token.
       id-token: write
+      # Register GitHub-native build attestations ("gh attestation verify").
+      attestations: write
     outputs:
       # Subject digests (base64 sha256sum) handed to the SLSA provenance job.
       hashes: ${{ steps.hash.outputs.hashes }}
@@ -188,15 +193,39 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # setup-go's built-in cache is off: it restored the ~3 GB cache written
+      # by the PR workflows (2.5 minutes), whose objects don't match the
+      # CGO_ENABLED=0 cross-compiles GoReleaser does, so it saved nothing.
+      # The dedicated release cache below is used instead.
       - name: Set up Go
+        id: setup-go
         uses: actions/setup-go@v7
         with:
           go-version: "stable"
+          cache: false
 
-      # Stringer is needed because .goreleaser includes "go generate ./..."
-      - name: Install stringer
-        run: |
-          go install golang.org/x/tools/cmd/stringer@latest
+      # Restore the GoReleaser build cache (compiled packages for every
+      # release target, plus the module cache). Without it, every release
+      # compiles all 8 targets from scratch: ~20 minutes on a 4-core runner.
+      # With it, only packages changed since the cache was written are
+      # recompiled.
+      #
+      # RESTORE ONLY: this job never writes a cache. The cache is written
+      # solely by release_cache_warm.yml, which runs only on main and builds
+      # merged code. PR workflows cannot write caches visible to main, so a
+      # PR cannot poison what a release restores. If the cache is missing
+      # (evicted after 7 days unused, or a new Go version), the build is
+      # just slow, as before. The key format must match
+      # release_cache_warm.yml.
+      - name: Restore GoReleaser build cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: goreleaser-${{ runner.os }}-go${{ steps.setup-go.outputs.go-version }}-${{ hashFiles('go.sum') }}
+          restore-keys: |
+            goreleaser-${{ runner.os }}-go${{ steps.setup-go.outputs.go-version }}-
 
       # Compute the changelog's current/previous tags ourselves.
       #
@@ -292,6 +321,26 @@ jobs:
           cd dist
           hashes="$(sha256sum -- *.tar.gz *.zip *.rpm *.deb checksums.txt | base64 -w0)"
           echo "hashes=$hashes" >> "$GITHUB_OUTPUT"
+
+      # Dual provenance is intentional: this step registers GitHub-native
+      # attestations with GitHub's attestation API (what "gh attestation
+      # verify" talks to, and what the release notes' "Verify downloads"
+      # section documents), while the "provenance" job below generates the
+      # SLSA multiple.intoto.jsonl release asset that OpenSSF Scorecard's
+      # Signed-Releases check looks for (issue #3468). The two mechanisms
+      # serve different consumers; don't "unify" them. Subjects mirror the
+      # SLSA provenance subjects computed above: every release artifact
+      # plus checksums.txt, so verifying checksums.txt via the attestation
+      # transitively covers everything else too.
+      - name: Generate build attestations
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.rpm
+            dist/*.deb
+            dist/checksums.txt
 
       - name: Install cosign
         uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
@@ -408,7 +457,7 @@ jobs:
       contents: write # attach the provenance asset to the draft release
     steps:
       - name: Download the signed provenance
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v4.3.0, same major as the generator's upload-artifact v4.6.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.provenance.outputs.provenance-name }}
 

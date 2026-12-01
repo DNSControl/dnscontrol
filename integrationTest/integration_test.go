@@ -257,10 +257,11 @@ func makeTests() []*TestGroup {
 		),
 
 		testgroup("TTL",
-			not("DESEC"),   // deSEC does not support TTL lower than 3600.
-			not("NETCUP"),  // NETCUP does not support TTLs.
-			not("LINODE"),  // Linode does not support arbitrary TTLs: 666 and 1000 are both rounded up to 3600.
-			not("OPENWRT"), // OpenWRT does not support per record TTL
+			not("DESEC"),     // deSEC does not support TTL lower than 3600.
+			not("NETCUP"),    // NETCUP does not support TTLs.
+			not("LINODE"),    // Linode does not support arbitrary TTLs: 666 and 1000 are both rounded up to 3600.
+			not("NAMEOCEAN"), // NameOcean takes 5m/15m/30m/1h/1d only: 666 and 1000 both become 900.
+			not("OPENWRT"),   // OpenWRT does not support per record TTL
 			tc("Start", tr("@", dnsv2.TypeA, "8.8.8.8", withTTL(666)), tr("www", dnsv2.TypeA, "1.2.3.4"), tr("www", dnsv2.TypeA, "5.6.7.8")),
 			tc("Change a ttl", tr("@", dnsv2.TypeA, "8.8.8.8", withTTL(1000)), tr("www", dnsv2.TypeA, "1.2.3.4"), tr("www", dnsv2.TypeA, "5.6.7.8")),
 			tc("Change single target from set", tr("@", dnsv2.TypeA, "8.8.8.8", withTTL(1000)), tr("www", dnsv2.TypeA, "2.2.2.2"), tr("www", dnsv2.TypeA, "5.6.7.8")),
@@ -328,32 +329,24 @@ func makeTests() []*TestGroup {
 
 		testgroup("HTTPS-Ech",
 			not(
-				"SAKURACLOUD", // NB(tlim): rejectif code is broken.
-				// Last tested in 2025-12-04. Turns out that Vercel implements an unknown validation
-				// on the `ech` parameter, and our dummy base64 string are being rejected with:
-				//
-				// Invalid base64 string: [our base64] (key: ech)
-				//
-				// Since Vercel's validation process is unknown and not documented, we can't implement
-				// a rejectif within auditrecord to reject them statically.
-				//
-				// Let's just ignore ECH test for Vercel for now.
-				"VERCEL",
-				"HEDNS", // BUG: https://github.com/DNSControl/dnscontrol/issues/4328
+				"SAKURACLOUD", // Provider rejects target with "example" in name.
 			),
 			tc("Start",
 				tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2,h3" port="999"`)),
+			// The ech values are real, well-formed ECHConfigLists (RFC 9849: version 0xfe0d,
+			// X25519 KEM, HKDF-SHA256/AES-128-GCM, public_name example.com / example.net).
+			// Some providers (e.g. NAMEOCEAN) reject ech values that don't parse.
 			tc("Add an ECH key",
-				tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2,h3" port="999" ech="some+base64+encoded+value///"`)),
-			// ech=1000 is the normalized sentinel produced by ech=IGNORE.
+				tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2,h3" port="999" ech="AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA=="`)),
+			// ech=1000 is the sentinel produced by ech=IGNORE.
 			tc("IGNORE ECH",
 				tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2,h3" port="999" ech="1000"`)).ExpectNoChanges(),
 			tc("Ignore the ECH key while changing other values",
 				tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2" port="80" ech="1000"`)),
 			tc("Change the ECH key and other values",
-				tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2" port="80" ech="another+base64+encoded+value"`)),
+				tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2" port="80" ech="AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA=="`)),
 			tc("Another domain with a same ECH value",
-				tr("@", dnsv2.TypeHTTPS, `3 yetanother.com. alpn="h2" port="80" ech="another+base64+encoded+value"`)),
+				tr("@", dnsv2.TypeHTTPS, `3 yetanother.com. alpn="h2" port="80" ech="AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA=="`)),
 		),
 
 		testgroup("SVCB",
@@ -366,32 +359,24 @@ func makeTests() []*TestGroup {
 
 		testgroup("SVCB-Ech",
 			not(
-				"SAKURACLOUD", // NB(tlim): rejectif code is broken.
-				// Last tested in 2025-12-04. Turns out that Vercel implements an unknown validation
-				// on the `ech` parameter, and our dummy base64 string are being rejected with:
-				//
-				// Invalid base64 string: [our base64] (key: ech)
-				//
-				// Since Vercel's validation process is unknown and not documented, we can't implement
-				// a rejectif within auditrecord to reject them statically.
-				//
-				// Let's just ignore ECH test for Vercel for now.
-				"VERCEL",
-				"HEDNS", // BUG: https://github.com/DNSControl/dnscontrol/issues/4328
+				"SAKURACLOUD", // Provider rejects target with "example" in name.
 			),
 			tc("Start",
 				tr("@", dnsv2.TypeSVCB, `3 example.com. alpn="h2,h3" port="999"`)),
+			// The ech values are real, well-formed ECHConfigLists (RFC 9849: version 0xfe0d,
+			// X25519 KEM, HKDF-SHA256/AES-128-GCM, public_name example.com / example.net).
+			// Some providers (e.g. NAMEOCEAN) reject ech values that don't parse.
 			tc("Add an ECH key",
-				tr("@", dnsv2.TypeSVCB, `3 example.com. alpn="h2,h3" port="999" ech="some+base64+encoded+value///"`)),
+				tr("@", dnsv2.TypeSVCB, `3 example.com. alpn="h2,h3" port="999" ech="AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA=="`)),
 			// ech=1000 is the normalized sentinel produced by ech=IGNORE.
 			tc("IGNORE ECH",
 				tr("@", dnsv2.TypeSVCB, `3 example.com. alpn="h2,h3" port="999" ech="1000"`)).ExpectNoChanges(),
 			tc("Ignore the ECH key while changing other values",
 				tr("@", dnsv2.TypeSVCB, `3 example.com. alpn="h2" port="80" ech="1000"`)),
 			tc("Change the ECH key and other values",
-				tr("@", dnsv2.TypeSVCB, `3 example.com. alpn="h2" port="80" ech="another+base64+encoded+value"`)),
+				tr("@", dnsv2.TypeSVCB, `3 example.com. alpn="h2" port="80" ech="AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA=="`)),
 			tc("Another domain with a same ECH value",
-				tr("@", dnsv2.TypeSVCB, `3 yetanother.com. alpn="h2" port="80" ech="another+base64+encoded+value"`)),
+				tr("@", dnsv2.TypeSVCB, `3 yetanother.com. alpn="h2" port="80" ech="AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA=="`)),
 		),
 
 		//// Test edge cases from various types.
@@ -507,6 +492,7 @@ func makeTests() []*TestGroup {
 				"NS1",               // Test leaves NS1 in a confused state.
 				"OPENPROVIDER",      // Openprovider manages the apex NS records and does not allow changing them.
 				"PORKBUN",           // Record ignored.
+				"NAMEOCEAN",         // Apex NS records are always ns1-ns4.nameocean.net.
 				"REALTIMEREGISTER",  // "Cannot be a SOA level record for type NS"
 				"SAKURACLOUD",       // Silently ignores requests to remove NS at @.
 				"TRANSIP",           // "it is not allowed to have an NS for an @ record"
@@ -997,7 +983,7 @@ func makeTests() []*TestGroup {
 		),
 
 		testgroup("DS (children only)",
-			not("CLOUDNS", "CLOUDFLAREAPI"),
+			not("CLOUDNS", "CLOUDFLAREAPI", "NAMEOCEAN"), // NAMEOCEAN: a DS needs the child's NS records first
 			// Use a valid digest value here.  Some providers verify that a valid digest is in use.  See RFC 4034 and
 			// https://www.iana.org/assignments/dns-sec-alg-numbers/dns-sec-alg-numbers.xhtml
 			// https://www.iana.org/assignments/ds-rr-types/ds-rr-types.xhtml
@@ -1016,7 +1002,7 @@ func makeTests() []*TestGroup {
 		),
 
 		testgroup("DS (children only) CLOUDNS",
-			only("CLOUDNS", "CLOUDFLAREAPI"),
+			only("CLOUDNS", "CLOUDFLAREAPI", "NAMEOCEAN"),
 			// Cloudns requires NS records before creating DS Record. Verify
 			// they are done in the right order, even if they are listed in
 			// the wrong order in dnsconfig.js.
@@ -1089,7 +1075,10 @@ func makeTests() []*TestGroup {
 		),
 
 		testgroup("ALIAS to nonfqdn",
-			not("DNSMADEEASY"), // DME validates ANAME target resolvability at create time; an unpublished in-zone target can't resolve
+			not(
+				"DNSMADEEASY", // DME validates ANAME target resolvability at create time; an unpublished in-zone target can't resolve
+				"NAMEOCEAN",   // Also resolves the ALIAS target when it is saved.
+			),
 			tc("ALIAS at root",
 				tr("foo", dnsv2.TypeA, "1.2.3.4"),
 				alias("@", "foo"),

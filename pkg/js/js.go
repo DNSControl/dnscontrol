@@ -1,6 +1,7 @@
 package js
 
 import (
+	"bytes"
 	_ "embed" // Used to embed helpers.js in the binary.
 	"encoding/json"
 	"errors"
@@ -137,6 +138,9 @@ func ExecuteJavascriptString(script []byte, devMode bool, variables map[string]s
 	if err = json.Unmarshal([]byte(str), conf); err != nil {
 		return nil, err
 	}
+	if err := sortMetadataKeys(conf); err != nil {
+		return nil, err
+	}
 
 	// dc.Name and related fields are not populated when the DomainConfig is created from dnsconfig.js.  We need to populate them here.
 	// This includes IDN processing, setting up Tags, stripping the "!tag" from .Name, and more.
@@ -154,6 +158,54 @@ func ExecuteJavascriptString(script []byte, devMode bool, variables map[string]s
 	}
 
 	return conf, nil
+}
+
+// sortMetadataKeys sorts the object keys in the provider metadata that
+// conf keeps as raw JSON, so that the IR (e.g. "print-ir" output) does not
+// depend on the JavaScript engine: otto's JSON.stringify writes object keys
+// in sorted order, but JavaScript (and so sobek, see #5135) requires the
+// order in which the config declares them.
+func sortMetadataKeys(conf *models.DNSConfig) error {
+	var err error
+	for _, r := range conf.Registrars {
+		if r.Metadata, err = sortJSONKeys(r.Metadata); err != nil {
+			return fmt.Errorf("registrar %s: %w", r.Name, err)
+		}
+	}
+	for _, p := range conf.DNSProviders {
+		if p.Metadata, err = sortJSONKeys(p.Metadata); err != nil {
+			return fmt.Errorf("DNS provider %s: %w", p.Name, err)
+		}
+	}
+	for _, dc := range conf.Domains {
+		for name, meta := range dc.DNSProviderMetadata {
+			if dc.DNSProviderMetadata[name], err = sortJSONKeys(meta); err != nil {
+				return fmt.Errorf("domain %s, DNS provider %s: %w", dc.Name, name, err)
+			}
+		}
+	}
+	return nil
+}
+
+// sortJSONKeys returns raw with the keys of every object sorted. Numbers
+// keep their exact text, and characters such as "&" are not escaped.
+func sortJSONKeys(raw json.RawMessage) (json.RawMessage, error) {
+	if len(raw) == 0 {
+		return raw, nil
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var v any
+	if err := dec.Decode(&v); err != nil {
+		return nil, err
+	}
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(v); err != nil { // Maps are encoded with sorted keys.
+		return nil, err
+	}
+	return bytes.TrimRight(buf.Bytes(), "\n"), nil
 }
 
 // GetHelpers returns the contents of helpers.js, or the embedded version.
@@ -305,8 +357,9 @@ func listFiles(call otto.FunctionCall) otto.Value {
 	if call.Argument(2).IsDefined() && !call.Argument(2).IsNull() {
 		if call.Argument(2).IsString() {
 			fileExtension = call.Argument(2).String() // Which file extension to filter for.
-			if !strings.HasPrefix(fileExtension, ".") {
+			if fileExtension != "*" && !strings.HasPrefix(fileExtension, ".") {
 				// If it doesn't start with a dot, probably user forgot it and we do it instead.
+				// "*" means no filter, so it must be left alone.
 				fileExtension = "." + fileExtension
 			}
 		} else {
@@ -315,7 +368,7 @@ func listFiles(call otto.FunctionCall) otto.Value {
 	}
 
 	// Now we're doing the actual work: Listing files.
-	// Folders are ending with a slash. Can be identified later on from the user with JavaScript.
+	// With no filter ("*"), directories (including dir itself) are listed too.
 	// Additionally, when more smart logic required, user can use regex in JS.
 	files := make([]string, 0)      // init files list
 	dirClean := filepath.Clean(dir) // let's clean it here once, instead of over-and-over again within loop

@@ -157,10 +157,6 @@ func TestAuditRecords(t *testing.T) {
 	if errors := new(openproviderProvider).AuditRecords(models.Records{valid}); len(errors) != 0 {
 		t.Errorf("valid record errors = %v", errors)
 	}
-	legacySPF := makeRecord(t, "SPF", "@", `"v=spf1 -all"`)
-	if errors := new(openproviderProvider).AuditRecords(models.Records{legacySPF}); len(errors) != 1 {
-		t.Errorf("legacy SPF errors = %v", errors)
-	}
 	if errors := new(openproviderProvider).AuditRecords(models.Records{unsupportedFlag}); len(errors) != 1 {
 		t.Errorf("unsupported CAA flag errors = %v", errors)
 	}

@@ -1,0 +1,88 @@
+{
+  "dns_providers": [
+    {
+      "meta": {
+        "default_ns": [
+          "ns2.example.com.",
+          "ns1.example.com."
+        ],
+        "default_soa": {
+          "expire": 604800,
+          "master": "ns1.example.com.",
+          "mbox": "hostmaster.example.com.",
+          "minttl": 1440,
+          "refresh": 3600,
+          "retry": 600
+        }
+      },
+      "name": "dns",
+      "type": "BIND"
+    },
+    {
+      "name": "dns2",
+      "type": "BIND"
+    }
+  ],
+  "domains": [
+    {
+      "dnsProviders": {
+        "dns": -1
+      },
+      "name": "example.com",
+      "records": [
+        {
+          "comparablev3": "192.0.2.1",
+          "filepos": "[line:21:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "192.0.2.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "reg",
+      "uniquename": "example.com"
+    },
+    {
+      "dnsProviderMetadata": {
+        "dns2": {
+          "another": "value",
+          "settings": {
+            "count": 2026112901,
+            "ratio": 1.5,
+            "url": "https://example.com/?a=1&b=2"
+          }
+        }
+      },
+      "dnsProviders": {
+        "dns2": 2
+      },
+      "name": "example.org",
+      "records": [
+        {
+          "comparablev3": "192.0.2.2",
+          "filepos": "[line:31:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "192.0.2.2",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "reg",
+      "uniquename": "example.org"
+    }
+  ],
+  "registrars": [
+    {
+      "meta": {
+        "apple": "a",
+        "zebra": "z"
+      },
+      "name": "reg",
+      "type": "NONE"
+    }
+  ]
+}
