@@ -96,8 +96,8 @@ github.com/bits-and-blooms/bitset v1.26.0/go.mod h1:7hO7Gc7Pp1vODcmWvKMRA9BNmbv6
 github.com/boombuler/barcode v1.0.1-0.20190219062509-6c824513bacc/go.mod h1:paBWMcWSl3LHKBqUq+rly7CNSldXjb2rDl3JlRe0mD8=
 github.com/boombuler/barcode v1.1.0 h1:ChaYjBR63fr4LFyGn8E8nt7dBSt3MiU3zMOZqFvVkHo=
 github.com/boombuler/barcode v1.1.0/go.mod h1:paBWMcWSl3LHKBqUq+rly7CNSldXjb2rDl3JlRe0mD8=
-github.com/centralnicgroup-opensource/rtldev-middleware-go-sdk/v5 v5.0.26 h1:fb+AEPJvdV2QKBLjBPX831C5cFp30l+N9S16rFsAzrQ=
-github.com/centralnicgroup-opensource/rtldev-middleware-go-sdk/v5 v5.0.26/go.mod h1:tNtTagBtI8bQZ9GNl4Rx7DjDpVxbCLMR3s1eP397Uzk=
+github.com/centralnicgroup-opensource/rtldev-middleware-go-sdk/v5 v5.0.27 h1:lIOuXftHu425UlOQKpTHyQaF8y4iWFDUwhNhrdgu7Nc=
+github.com/centralnicgroup-opensource/rtldev-middleware-go-sdk/v5 v5.0.27/go.mod h1:Omvi+bUb/9AjuXcxmSZ7mhXMCCZJESsSApYB2Ax+zp0=
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=
 github.com/cespare/xxhash/v2 v2.3.0/go.mod h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XLFGgcrjCOs=
 github.com/chzyer/logex v1.2.1/go.mod h1:JLbx6lG2kDbNRFnfkgvh4eRJRPX1QCoOIWomwysCBrQ=
