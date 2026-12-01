@@ -3,7 +3,7 @@ module github.com/DNSControl/dnscontrol/v5
 go 1.27.3
 
 require (
-	codeberg.org/miekg/dns v0.6.134
+	codeberg.org/miekg/dns v0.6.152
 	github.com/AlecAivazis/survey/v2 v2.3.7
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.0
 	github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.15.0
@@ -13,22 +13,22 @@ require (
 	github.com/G-Core/gcore-dns-sdk-go v0.3.3
 	github.com/PuerkitoBio/goquery v1.14.0
 	github.com/TomOnTime/utfutil v1.0.0
-	github.com/akamai/AkamaiOPEN-edgegrid-golang/v15 v15.0.0
+	github.com/akamai/AkamaiOPEN-edgegrid-golang/v15 v15.1.0
 	github.com/aliyun/alibaba-cloud-sdk-go v1.63.107
-	github.com/aws/aws-sdk-go-v2 v1.48.0
-	github.com/aws/aws-sdk-go-v2/config v1.33.21
-	github.com/aws/aws-sdk-go-v2/credentials v1.21.3
-	github.com/aws/aws-sdk-go-v2/service/route53 v1.73.0
-	github.com/aws/aws-sdk-go-v2/service/route53domains v1.47.0
-	github.com/aws/aws-sdk-go-v2/service/sts v1.53.0
+	github.com/aws/aws-sdk-go-v2 v1.49.0
+	github.com/aws/aws-sdk-go-v2/config v1.33.25
+	github.com/aws/aws-sdk-go-v2/credentials v1.21.7
+	github.com/aws/aws-sdk-go-v2/service/route53 v1.73.3
+	github.com/aws/aws-sdk-go-v2/service/route53domains v1.47.3
+	github.com/aws/aws-sdk-go-v2/service/sts v1.54.0
 	github.com/babolivier/go-doh-client v0.0.0-20201028162107-a76cff4cb8b6
-	github.com/centralnicgroup-opensource/rtldev-middleware-go-sdk/v5 v5.0.26
+	github.com/centralnicgroup-opensource/rtldev-middleware-go-sdk/v5 v5.0.27
 	github.com/cloudflare/cloudflare-go/v7 v7.15.0
-	github.com/digitalocean/godo v1.243.0
+	github.com/digitalocean/godo v1.249.0
 	github.com/ditashi/jsbeautifier-go v0.0.0-20141206144643-2520a8026a9c
 	github.com/dnsimple/dnsimple-go/v10 v10.0.0
 	github.com/dustin/go-humanize v1.1.0
-	github.com/exoscale/egoscale/v3 v3.1.63
+	github.com/exoscale/egoscale/v3 v3.1.67
 	github.com/failsafe-go/failsafe-go v0.9.8
 	github.com/fatih/color v1.19.0
 	github.com/fbiville/markdown-table-formatter v0.3.0
@@ -39,7 +39,7 @@ require (
 	github.com/gopherjs/jquery v0.0.0-20191017083323-73f4c7416038
 	github.com/grafana/sobek v0.0.0-20261125131616-0e687e3d4abf
 	github.com/hetznercloud/hcloud-go/v2 v2.53.0
-	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.223
+	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.225
 	github.com/kylelemons/godebug v1.1.0
 	github.com/luadns/luadns-go v0.3.0
 	github.com/mattn/go-isatty v0.0.24
@@ -57,23 +57,23 @@ require (
 	github.com/pkg/errors v0.9.1
 	github.com/pquerna/otp v1.5.0
 	github.com/qdm12/reprint v0.0.0-20200326205758-722754a53494
-	github.com/scaleway/scaleway-sdk-go v1.39.0
+	github.com/scaleway/scaleway-sdk-go v1.41.0
 	github.com/softlayer/softlayer-go v1.2.1
 	github.com/stretchr/testify v1.12.1
-	github.com/tencentcloud/tencentcloud-sdk-go-intl-en v3.0.1530+incompatible
-	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.213
-	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/dnspod v1.3.131
+	github.com/tencentcloud/tencentcloud-sdk-go-intl-en v3.0.1535+incompatible
+	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.224
+	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/dnspod v1.3.222
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/domain v1.3.66
-	github.com/transip/gotransip/v6 v6.29.0
+	github.com/transip/gotransip/v6 v6.30.0
 	github.com/urfave/cli/v3 v3.14.0
-	github.com/vercel/terraform-provider-vercel/v5 v5.27.0
-	github.com/vultr/govultr/v3 v3.34.0
+	github.com/vercel/terraform-provider-vercel/v5 v5.29.0
+	github.com/vultr/govultr/v3 v3.35.0
 	github.com/willpower232/go-namecheap v0.0.0-20260720171816-b13495139f3c
 	golang.org/x/net v0.63.0
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/text v0.44.0
 	golang.org/x/time v0.16.0
-	google.golang.org/api v0.316.0
+	google.golang.org/api v0.317.0
 	gopkg.in/ns1/ns1-go.v2 v2.18.0
 	gopkg.in/yaml.v3 v3.0.1
 )
@@ -85,16 +85,16 @@ require (
 	github.com/Azure/azure-sdk-for-go/sdk/internal v1.13.0 // indirect
 	github.com/AzureAD/microsoft-authentication-library-for-go v1.10.1 // indirect
 	github.com/andybalholm/cascadia v1.3.5 // indirect
-	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.9 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.12 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.12 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.12 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.25 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.12 // indirect
-	github.com/aws/aws-sdk-go-v2/service/signin v1.14.0 // indirect
-	github.com/aws/aws-sdk-go-v2/service/sso v1.39.5 // indirect
-	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.5 // indirect
-	github.com/aws/smithy-go v1.28.9 // indirect
+	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.12 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.15 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.15 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.15 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.27 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.15 // indirect
+	github.com/aws/aws-sdk-go-v2/service/signin v1.14.3 // indirect
+	github.com/aws/aws-sdk-go-v2/service/sso v1.39.8 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.8 // indirect
+	github.com/aws/smithy-go v1.28.11 // indirect
 	github.com/benbjohnson/clock v1.3.5 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/bits-and-blooms/bitset v1.26.0 // indirect
@@ -180,7 +180,7 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
 	golang.org/x/tools v0.53.0 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261104224025-d1e00e9f33ab // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261118221215-c8830f628b3f // indirect
 	google.golang.org/grpc v1.86.0-dev // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/ini.v1 v1.67.3 // indirect

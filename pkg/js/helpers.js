@@ -4,8 +4,8 @@
 // 1. Add new functions in alphabetical order when it makes sense.
 // 2. Run [prettier](https://github.com/prettier/prettier) on the file to ensure
 //    your code conforms to our coding standard:
-//        npm install prettier
-//        node_modules/.bin/prettier --write pkg/js/helpers.js
+//        brew install prettier    # or: npm install --global prettier
+//        prettier --write pkg/js/helpers.js
 
 // Development tip:
 // This file is embeded in the binary via "go build". If you are

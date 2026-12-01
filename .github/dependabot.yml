@@ -45,7 +45,7 @@ updates:
       include: "scope"
 
   # Maintain dependencies for npm
-  # (Needed for Prettier.  Remove this if we switch to Homebrew prettier or other install method.)
+  # (Needed for commitlint and linkspector. See issue #5160.)
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
