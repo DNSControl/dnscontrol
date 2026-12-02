@@ -137,6 +137,9 @@ func executeJavascript(name string, script []byte, devMode bool, variables map[s
 	if err := l.defineTimers(); err != nil {
 		return nil, err
 	}
+	if err := defineConsole(vm); err != nil {
+		return nil, err
+	}
 
 	// only define fetch() when explicitly enabled
 	if EnableFetch {

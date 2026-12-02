@@ -1980,10 +1980,12 @@ function require_glob() {
 }
 
 // Set default values for CLI variables
+// This file is in strict mode, where "this" is undefined in a plain
+// function call, so use globalThis to reach the global variables.
 function CLI_DEFAULTS(defaults) {
     for (var key in defaults) {
-        if (typeof this[key] === "undefined") {
-            this[key] = defaults[key];
+        if (typeof globalThis[key] === "undefined") {
+            globalThis[key] = defaults[key];
         }
     }
 }
