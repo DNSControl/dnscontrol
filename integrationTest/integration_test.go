@@ -2357,6 +2357,13 @@ func makeTests() []*TestGroup {
 			tc("Change PZ", tr("@", "BUNNY_DNS_PZ", "6214615", withTTL(1))),
 		),
 
+		testgroup("Bunny DNS Script",
+			only("BUNNY_DNS"),
+			tc("Create Script", bunnyScriptCode("fn", "export default { async fetch() { return new Response('hello'); } };", 1)),
+			tc("Change Script", bunnyScriptCode("fn", "export default { async fetch() { return new Response('world'); } };", 2)),
+			tc("Delete Script"),
+		),
+
 		// HEDNS: Dynamic DNS
 
 		testgroup("HEDNS_DYNAMIC A lifecycle",
