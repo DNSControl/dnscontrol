@@ -1,6 +1,7 @@
 package huaweicloud
 
 import (
+	"maps"
 	"strings"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -12,11 +13,11 @@ import (
 func (c *huaweicloudProvider) EnsureZoneExists(dc *models.DomainConfig) error {
 	domain := dc.Name
 
-	if err := c.getZones(); err != nil {
+	zones, err := c.getZonesMap()
+	if err != nil {
 		return err
 	}
-
-	if _, ok := c.zoneIDByDomain[domain]; ok {
+	if _, ok := zones[domain]; ok {
 		return nil
 	}
 
@@ -26,52 +27,99 @@ func (c *huaweicloudProvider) EnsureZoneExists(dc *models.DomainConfig) error {
 			Name: domain,
 		},
 	}
-	res, err := c.client.CreatePublicZone(&createPayload)
+	var res *model.CreatePublicZoneResponse
+	withRetry(func() error {
+		res, err = c.client.CreatePublicZone(&createPayload)
+		return err
+	})
 	if err != nil {
 		return err
 	}
+
+	c.zoneMu.Lock()
+	defer c.zoneMu.Unlock()
 	if res.Id == nil {
 		// clear cache
 		c.zoneIDByDomain = nil
-		c.domainByZoneID = nil
 		return nil
 	}
-	c.zoneIDByDomain[domain] = *res.Id
-	c.domainByZoneID[*res.Id] = domain
+	if c.zoneIDByDomain == nil {
+		// Cache was invalidated concurrently; keep it nil so the next read reloads all zones.
+		return nil
+	}
+	// Copy-on-write so readers holding a previous snapshot never race with writes.
+	updated := maps.Clone(c.zoneIDByDomain)
+	updated[domain] = *res.Id
+	c.zoneIDByDomain = updated
 	return nil
 }
 
 // ListZones returns all DNS zones managed by this provider.
 func (c *huaweicloudProvider) ListZones() ([]string, error) {
-	if err := c.getZones(); err != nil {
+	zoneMap, err := c.getZonesMap()
+	if err != nil {
 		return nil, err
 	}
-	var zones []string
-	for i := range c.zoneIDByDomain {
-		zones = append(zones, i)
+
+	zones := make([]string, 0, len(zoneMap))
+	for domain := range zoneMap {
+		zones = append(zones, domain)
 	}
 	return zones, nil
 }
 
-func (c *huaweicloudProvider) getZones() error {
-	if c.zoneIDByDomain != nil {
-		return nil
+func (c *huaweicloudProvider) getZoneID(domain string) (string, bool, error) {
+	zoneMap, err := c.getZonesMap()
+	if err != nil {
+		return "", false, err
+	}
+	zoneID, ok := zoneMap[domain]
+	return zoneID, ok, nil
+}
+
+// getZonesMap returns an immutable snapshot of the domain -> zoneID map,
+// loading it lazily on first access or after cache invalidation.
+func (c *huaweicloudProvider) getZonesMap() (map[string]string, error) {
+	c.zoneMu.RLock()
+	zoneMap := c.zoneIDByDomain
+	c.zoneMu.RUnlock()
+	if zoneMap != nil {
+		return zoneMap, nil
 	}
 
+	c.zoneMu.Lock()
+	defer c.zoneMu.Unlock()
+	if c.zoneIDByDomain != nil {
+		return c.zoneIDByDomain, nil
+	}
+	if err := c.loadZonesLocked(); err != nil {
+		return nil, err
+	}
+	return c.zoneIDByDomain, nil
+}
+
+// loadZonesLocked fetches all public zones into a local map before publishing,
+// so failed calls never leave a partial cache behind. Caller must hold c.zoneMu.
+func (c *huaweicloudProvider) loadZonesLocked() error {
 	var nextMarker *string
-	c.zoneIDByDomain = make(map[string]string)
-	c.domainByZoneID = make(map[string]string)
+	zoneIDByDomain := make(map[string]string)
 
 	for {
 		listPayload := model.ListPublicZonesRequest{
 			Marker: nextMarker,
 		}
-		zonesRes, err := c.client.ListPublicZones(&listPayload)
+		var zonesRes *model.ListPublicZonesResponse
+		var err error
+		withRetry(func() error {
+			zonesRes, err = c.client.ListPublicZones(&listPayload)
+			return err
+		})
 		if err != nil {
 			return err
 		}
 		// empty zones
 		if zonesRes.Zones == nil {
+			c.zoneIDByDomain = zoneIDByDomain
 			return nil
 		}
 		for _, zone := range *zonesRes.Zones {
@@ -80,18 +128,18 @@ func (c *huaweicloudProvider) getZones() error {
 				continue
 			}
 			domain := strings.TrimSuffix(*zone.Name, ".")
-			c.zoneIDByDomain[domain] = *zone.Id
-			c.domainByZoneID[*zone.Id] = domain
+			zoneIDByDomain[domain] = *zone.Id
 		}
 
 		// if has next page, continue to get next page
-		if zonesRes.Links.Next != nil {
+		if zonesRes.Links != nil && zonesRes.Links.Next != nil {
 			marker, err := parseMarkerFromURL(*zonesRes.Links.Next)
 			if err != nil {
 				return err
 			}
 			nextMarker = &marker
 		} else {
+			c.zoneIDByDomain = zoneIDByDomain
 			return nil
 		}
 	}
