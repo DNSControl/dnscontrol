@@ -1,11 +1,14 @@
 package commands
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
+
+	tea "github.com/charmbracelet/bubbletea"
 )
 
 func TestInitDocumentationLinks(t *testing.T) {
@@ -120,5 +123,184 @@ func TestCollectFieldsConfirmValueNo(t *testing.T) {
 	}
 	if _, found := got["sandbox"]; found {
 		t.Errorf("collectFields() wrote sandbox = %q, want the key left out", got["sandbox"])
+	}
+}
+
+// runeKey builds a KeyMsg for a printable sequence like "y" or " ".
+func runeKey(s string) tea.KeyMsg {
+	return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)}
+}
+
+func TestConfirmModelAnswers(t *testing.T) {
+	tests := []struct {
+		name       string
+		defaultYes bool
+		key        tea.KeyMsg
+		wantAnswer bool
+	}{
+		{name: "lowercase yes", defaultYes: false, key: runeKey("y"), wantAnswer: true},
+		{name: "uppercase yes", defaultYes: false, key: runeKey("Y"), wantAnswer: true},
+		{name: "lowercase no", defaultYes: true, key: runeKey("n"), wantAnswer: false},
+		{name: "uppercase no", defaultYes: true, key: runeKey("N"), wantAnswer: false},
+		{name: "enter accepts yes default", defaultYes: true, key: tea.KeyMsg{Type: tea.KeyEnter}, wantAnswer: true},
+		{name: "enter accepts no default", defaultYes: false, key: tea.KeyMsg{Type: tea.KeyEnter}, wantAnswer: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			final, cmd := confirmModel{message: "continue?", defaultYes: tt.defaultYes}.Update(tt.key)
+			m := final.(confirmModel)
+			if !m.done {
+				t.Fatal("confirm model did not finish on a valid key")
+			}
+			if m.answer != tt.wantAnswer {
+				t.Errorf("answer = %v, want %v", m.answer, tt.wantAnswer)
+			}
+			if cmd == nil {
+				t.Error("confirm model did not leave the prompt after answering")
+			}
+		})
+	}
+}
+
+func TestConfirmModelAborts(t *testing.T) {
+	for _, key := range []tea.KeyMsg{{Type: tea.KeyEsc}, {Type: tea.KeyCtrlC}} {
+		final, _ := confirmModel{message: "continue?"}.Update(key)
+		if !final.(confirmModel).aborted {
+			t.Errorf("key %q did not abort the prompt", key.String())
+		}
+	}
+}
+
+func TestSelectModelStartsAtDefaultAndNavigates(t *testing.T) {
+	options := []string{"alpha", "beta", "gamma"}
+	m := newSelectModel("pick one", "", options, "beta")
+	if m.cursor != 1 {
+		t.Fatalf("cursor = %d, want 1 for the default option", m.cursor)
+	}
+	final, _ := m.Update(tea.KeyMsg{Type: tea.KeyDown})
+	m = final.(selectModel)
+	if m.cursor != 2 {
+		t.Fatalf("cursor = %d after down, want 2", m.cursor)
+	}
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyUp})
+	m = final.(selectModel)
+	final, _ = m.Update(runeKey("k"))
+	m = final.(selectModel)
+	if m.cursor != 0 {
+		t.Fatalf("cursor = %d after up and k, want 0", m.cursor)
+	}
+	if m.done || m.aborted {
+		t.Fatal("navigation keys must not finish or abort the prompt")
+	}
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = final.(selectModel)
+	if !m.done {
+		t.Fatal("enter must finish the prompt")
+	}
+}
+
+func TestSelectModelKeepsCursorInWindow(t *testing.T) {
+	options := make([]string, promptPageSize+5)
+	for i := range options {
+		options[i] = fmt.Sprintf("option-%d", i)
+	}
+	m := newSelectModel("pick one", "", options, "option-0")
+	for i := 0; i < len(options)-1; i++ {
+		final, _ := m.Update(tea.KeyMsg{Type: tea.KeyDown})
+		m = final.(selectModel)
+	}
+	if m.cursor != len(options)-1 {
+		t.Fatalf("cursor = %d, want %d", m.cursor, len(options)-1)
+	}
+	if m.offset != len(options)-promptPageSize {
+		t.Fatalf("offset = %d, want %d", m.offset, len(options)-promptPageSize)
+	}
+}
+
+func TestMultiSelectModelTogglesAndConfirms(t *testing.T) {
+	m := newMultiSelectModel("pick zones", "", []string{"zone-a", "zone-b", "zone-c"})
+	final, _ := m.Update(runeKey(" "))
+	m = final.(multiSelectModel)
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyDown})
+	m = final.(multiSelectModel)
+	final, _ = m.Update(runeKey(" "))
+	m = final.(multiSelectModel)
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = final.(multiSelectModel)
+	if !m.done {
+		t.Fatal("enter must finish the prompt")
+	}
+	if got := strings.Join(m.answers(), ","); got != "zone-a,zone-b" {
+		t.Errorf("answers = %q, want %q", got, "zone-a,zone-b")
+	}
+}
+
+func TestMultiSelectModelToggleAll(t *testing.T) {
+	m := newMultiSelectModel("pick zones", "", []string{"zone-a", "zone-b"})
+	final, _ := m.Update(runeKey("a"))
+	m = final.(multiSelectModel)
+	if got := m.answers(); len(got) != 2 {
+		t.Errorf("answers = %v, want all options selected", got)
+	}
+	final, _ = m.Update(runeKey("a"))
+	m = final.(multiSelectModel)
+	if got := m.answers(); len(got) != 0 {
+		t.Errorf("answers = %v, want nothing selected", got)
+	}
+}
+
+func TestInputModelFallsBackToDefault(t *testing.T) {
+	final, _ := newInputModel("domain", "", "example.com", false).Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if got := final.(inputModel).value; got != "example.com" {
+		t.Errorf("value = %q, want the default %q", got, "example.com")
+	}
+}
+
+func TestInputModelReturnsTypedValue(t *testing.T) {
+	m := newInputModel("domain", "", "example.com", false)
+	m.input.SetValue("typed.example.com")
+	final, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if got := final.(inputModel).value; got != "typed.example.com" {
+		t.Errorf("value = %q, want %q", got, "typed.example.com")
+	}
+}
+
+func TestSecretMasksAnswer(t *testing.T) {
+	tests := []struct {
+		name   string
+		value  string
+		secret bool
+		want   string
+	}{
+		{name: "masks secrets", value: "hunter2", secret: true, want: "*******"},
+		{name: "keeps visible values", value: "hunter2", secret: false, want: "hunter2"},
+		{name: "shows empty answers", value: "", secret: false, want: "(empty)"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := maskedAnswer(tt.value, tt.secret); got != tt.want {
+				t.Errorf("maskedAnswer(%q, %v) = %q, want %q", tt.value, tt.secret, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestMultilineModelSubmitsOnCtrlD(t *testing.T) {
+	m := newMultilineModel("private key", "")
+	m.input.SetValue("-----BEGIN-----\nline one\nline two")
+	final, _ := m.Update(tea.KeyMsg{Type: tea.KeyCtrlD})
+	m = final.(multilineModel)
+	if !m.done {
+		t.Fatal("ctrl+d must finish the prompt")
+	}
+	if want := "-----BEGIN-----\nline one\nline two"; m.value != want {
+		t.Errorf("value = %q, want %q", m.value, want)
+	}
+}
+
+func TestMultilineModelAborts(t *testing.T) {
+	final, _ := newMultilineModel("private key", "").Update(tea.KeyMsg{Type: tea.KeyEsc})
+	if !final.(multilineModel).aborted {
+		t.Fatal("esc must abort the prompt")
 	}
 }
