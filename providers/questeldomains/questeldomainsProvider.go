@@ -48,7 +48,7 @@ func init() {
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS",
-			"DS",
+			"DS:Cannot:Only for subdomains (delegations); the zone's own DS belongs in the parent zone",
 			"HTTPS",
 			"LOC",
 			"NAPTR",
@@ -61,6 +61,7 @@ func init() {
 		},
 		// The apex NS and SOA belong to the platform; other providers' nameservers cannot be added there.
 		CanDualHost:         providers.Cannot("The zone apex NS records are managed by the platform."),
+		CanUseDSForChildren: providers.Can(),
 		CanAutoDNSSEC:       providers.Unimplemented("DNSSEC is switched on and off in the portal or with the customer API."),
 		CanGetZonesReason:   "Lists the zones the token can reach.",
 		CreateDomainsReason: "Zones are created in the portal or with the customer API (creating a zone may be billable).",

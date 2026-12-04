@@ -1,6 +1,9 @@
 package questeldomains
 
 import (
+	"errors"
+	"regexp"
+
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/rejectif"
 )
@@ -11,8 +14,20 @@ import (
 func (*questeldomainsProvider) AuditRecords(records models.Records) []error {
 	a := rejectif.Auditor{}
 
-	// Record names and targets are host names; the platform refuses empty TXT strings.
-	a.Add("TXT", rejectif.TxtIsEmpty) // Last verified 2026-11-23 (API validation, not yet integration tested)
+	a.Add("TXT", rejectif.TxtIsEmpty) // Last verified 2026-12-04
+
+	a.Add("SMIMEA", smimeaLabelNotHashed) // Last verified 2026-12-04
 
 	return a.Audit(records)
+}
+
+var smimeaLabel = regexp.MustCompile(`(?i)^[0-9a-f]{56}\._smimecert(\.|$)`)
+
+// smimeaLabelNotHashed rejects SMIMEA records whose name is not
+// <sha2-224 of the local part>._smimecert (RFC 8162 section 3); the platform refuses other names.
+func smimeaLabelNotHashed(rc *models.RecordConfig) error {
+	if !smimeaLabel.MatchString(rc.GetLabel()) {
+		return errors.New("SMIMEA names must be <56 hex digits>._smimecert[.name]")
+	}
+	return nil
 }
