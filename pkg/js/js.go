@@ -6,10 +6,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -17,17 +19,55 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/pkg/printer"
 	"github.com/DNSControl/dnscontrol/v5/pkg/rfc4183"
 	"github.com/DNSControl/dnscontrol/v5/pkg/transform"
-	"github.com/robertkrimen/otto"              // required by otto
-	_ "github.com/robertkrimen/otto/underscore" // load underscore js into vm by default
-	"github.com/xddxdd/ottoext/fetch"
-	"github.com/xddxdd/ottoext/loop"
-	"github.com/xddxdd/ottoext/promise"
-	"github.com/xddxdd/ottoext/timers"
+	"github.com/grafana/sobek"
 )
 
 //go:embed helpers.js
 var helpersJsStatic string
 var helpersJsFileName = "pkg/js/helpers.js"
+
+// underscore.js has always been available to dnsconfig.js as "_".
+// helpers.js does not use it. It is deprecated; see
+// https://github.com/DNSControl/dnscontrol/issues/5142
+//
+//go:embed underscore-min.js
+var underscoreJs string
+
+// warningWriter is where engine deprecation warnings go. It is stderr, not
+// the printer (stdout), so that "print-ir > ir.json" still writes JSON.
+var warningWriter io.Writer = os.Stderr
+
+// underscoreWarning is printed (once per run) when a config uses "_".
+const underscoreWarning = "WARNING: dnsconfig.js uses _ (underscore.js), which is deprecated and will be removed in a release on or after 2028-11-29. " +
+	"Use plain JavaScript instead; see https://docs.dnscontrol.org/advanced-features/code-tricks\n"
+
+// deprecateUnderscore replaces the global "_" with a Proxy for it that
+// calls warn the first time "_" is used: a property is read (as in
+// _.each), or "_" is called (as in _(list)). typeof _ does not count.
+const deprecateUnderscore = `(function (warn) {
+    var real = globalThis._;
+    var warned = false;
+    function use() {
+        if (!warned) {
+            warned = true;
+            warn();
+        }
+    }
+    globalThis._ = new Proxy(real, {
+        get: function (target, key, receiver) {
+            use();
+            return Reflect.get(target, key, receiver);
+        },
+        apply: function (target, self, args) {
+            use();
+            return Reflect.apply(target, self, args);
+        },
+        construct: function (target, args, newTarget) {
+            use();
+            return Reflect.construct(target, args, newTarget);
+        },
+    });
+})`
 
 // currentDirectory is the current directory as used by require().
 // This is used to emulate nodejs-style require() directory handling.
@@ -59,36 +99,64 @@ func ExecuteJavaScript(file string, devMode bool, variables map[string]string) (
 		return nil, err
 	}
 
-	return ExecuteJavascriptString(script, devMode, variables)
+	return executeJavascript(filepath.Base(file), script, devMode, variables)
 }
 
 // ExecuteJavascriptString accepts a string containing javascript and runs it, returning the resulting dnsConfig.
 func ExecuteJavascriptString(script []byte, devMode bool, variables map[string]string) (*models.DNSConfig, error) {
-	vm := otto.New()
-	l := loop.New(vm)
+	return executeJavascript("dnsconfig.js", script, devMode, variables)
+}
 
-	if err := timers.Define(vm, l); err != nil {
+// jsRuntime holds the JavaScript runtime that the Go builtins act on.
+type jsRuntime struct {
+	vm *sobek.Runtime
+
+	// sources holds the lines of each script run, by name, for filePos.
+	sources map[string][]string
+}
+
+// run runs src as a script named name.
+func (r *jsRuntime) run(name, src string) (sobek.Value, error) {
+	r.sources[name] = strings.Split(src, "\n")
+	return r.vm.RunScript(name, src)
+}
+
+// executeJavascript runs script, naming it name in error messages.
+func executeJavascript(name string, script []byte, devMode bool, variables map[string]string) (_ *models.DNSConfig, err error) {
+	defer func() {
+		if err != nil {
+			err = cleanJSError(err)
+		}
+	}()
+
+	vm := sobek.New()
+	r := &jsRuntime{vm: vm, sources: map[string][]string{}}
+	l := newEventLoop(vm)
+	defer l.Close()
+
+	if err := l.defineTimers(); err != nil {
 		return nil, err
 	}
-	if err := promise.Define(vm, l); err != nil {
+	if err := defineConsole(vm); err != nil {
 		return nil, err
 	}
 
 	// only define fetch() when explicitly enabled
 	if EnableFetch {
-		if err := fetch.Define(vm, l); err != nil {
+		if err := defineFetch(vm, l); err != nil {
 			return nil, err
 		}
 	}
 
-	// add functions to otto
-	functions := map[string]any{
-		"require":   require,
-		"REV":       reverse,
-		"REVCOMPAT": reverseCompat,
-		"glob":      listFiles, // used for require_glob()
-		"PANIC":     jsPanic,
-		"HASH":      hashFunc,
+	// add functions to the runtime
+	functions := map[string]func(sobek.FunctionCall) sobek.Value{
+		"require":   r.require,
+		"REV":       r.reverse,
+		"REVCOMPAT": r.reverseCompat,
+		"glob":      r.listFiles, // used for require_glob()
+		"PANIC":     r.jsPanic,
+		"HASH":      r.hashFunc,
+		"_filepos":  r.filePos,
 	}
 	for name, fn := range functions {
 		if err := vm.Set(name, fn); err != nil {
@@ -96,46 +164,53 @@ func ExecuteJavascriptString(script []byte, devMode bool, variables map[string]s
 		}
 	}
 
-	// add cli variables to otto
+	// add cli variables to the runtime
 	for key, value := range variables {
 		if err := vm.Set(key, value); err != nil {
 			return nil, err
 		}
 	}
 
+	if _, err := r.run("underscore-min.js", underscoreJs); err != nil {
+		return nil, err
+	}
+	if err := r.deprecateUnderscore(); err != nil {
+		return nil, err
+	}
+
 	helperJs := GetHelpers(devMode)
 	// run helper script to prime vm and initialize variables
-	if err := l.Eval(helperJs); err != nil {
+	if _, err := r.run("helpers.js", helperJs); err != nil {
 		return nil, err
 	}
 
 	// run user script
-	if err := l.Eval(script); err != nil {
+	if _, err := r.run(name, string(script)); err != nil {
 		return nil, err
 	}
 
-	// wait for event loop to finish
+	// wait for timers and fetches to finish
 	if err := l.Run(); err != nil {
 		return nil, err
 	}
 
 	// Direct credential references acquire roles from the completed domains, including any
 	// defaults, extensions, helpers and asynchronous changes made by the script.
-	if _, err := vm.Call("_finalizeProviders", nil); err != nil {
+	finalize, ok := sobek.AssertFunction(vm.Get("_finalizeProviders"))
+	if !ok {
+		return nil, errors.New("helpers.js does not define _finalizeProviders")
+	}
+	if _, err := finalize(sobek.Undefined()); err != nil {
 		return nil, err
 	}
 
 	// export conf as string and unmarshal
-	value, err := vm.Run(`JSON.stringify(conf)`)
-	if err != nil {
-		return nil, err
-	}
-	str, err := value.ToString()
+	value, err := vm.RunString(`JSON.stringify(conf)`)
 	if err != nil {
 		return nil, err
 	}
 	conf := &models.DNSConfig{}
-	if err = json.Unmarshal([]byte(str), conf); err != nil {
+	if err = json.Unmarshal([]byte(value.String()), conf); err != nil {
 		return nil, err
 	}
 	if err := sortMetadataKeys(conf); err != nil {
@@ -260,9 +335,9 @@ func inAllowedDirectory(path string, fn func(root *os.Root, name string) error) 
 	return err
 }
 
-func require(call otto.FunctionCall) otto.Value {
-	if len(call.ArgumentList) != 1 {
-		throw(call.Otto, "require takes exactly one argument")
+func (r *jsRuntime) require(call sobek.FunctionCall) sobek.Value {
+	if len(call.Arguments) != 1 {
+		r.throw("require takes exactly one argument")
 	}
 	file := call.Argument(0).String() // The filename as given by the user
 
@@ -288,22 +363,23 @@ func require(call otto.FunctionCall) otto.Value {
 		return err
 	})
 	if err != nil {
-		throw(call.Otto, err.Error())
+		r.throw(err.Error())
 	}
 
-	value := otto.TrueValue()
+	value := r.vm.ToValue(true)
 
 	// If its a json file return the json value, else default to true
 	ext := strings.ToLower(filepath.Ext(relFile))
 	if strings.HasSuffix(ext, "json") || strings.HasSuffix(ext, "json5") {
-		cmd := fmt.Sprintf(`JSON.parse(JSON.stringify(%s))`, string(data))
-		value, err = call.Otto.Run(cmd)
+		// Evaluating the file as JavaScript is what makes JSON5 work.
+		cmd := fmt.Sprintf("JSON.parse(JSON.stringify(%s\n))", string(data))
+		value, err = r.run(relFile, cmd)
 	} else {
-		_, err = call.Otto.Run(string(data))
+		_, err = r.run(relFile, string(data))
 	}
 
 	if err != nil {
-		throw(call.Otto, fmt.Sprintf("File %s: %s", filepath.Base(relFile), err.Error()))
+		r.throw(fmt.Sprintf("File %s: %s", filepath.Base(relFile), err.Error()))
 	}
 
 	// Pop back to the old directory.
@@ -312,18 +388,17 @@ func require(call otto.FunctionCall) otto.Value {
 	return value
 }
 
-func listFiles(call otto.FunctionCall) otto.Value {
+func (r *jsRuntime) listFiles(call sobek.FunctionCall) sobek.Value {
 	// Check amount of arguments provided
-	if len(call.ArgumentList) < 1 || len(call.ArgumentList) > 3 {
-		throw(call.Otto, "glob requires at least one argument: folder (string). "+
+	if len(call.Arguments) < 1 || len(call.Arguments) > 3 {
+		r.throw("glob requires at least one argument: folder (string). " +
 			"Optional: recursive (bool) [true], fileExtension (string) [.js]")
 	}
 
 	// Check if provided parameters are valid
 	// First: Let's check dir.
-	if !call.Argument(0).IsDefined() || !call.Argument(0).IsString() ||
-		len(call.Argument(0).String()) == 0 {
-		throw(call.Otto, "glob: first argument needs to be a path, provided as string.")
+	if !sobek.IsString(call.Argument(0)) || len(call.Argument(0).String()) == 0 {
+		r.throw("glob: first argument needs to be a path, provided as string.")
 	}
 	dir := call.Argument(0).String() // Path where to start listing
 	printer.Debugf("listFiles: cd: %s, user: %s \n", currentDirectory, dir)
@@ -337,25 +412,25 @@ func listFiles(call otto.FunctionCall) otto.Value {
 		return err
 	})
 	if errors.Is(err, fs.ErrNotExist) {
-		throw(call.Otto, "glob: provided path does not exist.")
+		r.throw("glob: provided path does not exist.")
 	} else if err != nil {
-		throw(call.Otto, "glob: "+err.Error())
+		r.throw("glob: " + err.Error())
 	}
 
 	// Second: Recursive?
 	recursive := true
-	if call.Argument(1).IsDefined() && !call.Argument(1).IsNull() {
-		if call.Argument(1).IsBoolean() {
-			recursive, _ = call.Argument(1).ToBoolean() // If it should be recursive
+	if arg := call.Argument(1); !sobek.IsUndefined(arg) && !sobek.IsNull(arg) {
+		if b, ok := arg.Export().(bool); ok {
+			recursive = b // If it should be recursive
 		} else {
-			throw(call.Otto, "glob: second argument, if recursive, needs to be bool.")
+			r.throw("glob: second argument, if recursive, needs to be bool.")
 		}
 	}
 
 	// Third: File extension filter.
 	fileExtension := ".js"
-	if call.Argument(2).IsDefined() && !call.Argument(2).IsNull() {
-		if call.Argument(2).IsString() {
+	if arg := call.Argument(2); !sobek.IsUndefined(arg) && !sobek.IsNull(arg) {
+		if sobek.IsString(arg) {
 			fileExtension = call.Argument(2).String() // Which file extension to filter for.
 			if fileExtension != "*" && !strings.HasPrefix(fileExtension, ".") {
 				// If it doesn't start with a dot, probably user forgot it and we do it instead.
@@ -363,7 +438,7 @@ func listFiles(call otto.FunctionCall) otto.Value {
 				fileExtension = "." + fileExtension
 			}
 		} else {
-			throw(call.Otto, "glob: third argument, file extension, needs to be a string. * for no filter.")
+			r.throw("glob: third argument, file extension, needs to be a string. * for no filter.")
 		}
 	}
 
@@ -395,21 +470,20 @@ func listFiles(call otto.FunctionCall) otto.Value {
 		return err
 	})
 	if err != nil {
-		throw(call.Otto, fmt.Sprintf("dirwalk failed: %v", err.Error()))
+		r.throw(fmt.Sprintf("dirwalk failed: %v", err.Error()))
 	}
 
 	// let's pass the data back to the JS engine.
-	value, err := call.Otto.ToValue(files)
-	if err != nil {
-		throw(call.Otto, fmt.Sprintf("converting value failed: %v", err.Error()))
+	items := make([]any, len(files))
+	for i, f := range files {
+		items[i] = f
 	}
-
-	return value
+	return r.vm.NewArray(items...)
 }
 
-func jsPanic(call otto.FunctionCall) otto.Value {
-	if len(call.ArgumentList) != 1 {
-		throw(call.Otto, "PANIC takes exactly one argument")
+func (r *jsRuntime) jsPanic(call sobek.FunctionCall) sobek.Value {
+	if len(call.Arguments) != 1 {
+		r.throw("PANIC takes exactly one argument")
 	}
 
 	message := call.Argument(0).String() // The filename as given by the user
@@ -417,36 +491,134 @@ func jsPanic(call otto.FunctionCall) otto.Value {
 	os.Exit(1)
 
 	// Won't be actually executed
-	v, _ := otto.ToValue(0)
-	return v
+	return sobek.Undefined()
 }
 
-func throw(vm *otto.Otto, str string) {
-	panic(vm.MakeCustomError("Error", str))
+// deprecateUnderscore makes the first use of "_" print underscoreWarning.
+func (r *jsRuntime) deprecateUnderscore() error {
+	v, err := r.run("deprecate-underscore.js", deprecateUnderscore)
+	if err != nil {
+		return err
+	}
+	install, ok := sobek.AssertFunction(v)
+	if !ok {
+		return errors.New("deprecate-underscore.js did not return a function")
+	}
+	warn := func(sobek.FunctionCall) sobek.Value {
+		fmt.Fprint(warningWriter, underscoreWarning)
+		return sobek.Undefined()
+	}
+	_, err = install(sobek.Undefined(), r.vm.ToValue(warn))
+	return err
 }
 
-func reverse(call otto.FunctionCall) otto.Value {
-	if len(call.ArgumentList) != 1 {
-		throw(call.Otto, "REV takes exactly one argument")
+// throw raises a JavaScript Error with message str.
+func (r *jsRuntime) throw(str string) {
+	errorCtor, _ := sobek.AssertConstructor(r.vm.Get("Error"))
+	e, err := errorCtor(nil, r.vm.ToValue(str))
+	if err != nil {
+		panic(err)
+	}
+	panic(e)
+}
+
+// filePos implements _filepos(), which returns the position of the
+// outermost JavaScript frame on the call stack, as "line:LINE:COLUMN".
+// helpers.js records it as each record's filepos. That is the top-level
+// statement of the main script (for code in a require()d file, the
+// require() call), or, in a timer or Promise callback, the callback.
+func (r *jsRuntime) filePos(sobek.FunctionCall) sobek.Value {
+	frames := r.vm.CaptureCallStack(0, nil)
+	for i := len(frames) - 1; i >= 0; i-- {
+		if p := frames[i].Position(); p.Line > 0 {
+			col := calleeStart(r.sources[frames[i].SrcName()], p.Line, p.Column)
+			return r.vm.ToValue(fmt.Sprintf("line:%d:%d", p.Line, col))
+		}
+	}
+	return r.vm.ToValue("<unknown>")
+}
+
+// jsError is an error from the JavaScript engine with a tidier message.
+type jsError struct {
+	msg string
+	err error
+}
+
+func (e *jsError) Error() string { return e.msg }
+func (e *jsError) Unwrap() error { return e.err }
+
+// stackPC matches the bytecode offset that sobek appends to a source
+// position, such as the "(12)" in "dnsconfig.js:2:25(12)".
+var stackPC = regexp.MustCompile(`(:\d+:\d+)\(\d+\)`)
+
+// nativeFrame matches the position sobek gives an error thrown by a Go
+// builtin, such as " at github.com/.../js.(*jsRuntime).require-fm (native)".
+var nativeFrame = regexp.MustCompile(` at \S+ \(native\)`)
+
+// cleanJSError removes engine details that mean nothing to users from
+// err's message.
+func cleanJSError(err error) error {
+	msg := stackPC.ReplaceAllString(err.Error(), "$1")
+	msg = nativeFrame.ReplaceAllString(msg, "")
+	msg = strings.ReplaceAll(msg, "SyntaxError: SyntaxError: ", "SyntaxError: ")
+	if msg == err.Error() {
+		return err
+	}
+	return &jsError{msg: msg, err: err}
+}
+
+// calleeStart adjusts the 1-based column of a call: sobek may report the
+// position of the call's "(", but filepos has always been the start of the
+// callee (e.g. the "A" of `A("@", "1.2.3.4")`), so step back over spaces
+// and the callee's name.
+func calleeStart(lines []string, line, col int) int {
+	if line < 1 || line > len(lines) {
+		return col
+	}
+	text := lines[line-1]
+	i := col - 1
+	if i < 0 || i >= len(text) || text[i] != '(' {
+		return col
+	}
+	j := i - 1
+	for j >= 0 && (text[j] == ' ' || text[j] == '\t') {
+		j--
+	}
+	end := j
+	for j >= 0 && isCalleeChar(text[j]) {
+		j--
+	}
+	if j == end { // No name before "(", e.g. `(f)(x)`.
+		return col
+	}
+	return j + 2
+}
+
+func isCalleeChar(c byte) bool {
+	return c == '_' || c == '$' || c == '.' ||
+		('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || ('0' <= c && c <= '9')
+}
+
+func (r *jsRuntime) reverse(call sobek.FunctionCall) sobek.Value {
+	if len(call.Arguments) != 1 {
+		r.throw("REV takes exactly one argument")
 	}
 	dom := call.Argument(0).String()
 	rev, err := transform.ReverseDomainName(dom)
 	if err != nil {
-		throw(call.Otto, err.Error())
+		r.throw(err.Error())
 	}
-	v, _ := otto.ToValue(rev)
-	return v
+	return r.vm.ToValue(rev)
 }
 
-func reverseCompat(call otto.FunctionCall) otto.Value {
-	if len(call.ArgumentList) != 1 {
-		throw(call.Otto, "REVCOMPAT takes exactly one argument")
+func (r *jsRuntime) reverseCompat(call sobek.FunctionCall) sobek.Value {
+	if len(call.Arguments) != 1 {
+		r.throw("REVCOMPAT takes exactly one argument")
 	}
 	dom := call.Argument(0).String()
 	err := rfc4183.SetCompatibilityMode(dom)
 	if err != nil {
-		throw(call.Otto, err.Error())
+		r.throw(err.Error())
 	}
-	v, _ := otto.ToValue(nil)
-	return v
+	return sobek.Null()
 }
