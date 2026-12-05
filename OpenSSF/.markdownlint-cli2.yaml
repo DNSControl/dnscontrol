@@ -1,0 +1,8 @@
+# The badge guides are mostly wide copy-paste tables, and the
+# justifications carry bare URLs on purpose: the bestpractices.dev form
+# wants plain URLs pasted into its text fields, not Markdown links.
+config:
+  MD013:
+    tables: false
+    code_blocks: false
+  MD034: false
