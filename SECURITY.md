@@ -15,9 +15,25 @@ When a major version is incremented, we'll support the previous major version fo
 
 ## Reporting a Vulnerability
 
-To report a vulnerability please [create a new GitHub "issue"](https://github.com/DNSControl/dnscontrol/issues/new/choose).
+**Please do not report security vulnerabilities in public GitHub issues.**
 
-We will respond in a best-effort manner, usually within 1 week. We will communicate via the GitHub issue unless we need to communicate privately, in which case we'll arrange a way to communicate directly.
+Instead, report them privately through GitHub's private vulnerability
+reporting:
+[open a new security advisory](https://github.com/DNSControl/dnscontrol/security/advisories/new).
+Only the maintainers can see the report. Please include the DNSControl
+version, the affected command or provider, and steps to reproduce.
+
+What happens next:
+
+- We aim to acknowledge reports within 1 week, and always within 14 days.
+- We'll work with you in the private advisory to confirm the issue and
+  develop a fix.
+- The fix ships in the next release. Once it's out, we publish the
+  advisory and credit you as the reporter unless you'd rather stay
+  anonymous.
+
+Regular bugs that aren't security-sensitive should still go in
+[GitHub issues](https://github.com/DNSControl/dnscontrol/issues/new/choose).
 
 ## Verifying Release Artifacts
 
