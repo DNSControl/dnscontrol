@@ -7,8 +7,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/AlecAivazis/survey/v2"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
+
+	"github.com/charmbracelet/bubbles/textarea"
+	"github.com/charmbracelet/bubbles/textinput"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
 )
 
 // Asker is the minimal set of interactive prompts used by `dnscontrol
@@ -24,98 +28,700 @@ type Asker interface {
 	Input(message, help, defaultValue string) (string, error)
 	// Secret asks for a string and masks the input.
 	Secret(message, help string) (string, error)
-	// Multiline opens an external editor so the user can enter a value
-	// that contains newlines (for example a PEM encoded private key).
+	// Multiline asks for a value that may span multiple lines (for
+	// example a PEM encoded private key).
 	Multiline(message, help string) (string, error)
 	// Confirm asks a yes/no question.
 	Confirm(message, help string, defaultValue bool) (bool, error)
 }
 
-// surveyAsker is the default Asker backed by github.com/AlecAivazis/survey/v2.
-type surveyAsker struct{}
+// bubbleAsker is the default Asker backed by github.com/charmbracelet/bubbletea.
+type bubbleAsker struct{}
+
+// selectModel is the bubbletea model for Asker.Select. Filtering is always
+// active: printable keys append to the filter text and visible holds the
+// indexes of the matching options.
+type selectModel struct {
+	message string
+	help    string
+	options []string
+	visible []int
+	filter  string
+	cursor  int
+	offset  int
+	done    bool
+	aborted bool
+}
+
+// multiSelectModel is the bubbletea model for Asker.MultiSelect. Filtering
+// is always active: printable keys append to the filter text and visible
+// holds the indexes of the matching options. selected is keyed by index in
+// options so toggles survive filtering.
+type multiSelectModel struct {
+	message  string
+	help     string
+	options  []string
+	visible  []int
+	selected []bool
+	filter   string
+	cursor   int
+	offset   int
+	done     bool
+	aborted  bool
+}
+
+// confirmModel is the bubbletea model for Asker.Confirm.
+type confirmModel struct {
+	message    string
+	help       string
+	defaultYes bool
+	answer     bool
+	done       bool
+	aborted    bool
+}
+
+// inputModel is the bubbletea model for Asker.Input and Asker.Secret.
+type inputModel struct {
+	message      string
+	help         string
+	defaultValue string
+	input        textinput.Model
+	secret       bool
+	value        string
+	done         bool
+	aborted      bool
+}
+
+// multilineModel is the bubbletea model for Asker.Multiline.
+type multilineModel struct {
+	message string
+	help    string
+	input   textarea.Model
+	value   string
+	done    bool
+	aborted bool
+}
+
+// promptPageSize limits how many choices a Select or MultiSelect shows at
+// once so long provider or zone lists stay manageable.
+const promptPageSize = 15
+
+var (
+	promptMarkStyle = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("205"))
+	questionStyle   = lipgloss.NewStyle().Bold(true)
+	helpStyle       = lipgloss.NewStyle().Foreground(lipgloss.Color("241"))
+	choiceStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("205"))
+	filterStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("205"))
+	answerStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("10"))
+	abortStyle      = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("9"))
+
+	// errInitAborted is returned when the user aborts the init flow.
+	errInitAborted = errors.New("init aborted by user")
+)
+
+// promptHeader renders the question line plus the optional help line.
+func promptHeader(message, help string) string {
+	header := promptMarkStyle.Render("?") + " " + questionStyle.Render(message)
+	if help != "" {
+		header += "\n  " + helpStyle.Render(help)
+	}
+	return header
+}
+
+// promptFilterHeader renders the question line plus the optional help line
+// with the live filter text appended to the question.
+func promptFilterHeader(message, help, filter string) string {
+	header := promptMarkStyle.Render("?") + " " + questionStyle.Render(message)
+	if filter != "" {
+		header += " " + filterStyle.Render(filter)
+	}
+	if help != "" {
+		header += "\n  " + helpStyle.Render(help)
+	}
+	return header
+}
+
+// filterChoices returns the indexes of the options that contain filter,
+// ignoring case. An empty filter matches every option.
+func filterChoices(filter string, options []string) []int {
+	visible := make([]int, 0, len(options))
+	needle := strings.ToLower(filter)
+	for i, option := range options {
+		if needle == "" || strings.Contains(strings.ToLower(option), needle) {
+			visible = append(visible, i)
+		}
+	}
+	return visible
+}
+
+// filterRunes returns the text a printable key press adds to a filter.
+// Non-printing keys add nothing.
+func filterRunes(key tea.KeyMsg) string {
+	switch key.Type {
+	case tea.KeyRunes:
+		return string(key.Runes)
+	case tea.KeySpace:
+		return " "
+	}
+	return ""
+}
+
+// trimFilter drops the last character from the filter text.
+func trimFilter(filter string) string {
+	runes := []rune(filter)
+	if len(runes) == 0 {
+		return filter
+	}
+	return string(runes[:len(runes)-1])
+}
+
+// promptFooter renders the key hints shown below a prompt.
+func promptFooter(hints string) string {
+	return helpStyle.Render(hints)
+}
+
+// promptSummary renders the settled line left on screen after a prompt is
+// answered.
+func promptSummary(message, answer string) string {
+	return promptMarkStyle.Render("?") + " " + questionStyle.Render(message) + " " + answerStyle.Render(answer)
+}
+
+// promptAborted renders the line left on screen when the user cancels a
+// prompt.
+func promptAborted(message string) string {
+	return abortStyle.Render("x") + " " + questionStyle.Render(message) + " " + helpStyle.Render("(cancelled)")
+}
+
+// runPrompt runs a single prompt to completion and returns the final model.
+func runPrompt(m tea.Model) (tea.Model, error) {
+	final, err := tea.NewProgram(m).Run()
+	if err != nil {
+		return nil, err
+	}
+	return final, nil
+}
+
+// newSelectModel builds a Select model with the cursor on defaultOption when
+// it is one of the options.
+func newSelectModel(message, help string, options []string, defaultOption string) selectModel {
+	m := selectModel{message: message, help: help, options: options}
+	m.visible = filterChoices(m.filter, m.options)
+	if idx := slices.Index(options, defaultOption); idx >= 0 {
+		m.cursor = idx
+	}
+	m.scrollIntoView()
+	return m
+}
+
+// Init implements tea.Model.
+func (m selectModel) Init() tea.Cmd {
+	return nil
+}
+
+// Update implements tea.Model. Typing is always active: printable keys
+// append to the filter and the arrows navigate the matching options.
+func (m selectModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	key, ok := msg.(tea.KeyMsg)
+	if !ok {
+		return m, nil
+	}
+	switch key.String() {
+	case "ctrl+c", "esc":
+		m.aborted = true
+		return m, tea.Quit
+	case "up", "ctrl+p":
+		if m.cursor > 0 {
+			m.cursor--
+		}
+	case "down", "ctrl+n":
+		if m.cursor < len(m.visible)-1 {
+			m.cursor++
+		}
+	case "home", "pgup":
+		if len(m.visible) > 0 {
+			m.cursor = 0
+		}
+	case "end", "pgdown":
+		if len(m.visible) > 0 {
+			m.cursor = len(m.visible) - 1
+		}
+	case "backspace", "ctrl+h":
+		m.setFilter(trimFilter(m.filter))
+	case "ctrl+w", "ctrl+u":
+		m.setFilter("")
+	case "enter":
+		if len(m.visible) > 0 {
+			m.done = true
+			return m, tea.Quit
+		}
+	default:
+		if runes := filterRunes(key); runes != "" {
+			m.setFilter(m.filter + runes)
+		}
+	}
+	m.scrollIntoView()
+	return m, nil
+}
+
+// View implements tea.Model.
+func (m selectModel) View() string {
+	if m.aborted {
+		return promptAborted(m.message)
+	}
+	if m.done {
+		return promptSummary(m.message, m.options[m.visible[m.cursor]])
+	}
+	var b strings.Builder
+	b.WriteString(promptFilterHeader(m.message, m.help, m.filter))
+	end := min(m.offset+promptPageSize, len(m.visible))
+	for i := m.offset; i < end; i++ {
+		b.WriteString("\n")
+		option := m.options[m.visible[i]]
+		if i == m.cursor {
+			b.WriteString(choiceStyle.Render("> " + option))
+			continue
+		}
+		b.WriteString("  ")
+		b.WriteString(helpStyle.Render(option))
+	}
+	b.WriteString("\n")
+	b.WriteString(promptFooter("type to filter, up/down move, enter selects, esc cancels"))
+	return b.String()
+}
+
+// scrollIntoView keeps the cursor inside the visible window of options.
+func (m *selectModel) scrollIntoView() {
+	if len(m.visible) == 0 {
+		m.cursor = 0
+		m.offset = 0
+		return
+	}
+	if m.cursor < m.offset {
+		m.offset = m.cursor
+	}
+	if m.cursor >= m.offset+promptPageSize {
+		m.offset = m.cursor - promptPageSize + 1
+	}
+	if m.offset < 0 {
+		m.offset = 0
+	}
+}
+
+// setFilter replaces the filter text, recomputes the matching options and
+// restarts the visible window at the top of the matches.
+func (m *selectModel) setFilter(filter string) {
+	if filter == m.filter {
+		return
+	}
+	m.filter = filter
+	m.visible = filterChoices(filter, m.options)
+	m.cursor = min(m.cursor, len(m.visible)-1)
+	m.cursor = max(m.cursor, 0)
+	m.offset = 0
+}
+
+// newMultiSelectModel builds a MultiSelect model with nothing selected.
+func newMultiSelectModel(message, help string, options []string) multiSelectModel {
+	return multiSelectModel{
+		message:  message,
+		help:     help,
+		options:  options,
+		visible:  filterChoices("", options),
+		selected: make([]bool, len(options)),
+	}
+}
+
+// Init implements tea.Model.
+func (m multiSelectModel) Init() tea.Cmd {
+	return nil
+}
+
+// Update implements tea.Model. Typing is always active: printable keys
+// append to the filter and the arrows navigate the matching options.
+func (m multiSelectModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	key, ok := msg.(tea.KeyMsg)
+	if !ok {
+		return m, nil
+	}
+	switch key.String() {
+	case "ctrl+c", "esc":
+		m.aborted = true
+		return m, tea.Quit
+	case "up", "ctrl+p":
+		if m.cursor > 0 {
+			m.cursor--
+		}
+	case "down", "ctrl+n":
+		if m.cursor < len(m.visible)-1 {
+			m.cursor++
+		}
+	case "home", "pgup":
+		if len(m.visible) > 0 {
+			m.cursor = 0
+		}
+	case "end", "pgdown":
+		if len(m.visible) > 0 {
+			m.cursor = len(m.visible) - 1
+		}
+	case " ":
+		if m.cursor < len(m.visible) {
+			index := m.visible[m.cursor]
+			m.selected[index] = !m.selected[index]
+		}
+	case "right":
+		for _, index := range m.visible {
+			m.selected[index] = true
+		}
+	case "left":
+		for _, index := range m.visible {
+			m.selected[index] = false
+		}
+	case "backspace", "ctrl+h":
+		m.setFilter(trimFilter(m.filter))
+	case "ctrl+w", "ctrl+u":
+		m.setFilter("")
+	case "enter":
+		m.done = true
+		return m, tea.Quit
+	default:
+		if runes := filterRunes(key); runes != "" {
+			m.setFilter(m.filter + runes)
+		}
+	}
+	m.scrollIntoView()
+	return m, nil
+}
+
+// View implements tea.Model.
+func (m multiSelectModel) View() string {
+	if m.aborted {
+		return promptAborted(m.message)
+	}
+	if m.done {
+		answers := m.answers()
+		if len(answers) == 0 {
+			return promptSummary(m.message, "(none)")
+		}
+		return promptSummary(m.message, strings.Join(answers, ", "))
+	}
+	var b strings.Builder
+	b.WriteString(promptFilterHeader(m.message, m.help, m.filter))
+	end := min(m.offset+promptPageSize, len(m.visible))
+	for i := m.offset; i < end; i++ {
+		b.WriteString("\n")
+		index := m.visible[i]
+		marker := "[ ]"
+		if m.selected[index] {
+			marker = "[x]"
+		}
+		line := marker + " " + m.options[index]
+		if i == m.cursor {
+			b.WriteString(choiceStyle.Render("> " + line))
+			continue
+		}
+		b.WriteString("  ")
+		b.WriteString(helpStyle.Render(line))
+	}
+	b.WriteString("\n")
+	b.WriteString(promptFooter("type to filter, up/down move, space toggles, right all, left none, enter confirms, esc cancels"))
+	return b.String()
+}
+
+// answers returns the selected options in list order.
+func (m multiSelectModel) answers() []string {
+	var answers []string
+	for i, selected := range m.selected {
+		if selected {
+			answers = append(answers, m.options[i])
+		}
+	}
+	return answers
+}
+
+// scrollIntoView keeps the cursor inside the visible window of options.
+func (m *multiSelectModel) scrollIntoView() {
+	if len(m.visible) == 0 {
+		m.cursor = 0
+		m.offset = 0
+		return
+	}
+	if m.cursor < m.offset {
+		m.offset = m.cursor
+	}
+	if m.cursor >= m.offset+promptPageSize {
+		m.offset = m.cursor - promptPageSize + 1
+	}
+	if m.offset < 0 {
+		m.offset = 0
+	}
+}
+
+// setFilter replaces the filter text, recomputes the matching options and
+// restarts the visible window at the top of the matches.
+func (m *multiSelectModel) setFilter(filter string) {
+	if filter == m.filter {
+		return
+	}
+	m.filter = filter
+	m.visible = filterChoices(filter, m.options)
+	m.cursor = min(m.cursor, len(m.visible)-1)
+	m.cursor = max(m.cursor, 0)
+	m.offset = 0
+}
+
+// Init implements tea.Model.
+func (m confirmModel) Init() tea.Cmd {
+	return nil
+}
+
+// Update implements tea.Model.
+func (m confirmModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	key, ok := msg.(tea.KeyMsg)
+	if !ok {
+		return m, nil
+	}
+	switch key.String() {
+	case "ctrl+c", "esc":
+		m.aborted = true
+		return m, tea.Quit
+	case "y", "Y":
+		m.answer = true
+		m.done = true
+		return m, tea.Quit
+	case "n", "N":
+		m.answer = false
+		m.done = true
+		return m, tea.Quit
+	case "enter":
+		m.answer = m.defaultYes
+		m.done = true
+		return m, tea.Quit
+	}
+	return m, nil
+}
+
+// View implements tea.Model.
+func (m confirmModel) View() string {
+	if m.aborted {
+		return promptAborted(m.message)
+	}
+	if m.done {
+		answer := "No"
+		if m.answer {
+			answer = "Yes"
+		}
+		return promptSummary(m.message, answer)
+	}
+	choices := "(y/N)"
+	if m.defaultYes {
+		choices = "(Y/n)"
+	}
+	return promptHeader(m.message, m.help) + " " + helpStyle.Render(choices)
+}
+
+// newInputModel builds an Input or Secret model.
+func newInputModel(message, help, defaultValue string, secret bool) inputModel {
+	input := textinput.New()
+	input.Focus()
+	if secret {
+		input.EchoMode = textinput.EchoPassword
+	} else {
+		input.Placeholder = defaultValue
+	}
+	return inputModel{
+		message:      message,
+		help:         help,
+		defaultValue: defaultValue,
+		input:        input,
+		secret:       secret,
+	}
+}
+
+// Init implements tea.Model.
+func (m inputModel) Init() tea.Cmd {
+	return nil
+}
+
+// Update implements tea.Model.
+func (m inputModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if key, ok := msg.(tea.KeyMsg); ok {
+		switch key.String() {
+		case "ctrl+c", "esc":
+			m.aborted = true
+			return m, tea.Quit
+		case "enter":
+			m.value = m.input.Value()
+			if m.value == "" && !m.secret {
+				m.value = m.defaultValue
+			}
+			m.done = true
+			return m, tea.Quit
+		}
+	}
+	var cmd tea.Cmd
+	m.input, cmd = m.input.Update(msg)
+	return m, cmd
+}
+
+// View implements tea.Model.
+func (m inputModel) View() string {
+	if m.aborted {
+		return promptAborted(m.message)
+	}
+	if m.done {
+		return promptSummary(m.message, maskedAnswer(m.value, m.secret))
+	}
+	return promptHeader(m.message, m.help) + "\n" + m.input.View() +
+		"\n" + promptFooter("enter confirms, esc cancels")
+}
+
+// maskedAnswer hides secret values from the settled prompt line.
+func maskedAnswer(value string, secret bool) string {
+	if value == "" {
+		return "(empty)"
+	}
+	if secret {
+		return strings.Repeat("*", len([]rune(value)))
+	}
+	return value
+}
+
+// newMultilineModel builds a Multiline model backed by a text area.
+func newMultilineModel(message, help string) multilineModel {
+	input := textarea.New()
+	input.ShowLineNumbers = false
+	input.CharLimit = 0
+	input.Focus()
+	input.SetWidth(80)
+	input.SetHeight(10)
+	return multilineModel{message: message, help: help, input: input}
+}
+
+// Init implements tea.Model.
+func (m multilineModel) Init() tea.Cmd {
+	return nil
+}
+
+// Update implements tea.Model.
+func (m multilineModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		width := max(min(msg.Width-4, 100), 20)
+		height := max(min(msg.Height-8, 20), 5)
+		m.input.SetWidth(width)
+		m.input.SetHeight(height)
+		return m, nil
+	case tea.KeyMsg:
+		switch msg.String() {
+		case "ctrl+c", "esc":
+			m.aborted = true
+			return m, tea.Quit
+		case "ctrl+d":
+			m.value = m.input.Value()
+			m.done = true
+			return m, tea.Quit
+		}
+	}
+	var cmd tea.Cmd
+	m.input, cmd = m.input.Update(msg)
+	return m, cmd
+}
+
+// View implements tea.Model.
+func (m multilineModel) View() string {
+	if m.aborted {
+		return promptAborted(m.message)
+	}
+	if m.done {
+		lines := strings.Count(m.value, "\n") + 1
+		return promptSummary(m.message, fmt.Sprintf("%d line(s)", lines))
+	}
+	return promptHeader(m.message, m.help) + "\n" + m.input.View() +
+		"\n" + promptFooter("enter inserts a newline, ctrl+d confirms, esc cancels")
+}
 
 // Select implements Asker.
-func (surveyAsker) Select(message, help string, options []string, defaultOption string) (string, error) {
-	var answer string
-	prompt := &survey.Select{
-		Message:  message,
-		Options:  options,
-		Help:     help,
-		PageSize: 15,
+func (bubbleAsker) Select(message, help string, options []string, defaultOption string) (string, error) {
+	if len(options) == 0 {
+		return "", errors.New("no options to choose from")
 	}
-	// Survey rejects a Default that is not one of the options. Only set
-	// it when it matches, otherwise fall back to the first option.
-	if slices.Contains(options, defaultOption) {
-		prompt.Default = defaultOption
-	}
-	if err := survey.AskOne(prompt, &answer); err != nil {
+	final, err := runPrompt(newSelectModel(message, help, options, defaultOption))
+	if err != nil {
 		return "", err
 	}
-	return answer, nil
+	m := final.(selectModel)
+	if m.aborted {
+		return "", errInitAborted
+	}
+	return m.options[m.visible[m.cursor]], nil
 }
 
 // MultiSelect implements Asker.
-func (surveyAsker) MultiSelect(message, help string, options []string) ([]string, error) {
-	var answers []string
-	prompt := &survey.MultiSelect{
-		Message:  message,
-		Options:  options,
-		Help:     help,
-		PageSize: 15,
+func (bubbleAsker) MultiSelect(message, help string, options []string) ([]string, error) {
+	if len(options) == 0 {
+		return nil, nil
 	}
-	if err := survey.AskOne(prompt, &answers); err != nil {
+	final, err := runPrompt(newMultiSelectModel(message, help, options))
+	if err != nil {
 		return nil, err
 	}
-	return answers, nil
+	m := final.(multiSelectModel)
+	if m.aborted {
+		return nil, errInitAborted
+	}
+	return m.answers(), nil
 }
 
 // Input implements Asker.
-func (surveyAsker) Input(message, help, defaultValue string) (string, error) {
-	var answer string
-	prompt := &survey.Input{
-		Message: message,
-		Default: defaultValue,
-		Help:    help,
-	}
-	if err := survey.AskOne(prompt, &answer); err != nil {
+func (bubbleAsker) Input(message, help, defaultValue string) (string, error) {
+	final, err := runPrompt(newInputModel(message, help, defaultValue, false))
+	if err != nil {
 		return "", err
 	}
-	return answer, nil
+	m := final.(inputModel)
+	if m.aborted {
+		return "", errInitAborted
+	}
+	return m.value, nil
 }
 
 // Secret implements Asker.
-func (surveyAsker) Secret(message, help string) (string, error) {
-	var answer string
-	prompt := &survey.Password{Message: message, Help: help}
-	if err := survey.AskOne(prompt, &answer); err != nil {
+func (bubbleAsker) Secret(message, help string) (string, error) {
+	final, err := runPrompt(newInputModel(message, help, "", true))
+	if err != nil {
 		return "", err
 	}
-	return answer, nil
+	m := final.(inputModel)
+	if m.aborted {
+		return "", errInitAborted
+	}
+	return m.value, nil
 }
 
 // Multiline implements Asker.
-func (surveyAsker) Multiline(message, help string) (string, error) {
-	var answer string
-	prompt := &survey.Editor{
-		Message:       message,
-		Help:          help,
-		HideDefault:   true,
-		AppendDefault: true,
-	}
-	if err := survey.AskOne(prompt, &answer); err != nil {
+func (bubbleAsker) Multiline(message, help string) (string, error) {
+	final, err := runPrompt(newMultilineModel(message, help))
+	if err != nil {
 		return "", err
 	}
-	return answer, nil
+	m := final.(multilineModel)
+	if m.aborted {
+		return "", errInitAborted
+	}
+	return m.value, nil
 }
 
 // Confirm implements Asker.
-func (surveyAsker) Confirm(message, help string, defaultValue bool) (bool, error) {
-	var answer bool
-	prompt := &survey.Confirm{Message: message, Help: help, Default: defaultValue}
-	if err := survey.AskOne(prompt, &answer); err != nil {
+func (bubbleAsker) Confirm(message, help string, defaultValue bool) (bool, error) {
+	final, err := runPrompt(confirmModel{message: message, help: help, defaultYes: defaultValue})
+	if err != nil {
 		return false, err
 	}
-	return answer, nil
+	m := final.(confirmModel)
+	if m.aborted {
+		return false, errInitAborted
+	}
+	return m.answer, nil
 }
 
 // askField prompts for a single CredsField and returns the value the user
@@ -258,6 +864,3 @@ func displayName(typeName string) string {
 	}
 	return typeName
 }
-
-// errInitAborted is returned when the user aborts the init flow.
-var errInitAborted = errors.New("init aborted by user")
