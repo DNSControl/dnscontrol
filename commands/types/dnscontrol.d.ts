@@ -498,6 +498,8 @@ declare function BUNNY_DNS_RDR(name: string, target: string, ...modifiers: Recor
  *
  * The `target` parameter is the script code. DNSControl deploys it as a script named `dnscontrol-<record FQDN>` (for example `dnscontrol-cdn.example.com`) and updates that script in place when the code changes. Deleting the record deletes the script. Scripts that DNSControl did not create are never modified or deleted.
  *
+ * To avoid deleting existing script records by mistake, DNSControl will fail if any script is named differently than what DNSControl would name it. If such a script should be left alone instead, cover its record with `IGNORE()`.
+ *
  * Bunny DNS offers other custom record types (such as Flatten) that DNSControl does not manage; DNSControl leaves them as-is.
  *
  * @see https://docs.dnscontrol.org/language-reference/domain-modifiers/service-provider-specific/bunny-dns/bunny_dns_script

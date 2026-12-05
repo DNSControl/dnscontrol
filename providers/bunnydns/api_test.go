@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -491,6 +492,154 @@ func TestEndToEndScriptDelete(t *testing.T) {
 	}
 	if len(deletedScripts) != 1 {
 		t.Fatalf("expected no additional script deletion; got=%v", deletedScripts)
+	}
+}
+
+// TestEndToEndForeignScriptFails verifies that a zone containing a script record
+// DNSControl did not create makes reading the zone fail, before any correction
+// could repoint the record at a DNSControl-managed script.
+func TestEndToEndForeignScriptFails(t *testing.T) {
+	zoneID := int64(42)
+	scripts := []script{
+		{ID: 1, Name: "dnscontrol-cdn.example.com", ScriptType: scriptTypeDNS},
+		{ID: 3, Name: "my-own-script", ScriptType: scriptTypeDNS},
+	}
+	codes := map[int64]string{1: "code1", 3: "code3"}
+	var writes []string
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/dnszone", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(listZonesResponse{Items: []zone{{
+			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
+		}}, TotalItems: 1})
+	})
+	mux.HandleFunc("/dnszone/42", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(getZoneResponse{
+			Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
+			Records: []record{
+				{ID: 7, Type: recordTypeScript, Name: "cdn", TTL: 300, LinkName: "1"},
+				{ID: 8, Type: recordTypeScript, Name: "api", TTL: 300, LinkName: "3"},
+			},
+		})
+	})
+	mux.HandleFunc("/compute/script", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			writes = append(writes, r.Method+" /compute/script")
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(script{ID: 2})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(listScriptsResponse{Items: scripts, TotalItems: int32(len(scripts))})
+	})
+	for _, id := range []int64{1, 3} {
+		mux.HandleFunc(fmt.Sprintf("/compute/script/%d/code", id), func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet {
+				writes = append(writes, fmt.Sprintf("%s /compute/script/%d/code", r.Method, id))
+			}
+			_ = json.NewEncoder(w).Encode(scriptCodeResponse{Code: codes[id]})
+		})
+		mux.HandleFunc(fmt.Sprintf("/compute/script/%d/publish", id), func(w http.ResponseWriter, r *http.Request) {
+			writes = append(writes, fmt.Sprintf("%s /compute/script/%d/publish", r.Method, id))
+			w.WriteHeader(http.StatusNoContent)
+		})
+	}
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+	oldBaseURL := baseURL
+	baseURL = server.URL
+	t.Cleanup(func() { baseURL = oldBaseURL })
+
+	b := &bunnydnsProvider{apiKey: "test"}
+	_, err := b.GetZoneRecords(models.MustNewDomainConfig("example.com"))
+	if err == nil {
+		t.Fatal("expected GetZoneRecords to fail for a script DNSControl does not manage")
+	}
+	for _, want := range []string{"my-own-script", "dnscontrol-api.example.com"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("expected error to mention %q; got=%q", want, err)
+		}
+	}
+	if len(writes) != 0 {
+		t.Fatalf("reading records must not write scripts; writes=%v", writes)
+	}
+}
+
+// TestEndToEndForeignScriptIgnored verifies that an IGNORE() rule covering the
+// foreign script record lets the zone be read: DNSControl will not touch that
+// script, so it must not fail the whole zone either.
+func TestEndToEndForeignScriptIgnored(t *testing.T) {
+	zoneID := int64(42)
+	scripts := []script{
+		{ID: 1, Name: "dnscontrol-cdn.example.com", ScriptType: scriptTypeDNS},
+		{ID: 3, Name: "my-own-script", ScriptType: scriptTypeDNS},
+	}
+	codes := map[int64]string{1: "code1", 3: "code3"}
+	var writes []string
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/dnszone", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(listZonesResponse{Items: []zone{{
+			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
+		}}, TotalItems: 1})
+	})
+	mux.HandleFunc("/dnszone/42", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(getZoneResponse{
+			Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
+			Records: []record{
+				{ID: 7, Type: recordTypeScript, Name: "cdn", TTL: 300, LinkName: "1"},
+				{ID: 8, Type: recordTypeScript, Name: "api", TTL: 300, LinkName: "3"},
+			},
+		})
+	})
+	mux.HandleFunc("/compute/script", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			writes = append(writes, r.Method+" /compute/script")
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(script{ID: 2})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(listScriptsResponse{Items: scripts, TotalItems: int32(len(scripts))})
+	})
+	for _, id := range []int64{1, 3} {
+		mux.HandleFunc(fmt.Sprintf("/compute/script/%d/code", id), func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet {
+				writes = append(writes, fmt.Sprintf("%s /compute/script/%d/code", r.Method, id))
+			}
+			_ = json.NewEncoder(w).Encode(scriptCodeResponse{Code: codes[id]})
+		})
+		mux.HandleFunc(fmt.Sprintf("/compute/script/%d/publish", id), func(w http.ResponseWriter, r *http.Request) {
+			writes = append(writes, fmt.Sprintf("%s /compute/script/%d/publish", r.Method, id))
+			w.WriteHeader(http.StatusNoContent)
+		})
+	}
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+	oldBaseURL := baseURL
+	baseURL = server.URL
+	t.Cleanup(func() { baseURL = oldBaseURL })
+
+	dc := models.MustNewDomainConfig("example.com")
+	dc.Unmanaged = []*models.UnmanagedConfig{{
+		LabelPattern:  "api",
+		RTypePattern:  "BUNNY_DNS_SCRIPT",
+		TargetPattern: "*",
+	}}
+
+	b := &bunnydnsProvider{apiKey: "test"}
+	recs, err := b.GetZoneRecords(dc)
+	if err != nil {
+		t.Fatalf("GetZoneRecords returned error for an ignored foreign script: %v", err)
+	}
+	if len(recs) != 2 {
+		t.Fatalf("expected 2 records; got=%d", len(recs))
+	}
+	for _, rc := range recs {
+		if rc.GetLabel() == "api" && rc.GetTargetField() != "code3" {
+			t.Fatalf("expected the ignored script record to keep its code; got=%q", rc.GetTargetField())
+		}
+	}
+	if len(writes) != 0 {
+		t.Fatalf("reading records must not write scripts; writes=%v", writes)
 	}
 }
 

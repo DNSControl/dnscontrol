@@ -13,6 +13,7 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/privatetypes"
 	privatetypesrdata "github.com/DNSControl/dnscontrol/v5/pkg/privatetypes/rdata"
+	"github.com/gobwas/glob"
 )
 
 var fqdnTypes = []recordType{recordTypeCNAME, recordTypeHTTPS, recordTypeMX, recordTypeNS, recordTypePTR, recordTypeSRV, recordTypeSVCB}
@@ -165,14 +166,34 @@ func (b *bunnydnsProvider) toRecordConfig(dc *models.DomainConfig, r *record) (*
 		}
 		rc, err = dc.NewRecordConfig(label, r.TTL, privatetypes.TypeBUNNYDNSPZ, r.LinkName)
 	case "BUNNY_DNS_SCRIPT":
-		// Script records are managed by DNSControl: the script is matched by
-		// name and the code is used as the record target.
+		// Script records are managed by DNSControl: the script must be named
+		// after the record label, and its code is used as the record target.
+		var s *script
+		s, err = b.scriptForRecord(r)
+		if err != nil {
+			return nil, err
+		}
 		var code string
-		code, err = b.scriptCode(r)
+		code, err = b.getScriptCode(s.ID)
 		if err != nil {
 			return nil, err
 		}
 		rc, err = dc.NewRecordConfig(label, r.TTL, privatetypes.TypeBUNNYDNSSCRIPT, code)
+		if err != nil {
+			return nil, err
+		}
+		if expected := scriptNameForRecord(rc); s.Name != expected {
+			// This check runs while reading the zone, before diff2 applies
+			// IGNORE(), so it has to honour the rules itself: an ignored record
+			// is never repointed, and the naming scheme does not apply to it.
+			ignored, err := ignoredByConfig(dc.Unmanaged, rc)
+			if err != nil {
+				return nil, err
+			}
+			if !ignored {
+				return nil, fmt.Errorf("BUNNY_DNS_SCRIPT: script %q on %q does not follow DNSControl's naming scheme; DNSControl would replace it with %q. Rename the script to %q, remove the record from the zone, or ignore it with IGNORE()", s.Name, rc.GetLabelFQDN(), expected, expected)
+			}
+		}
 	case "BUNNY_DNS_RDR":
 		rc, err = dc.NewRecordConfig(label, r.TTL, privatetypes.TypeBUNNYDNSRDR, recordValue)
 	case "CAA":
@@ -232,35 +253,75 @@ func (b *bunnydnsProvider) toRecordConfig(dc *models.DomainConfig, r *record) (*
 	return rc, nil
 }
 
-// scriptCode resolves the code of the script referenced by a native Script
-// record. Scripts are managed by DNSControl: the script is looked up by the ID
-// or name provided in LinkName and its code is used as the record target.
-func (b *bunnydnsProvider) scriptCode(r *record) (string, error) {
+// scriptForRecord resolves the script referenced by a native Script record.
+// Scripts are managed by DNSControl: the script is looked up by the ID or name
+// provided in LinkName.
+func (b *bunnydnsProvider) scriptForRecord(r *record) (*script, error) {
 	if r.LinkName == "" {
-		return "", fmt.Errorf("missing Script ID (LinkName) for BUNNY_DNS_SCRIPT")
+		return nil, fmt.Errorf("missing Script ID (LinkName) for BUNNY_DNS_SCRIPT")
 	}
 
 	// The API provides the ScriptId in the LinkName field as string.
 	if scriptID, err := strconv.ParseInt(r.LinkName, 10, 64); err == nil {
 		s, err := b.findScriptByID(scriptID)
 		if err != nil {
-			return "", err
+			return nil, err
 		}
 		if s == nil {
-			return "", fmt.Errorf("BUNNY_DNS_SCRIPT: script %d not found", scriptID)
+			return nil, fmt.Errorf("BUNNY_DNS_SCRIPT: script %d not found", scriptID)
 		}
-		return b.getScriptCode(scriptID)
+		return s, nil
 	}
 
 	// Fallback: LinkName may be the script name instead of the ID.
 	s, err := b.findScriptByName(r.LinkName)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	if s == nil {
-		return "", fmt.Errorf("BUNNY_DNS_SCRIPT: script %q not found", r.LinkName)
+		return nil, fmt.Errorf("BUNNY_DNS_SCRIPT: script %q not found", r.LinkName)
 	}
-	return b.getScriptCode(s.ID)
+	return s, nil
+}
+
+// ignoredByConfig reports whether one of the domain's IGNORE() rules covers rc.
+// The glob semantics mirror the ones pkg/diff2 uses, so a rule that protects a
+// record from being modified also protects it from this naming check.
+func ignoredByConfig(configs []*models.UnmanagedConfig, rc *models.RecordConfig) (bool, error) {
+	for _, uc := range configs {
+		if uc.LabelPattern != "" && uc.LabelPattern != "*" {
+			g, err := glob.Compile(uc.LabelPattern, '.')
+			if err != nil {
+				return false, err
+			}
+			if !g.Match(rc.GetLabel()) {
+				continue
+			}
+		}
+		if uc.RTypePattern != "" && uc.RTypePattern != "*" {
+			matched := false
+			for rtype := range strings.SplitSeq(uc.RTypePattern, ",") {
+				if strings.TrimSpace(rtype) == rc.Type {
+					matched = true
+					break
+				}
+			}
+			if !matched {
+				continue
+			}
+		}
+		if uc.TargetPattern != "" && uc.TargetPattern != "*" {
+			g, err := glob.Compile(uc.TargetPattern)
+			if err != nil {
+				return false, err
+			}
+			if !g.Match(rc.GetTargetField()) {
+				continue
+			}
+		}
+		return true, nil
+	}
+	return false, nil
 }
 
 // scriptNameForRecord returns the name used for the DNSControl-managed script
