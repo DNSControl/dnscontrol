@@ -3,6 +3,7 @@ package commands
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -184,10 +185,8 @@ func TestSelectModelStartsAtDefaultAndNavigates(t *testing.T) {
 	}
 	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyUp})
 	m = final.(selectModel)
-	final, _ = m.Update(runeKey("k"))
-	m = final.(selectModel)
-	if m.cursor != 0 {
-		t.Fatalf("cursor = %d after up and k, want 0", m.cursor)
+	if m.cursor != 1 {
+		t.Fatalf("cursor = %d after up, want 1", m.cursor)
 	}
 	if m.done || m.aborted {
 		t.Fatal("navigation keys must not finish or abort the prompt")
@@ -217,6 +216,97 @@ func TestSelectModelKeepsCursorInWindow(t *testing.T) {
 	}
 }
 
+func TestSelectModelAlwaysActiveFilter(t *testing.T) {
+	options := []string{"alpha", "amplify", "beth", "gamma"}
+	m := newSelectModel("pick one", "", options, "alpha")
+	final, _ := m.Update(runeKey("am"))
+	m = final.(selectModel)
+	if want := []int{1, 3}; !slices.Equal(m.visible, want) {
+		t.Fatalf("visible = %v, want %v", m.visible, want)
+	}
+	if m.cursor != 0 {
+		t.Fatalf("cursor = %d, want 0", m.cursor)
+	}
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = final.(selectModel)
+	if !m.done {
+		t.Fatal("enter must finish the prompt on a matching option")
+	}
+	if got := m.options[m.visible[m.cursor]]; got != "amplify" {
+		t.Errorf("answer = %q, want %q", got, "amplify")
+	}
+}
+
+func TestSelectModelArrowsNavigateMatches(t *testing.T) {
+	options := []string{"abc", "abd", "zeta"}
+	m := newSelectModel("pick one", "", options, "zeta")
+	if m.cursor != 2 {
+		t.Fatalf("cursor = %d, want the default option", m.cursor)
+	}
+	final, _ := m.Update(runeKey("ab"))
+	m = final.(selectModel)
+	if len(m.visible) != 2 {
+		t.Fatalf("visible = %v, want two matches", m.visible)
+	}
+	if m.cursor != 1 {
+		t.Fatalf("cursor = %d, want the last match after filtering", m.cursor)
+	}
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyUp})
+	m = final.(selectModel)
+	if m.cursor != 0 {
+		t.Fatalf("cursor = %d after up, want 0", m.cursor)
+	}
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = final.(selectModel)
+	if got := m.options[m.visible[m.cursor]]; got != "abc" {
+		t.Errorf("answer = %q, want %q", got, "abc")
+	}
+}
+
+func TestSelectModelFilterEditing(t *testing.T) {
+	options := []string{"alpha", "amplify", "beth"}
+	m := newSelectModel("pick one", "", options, "")
+	final, _ := m.Update(runeKey("lp"))
+	m = final.(selectModel)
+	if len(m.visible) != 1 {
+		t.Fatalf("visible = %v, want one match", m.visible)
+	}
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+	m = final.(selectModel)
+	if m.filter != "l" {
+		t.Fatalf("filter = %q after backspace, want %q", m.filter, "l")
+	}
+	if len(m.visible) != 2 {
+		t.Fatalf("visible = %v, want two matches", m.visible)
+	}
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyCtrlU})
+	m = final.(selectModel)
+	if m.filter != "" || len(m.visible) != len(options) {
+		t.Fatalf("ctrl+u must clear the filter (filter=%q, visible=%v)", m.filter, m.visible)
+	}
+}
+
+func TestSelectModelEnterWithoutMatchesKeepsPrompting(t *testing.T) {
+	m := newSelectModel("pick one", "", []string{"alpha"}, "alpha")
+	final, _ := m.Update(runeKey("zzz"))
+	m = final.(selectModel)
+	if len(m.visible) != 0 {
+		t.Fatalf("visible = %v, want no matches", m.visible)
+	}
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = final.(selectModel)
+	if m.done {
+		t.Fatal("enter must be ignored when no option matches")
+	}
+	for range 3 {
+		final, _ = m.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+		m = final.(selectModel)
+	}
+	if len(m.visible) != 1 {
+		t.Fatalf("visible = %v, want the option back after clearing the filter", m.visible)
+	}
+}
+
 func TestMultiSelectModelTogglesAndConfirms(t *testing.T) {
 	m := newMultiSelectModel("pick zones", "", []string{"zone-a", "zone-b", "zone-c"})
 	final, _ := m.Update(runeKey(" "))
@@ -237,12 +327,53 @@ func TestMultiSelectModelTogglesAndConfirms(t *testing.T) {
 
 func TestMultiSelectModelToggleAll(t *testing.T) {
 	m := newMultiSelectModel("pick zones", "", []string{"zone-a", "zone-b"})
-	final, _ := m.Update(runeKey("a"))
+	final, _ := m.Update(tea.KeyMsg{Type: tea.KeyRight})
 	m = final.(multiSelectModel)
 	if got := m.answers(); len(got) != 2 {
 		t.Errorf("answers = %v, want all options selected", got)
 	}
-	final, _ = m.Update(runeKey("a"))
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyLeft})
+	m = final.(multiSelectModel)
+	if got := m.answers(); len(got) != 0 {
+		t.Errorf("answers = %v, want nothing selected", got)
+	}
+}
+
+func TestMultiSelectModelFiltersVisibleOptions(t *testing.T) {
+	options := []string{"zone-a", "zone-b", "other"}
+	m := newMultiSelectModel("pick zones", "", options)
+	final, _ := m.Update(runeKey("zone-"))
+	m = final.(multiSelectModel)
+	if want := []int{0, 1}; !slices.Equal(m.visible, want) {
+		t.Fatalf("visible = %v, want %v", m.visible, want)
+	}
+	final, _ = m.Update(runeKey(" "))
+	m = final.(multiSelectModel)
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyDown})
+	m = final.(multiSelectModel)
+	final, _ = m.Update(runeKey(" "))
+	m = final.(multiSelectModel)
+	if got := strings.Join(m.answers(), ","); got != "zone-a,zone-b" {
+		t.Errorf("answers = %q, want %q", got, "zone-a,zone-b")
+	}
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = final.(multiSelectModel)
+	if !m.done {
+		t.Fatal("enter must finish the prompt")
+	}
+}
+
+func TestMultiSelectModelRightSelectsVisibleOnly(t *testing.T) {
+	options := []string{"zone-a", "zone-b", "other"}
+	m := newMultiSelectModel("pick zones", "", options)
+	final, _ := m.Update(runeKey("zone-"))
+	m = final.(multiSelectModel)
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyRight})
+	m = final.(multiSelectModel)
+	if got := strings.Join(m.answers(), ","); got != "zone-a,zone-b" {
+		t.Errorf("answers = %q, want %q", got, "zone-a,zone-b")
+	}
+	final, _ = m.Update(tea.KeyMsg{Type: tea.KeyLeft})
 	m = final.(multiSelectModel)
 	if got := m.answers(); len(got) != 0 {
 		t.Errorf("answers = %v, want nothing selected", got)
