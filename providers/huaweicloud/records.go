@@ -15,10 +15,10 @@ import (
 func (c *huaweicloudProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {
 	domain := dc.Name
 
-	if err := c.getZones(); err != nil {
+	zoneID, ok, err := c.getZoneID(domain)
+	if err != nil {
 		return nil, err
 	}
-	zoneID, ok := c.zoneIDByDomain[domain]
 	if !ok {
 		return nil, fmt.Errorf("zone %s not found", domain)
 	}
@@ -51,10 +51,10 @@ func (c *huaweicloudProvider) GetZoneRecords(dc *models.DomainConfig) (models.Re
 // correction, and a message to output to the user when the change is
 // made.
 func (c *huaweicloudProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, existing models.Records) ([]*models.Correction, int, error) {
-	if err := c.getZones(); err != nil {
+	zoneID, ok, err := c.getZoneID(dc.Name)
+	if err != nil {
 		return nil, 0, err
 	}
-	zoneID, ok := c.zoneIDByDomain[dc.Name]
 	if !ok {
 		return nil, 0, fmt.Errorf("zone %s not found", dc.Name)
 	}
@@ -136,7 +136,7 @@ func (c *huaweicloudProvider) GetZoneRecordsCorrections(dc *models.DomainConfig,
 		}
 	}
 
-	dnssecCorrections, dnssecChangeCount, err := c.getDNSSECCorrections(dc)
+	dnssecCorrections, dnssecChangeCount, err := c.getDNSSECCorrections(dc, zoneID)
 	if err != nil {
 		return nil, 0, err
 	}
