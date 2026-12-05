@@ -283,7 +283,7 @@ func toVercelCreateRequest(domain string, rc *models.RecordConfig) (createDNSRec
 	switch rc.TypeNum {
 	case dnsv2.TypeMX:
 		f := rc.AsMX()
-		req.MXPriority = int64(f.Preference)
+		req.MXPriority = new(int64(f.Preference))
 		req.Value = new(f.Mx)
 	case dnsv2.TypeSRV:
 		f := rc.AsSRV()

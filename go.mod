@@ -37,12 +37,12 @@ require (
 	github.com/google/go-cmp v0.7.0
 	github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510
 	github.com/gopherjs/jquery v0.0.0-20191017083323-73f4c7416038
-	github.com/hetznercloud/hcloud-go/v2 v2.53.0
+	github.com/hetznercloud/hcloud-go/v2 v2.54.0
 	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.226
 	github.com/kylelemons/godebug v1.1.0
 	github.com/luadns/luadns-go v0.3.0
 	github.com/mattn/go-isatty v0.0.24
-	github.com/mittwald/api-client-go v0.2.255
+	github.com/mittwald/api-client-go v0.2.256
 	github.com/mittwald/go-powerdns v0.6.7
 	github.com/namecheap/go-spaceship-sdk v0.2.2
 	github.com/namedotcom/go/v4 v4.0.2
@@ -62,11 +62,11 @@ require (
 	github.com/stretchr/testify v1.12.1
 	github.com/tencentcloud/tencentcloud-sdk-go-intl-en v3.0.1538+incompatible
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.227
-	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/dnspod v1.3.222
+	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/dnspod v1.3.225
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/domain v1.3.66
 	github.com/transip/gotransip/v6 v6.30.0
 	github.com/urfave/cli/v3 v3.14.0
-	github.com/vercel/terraform-provider-vercel/v5 v5.29.0
+	github.com/vercel/terraform-provider-vercel/v5 v5.30.1
 	github.com/vultr/govultr/v3 v3.35.0
 	github.com/willpower232/go-namecheap v0.0.0-20260720171816-b13495139f3c
 	github.com/xddxdd/ottoext v0.0.0-20221109171055-210517fa4419
