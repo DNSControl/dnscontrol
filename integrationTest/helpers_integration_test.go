@@ -397,6 +397,14 @@ func cfSingleRedirect(name string, code any, when, then string) *models.RecordCo
 	return r
 }
 
+// Keep the typed constructor: the code is JavaScript, which would need RFC1035
+// quoting at every call site to survive tr's zone parser.
+func bunnyScriptCode(name, code string, ttl uint32) *models.RecordConfig {
+	r, err := globalDC.NewRecordConfig(name, ttl, privatetypes.TypeBUNNYDNSSCRIPT, code)
+	panicOnErr(err)
+	return r
+}
+
 // Keep the typed constructor until the zone parser returns empty RDATA instead
 // of nil for MIKROTIK_NXDOMAIN.
 func mikrotikNxdomain(name string) *models.RecordConfig {
