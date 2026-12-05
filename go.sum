@@ -213,8 +213,8 @@ github.com/hashicorp/go-retryablehttp v0.7.8 h1:ylXZWnqa7Lhqpk0L1P1LzDtGcCR0rPVU
 github.com/hashicorp/go-retryablehttp v0.7.8/go.mod h1:rjiScheydd+CxvumBsIrFKlx3iS0jrZ7LvzFGFmuKbw=
 github.com/hashicorp/terraform-plugin-log v0.11.0 h1:WjhcpZIVqP8YRe83+dIZXncwSgtu4vh27i23G33PUQY=
 github.com/hashicorp/terraform-plugin-log v0.11.0/go.mod h1:XygBz8+m5kgwTb73MMyrnUjeNQeVWECEfg+h2opMsj0=
-github.com/hetznercloud/hcloud-go/v2 v2.53.0 h1:GC8U/52bG7gTDB0pnwKrXcG0JsR5qnmVwuYnjHitcug=
-github.com/hetznercloud/hcloud-go/v2 v2.53.0/go.mod h1:K0kt2xJQO5cRpoU/JPy5JLRCG0Ua0hKyiawu2z2pkOY=
+github.com/hetznercloud/hcloud-go/v2 v2.54.0 h1:yKm19UxKsJ8K0aXphZCD3JK5zd7rRdjtsfHKMyjPKe0=
+github.com/hetznercloud/hcloud-go/v2 v2.54.0/go.mod h1:PCA7XAKCZVKFL5LVTzN7hoi6e6/K5ffxkqTyQ3BcDvw=
 github.com/hinshun/vt10x v0.0.0-20220119200601-820417d04eec h1:qv2VnGeEQHchGaZ/u7lxST/RaJw+cv273q79D81Xbog=
 github.com/hinshun/vt10x v0.0.0-20220119200601-820417d04eec/go.mod h1:Q48J4R4DvxnHolD5P8pOtXigYlRuPLGl6moFx3ulM68=
 github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.226 h1:e0u27Xhuegmfg1/fXK8R6cM8JkCSUqXxbZ+s/Pe/OOM=
