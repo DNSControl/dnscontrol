@@ -193,4 +193,4 @@ require (
 
 tool golang.org/x/tools/cmd/stringer
 
-replace codeberg.org/miekg/dns => codeberg.org/TomOnTime/dns v0.6.116-0.20261118130851-8ae596c34f2a
+replace codeberg.org/miekg/dns => codeberg.org/TomOnTime/dns v0.6.116-0.20261205151104-0f78013a0ade
