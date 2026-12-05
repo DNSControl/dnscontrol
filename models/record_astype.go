@@ -55,6 +55,10 @@ func (rc *RecordConfig) AsBUNNYDNSRDR() privatetypesrdata.BUNNYDNSRDR {
 	return rc.GetRDATA().(privatetypesrdata.BUNNYDNSRDR)
 }
 
+func (rc *RecordConfig) AsBUNNYDNSSCRIPT() privatetypesrdata.BUNNYDNSSCRIPT {
+	return rc.GetRDATA().(privatetypesrdata.BUNNYDNSSCRIPT)
+}
+
 func (rc *RecordConfig) AsCAA() dnsrdatav2.CAA {
 	return rc.GetRDATA().(dnsrdatav2.CAA)
 }

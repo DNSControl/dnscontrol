@@ -41,6 +41,11 @@ type huaweicloudProvider struct {
 	zoneMu         sync.RWMutex
 	zoneIDByDomain map[string]string
 	region         *region.Region
+	observer       providers.ConversionObserver
+}
+
+func (c *huaweicloudProvider) SetConversionObserver(observer providers.ConversionObserver) {
+	c.observer = observer
 }
 
 const (
@@ -52,7 +57,7 @@ const (
 )
 
 // Initialize initializes a fresh provider instance.
-func (c *huaweicloudProvider) Initialize(m map[string]string, _ json.RawMessage, _ *providers.CreateOptions) error {
+func (c *huaweicloudProvider) Initialize(m map[string]string, _ json.RawMessage, options *providers.CreateOptions) error {
 	auth, err := basic.NewCredentialsBuilder().
 		WithAk(m["KeyId"]).
 		WithSk(m["SecretKey"]).
@@ -78,6 +83,7 @@ func (c *huaweicloudProvider) Initialize(m map[string]string, _ json.RawMessage,
 	c.zoneMu.Lock()
 	c.zoneIDByDomain = nil
 	c.zoneMu.Unlock()
+	c.SetConversionObserver(options.WithDefaults().ConversionObserver)
 
 	return nil
 }

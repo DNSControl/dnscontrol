@@ -460,7 +460,7 @@ declare function AZURE_ALIAS(name: string, type: "A" | "AAAA" | "CNAME", target:
  *
  * The `pullZoneId` parameter is the numeric ID of the Pull Zone, as shown in the Bunny.net dashboard.
  *
- * Bunny DNS offers other custom record types (such as Script and Flatten) that DNSControl does not manage; DNSControl leaves them as-is.
+ * Bunny DNS offers other custom record types (such as Flatten) that DNSControl does not manage; DNSControl leaves them as-is.
  *
  * @see https://docs.dnscontrol.org/language-reference/domain-modifiers/service-provider-specific/bunny-dns/bunny_dns_pz
  */
@@ -479,11 +479,30 @@ declare function BUNNY_DNS_PZ(name: string, pullZoneId: number, ...modifiers: Re
  *
  * The `target` parameter is the destination URL.
  *
- * Bunny DNS offers other custom record types (such as Script and Flatten) that DNSControl does not manage; DNSControl leaves them as-is.
+ * Bunny DNS offers other custom record types (such as Flatten) that DNSControl does not manage; DNSControl leaves them as-is.
  *
  * @see https://docs.dnscontrol.org/language-reference/domain-modifiers/service-provider-specific/bunny-dns/bunny_dns_rdr
  */
 declare function BUNNY_DNS_RDR(name: string, target: string, ...modifiers: RecordModifier[]): DomainModifier;
+
+/**
+ * `BUNNY_DNS_SCRIPT` creates a Bunny.net DNS **Script** record, which serves the record's name from an Edge Script deployed to Bunny's compute platform. The script runs on every request for that name, so it can generate responses dynamically.
+ *
+ * This record type is specific to the [Bunny DNS provider](../../provider/bunnydns.md); it cannot be used with any other DNS provider.
+ *
+ * ```javascript
+ * D("example.com", REGISTRAR("my_registrar"), SERVICE("bunny_dns"),
+ *     BUNNY_DNS_SCRIPT("cdn", "export default { async fetch() { return new Response('hello'); } };"),
+ * );
+ * ```
+ *
+ * The `target` parameter is the script code. DNSControl deploys it as a script named `dnscontrol-<record FQDN>` (for example `dnscontrol-cdn.example.com`) and updates that script in place when the code changes. Deleting the record deletes the script. Scripts that DNSControl did not create are never modified or deleted.
+ *
+ * Bunny DNS offers other custom record types (such as Flatten) that DNSControl does not manage; DNSControl leaves them as-is.
+ *
+ * @see https://docs.dnscontrol.org/language-reference/domain-modifiers/service-provider-specific/bunny-dns/bunny_dns_script
+ */
+declare function BUNNY_DNS_SCRIPT(name: string, target: string, ...modifiers: RecordModifier[]): DomainModifier;
 
 /**
  * `CAA` adds a [Certification Authority Authorization record](https://www.rfc-editor.org/rfc/rfc8659) to a domain. The name should be the relative label for the record. Use `@` for the domain apex.

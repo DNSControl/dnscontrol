@@ -7,6 +7,7 @@ import (
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/diff2"
+	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 	"github.com/huaweicloud/huaweicloud-sdk-go-v3/services/dns/v2/model"
 )
 
@@ -32,7 +33,9 @@ func (c *huaweicloudProvider) GetZoneRecords(dc *models.DomainConfig) (models.Re
 		if *rec.Type == "SOA" {
 			continue
 		}
+		before := providers.BeginToRC(c.observer, "nativeToRecords", &rec)
 		nativeRecords, err := nativeToRecords(&rec, dc)
+		providers.EndToRC(c.observer, "nativeToRecords", before, &rec, nativeRecords, err)
 		if err != nil {
 			return nil, err
 		}
@@ -90,7 +93,9 @@ func (c *huaweicloudProvider) GetZoneRecordsCorrections(dc *models.DomainConfig,
 					}
 					// modify or create new records
 					for key, newRecords := range newRecordsColl {
+						before := providers.BeginToNative(c.observer, "recordsToNative", newRecords)
 						records, err := recordsToNative(newRecords, change.Key)
+						providers.EndToNative(c.observer, "recordsToNative", before, newRecords, records, err)
 						if err != nil {
 							return err
 						}

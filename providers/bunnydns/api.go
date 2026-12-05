@@ -13,9 +13,13 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/pkg/printer"
 )
 
+var baseURL = "https://api.bunny.net"
+
 const (
-	baseURL  = "https://api.bunny.net"
-	pageSize = 100
+	pageSize         = 100
+	scriptPageSize   = 1000
+	scriptTypeDNS    = 0
+	scriptNamePrefix = "dnscontrol-"
 )
 
 type zone struct {
@@ -43,6 +47,7 @@ type record struct {
 	Port       uint16     `json:"Port"`
 	Tag        string     `json:"Tag"`
 	PullZoneID int64      `json:"PullZoneId,omitempty"`
+	ScriptID   int64      `json:"ScriptId,omitempty"`
 	LinkName   string     `json:"LinkName,omitempty"`
 
 	SmartRoutingType     smartRoutingType `json:"SmartRoutingType,omitempty"`
@@ -78,6 +83,36 @@ type listZonesResponse struct {
 type getZoneResponse struct {
 	zone
 	Records []record `json:"Records"`
+}
+
+type script struct {
+	ID         int64  `json:"Id"`
+	Name       string `json:"Name"`
+	ScriptType int    `json:"ScriptType"`
+}
+
+type listScriptsResponse struct {
+	Items        []script `json:"Items"`
+	TotalItems   int32    `json:"TotalItems"`
+	HasMoreItems bool     `json:"HasMoreItems"`
+}
+
+type addScriptRequest struct {
+	Name       string `json:"Name"`
+	Code       string `json:"Code"`
+	ScriptType int    `json:"ScriptType"`
+}
+
+type scriptCodeResponse struct {
+	Code string `json:"Code"`
+}
+
+type updateScriptCodeRequest struct {
+	Code string `json:"Code"`
+}
+
+type publishScriptRequest struct {
+	Note string `json:"Note"`
 }
 
 type queryParams map[string]string
@@ -202,6 +237,194 @@ func (b *bunnydnsProvider) modifyRecord(zoneID int64, recordID int64, r *record)
 func (b *bunnydnsProvider) deleteRecord(zoneID, recordID int64) error {
 	url := fmt.Sprintf("/dnszone/%d/records/%d", zoneID, recordID)
 	return b.request("DELETE", url, nil, nil, nil, []int{http.StatusNoContent})
+}
+
+func (b *bunnydnsProvider) getAllScripts() ([]*script, error) {
+	var scripts []*script
+	page := 1
+
+	for {
+		res := listScriptsResponse{}
+		query := queryParams{"page": strconv.Itoa(page), "perPage": strconv.Itoa(scriptPageSize)}
+		if err := b.request("GET", "/compute/script", query, nil, &res, nil); err != nil {
+			return nil, fmt.Errorf("could not fetch scripts: %w", err)
+		}
+
+		if scripts == nil {
+			scripts = make([]*script, 0, res.TotalItems)
+		}
+		for i := range res.Items {
+			scripts = append(scripts, &res.Items[i])
+		}
+
+		if !res.HasMoreItems {
+			break
+		}
+		page++
+	}
+
+	return scripts, nil
+}
+
+func (b *bunnydnsProvider) createScript(name, code string) (*script, error) {
+	body := addScriptRequest{
+		Name:       name,
+		Code:       code,
+		ScriptType: scriptTypeDNS,
+	}
+	s := &script{}
+	err := b.request("POST", "/compute/script", nil, body, s, []int{http.StatusCreated})
+	if err != nil {
+		return nil, err
+	}
+	return s, nil
+}
+
+func (b *bunnydnsProvider) updateScriptCode(scriptID int64, code string) error {
+	body := updateScriptCodeRequest{Code: code}
+	url := fmt.Sprintf("/compute/script/%d/code", scriptID)
+	return b.request("POST", url, nil, body, nil, []int{http.StatusNoContent})
+}
+
+// publishScript publishes the script's current code as a release, making it
+// live. Bunny requires this step after creating a script or updating its code;
+// without it the saved code stays staged and never takes effect. The body is
+// required: Bunny rejects bodyless POSTs with 415 Unsupported Media Type.
+func (b *bunnydnsProvider) publishScript(scriptID int64) error {
+	url := fmt.Sprintf("/compute/script/%d/publish", scriptID)
+	return b.request("POST", url, nil, publishScriptRequest{Note: "Deployed by DNSControl"}, nil, []int{http.StatusNoContent, http.StatusOK})
+}
+
+func (b *bunnydnsProvider) fetchScriptCode(scriptID int64) (string, error) {
+	res := scriptCodeResponse{}
+	url := fmt.Sprintf("/compute/script/%d/code", scriptID)
+	if err := b.request("GET", url, nil, nil, &res, nil); err != nil {
+		return "", err
+	}
+	return res.Code, nil
+}
+
+// ensureScriptsLoaded fetches and caches all scripts of the account, if not done yet.
+func (b *bunnydnsProvider) ensureScriptsLoaded() error {
+	if b.scripts != nil {
+		return nil
+	}
+
+	scripts, err := b.getAllScripts()
+	if err != nil {
+		return err
+	}
+
+	b.scripts = make(map[int64]*script, len(scripts))
+	for _, s := range scripts {
+		b.scripts[s.ID] = s
+	}
+	return nil
+}
+
+func (b *bunnydnsProvider) findScriptByID(id int64) (*script, error) {
+	if err := b.ensureScriptsLoaded(); err != nil {
+		return nil, err
+	}
+	return b.scripts[id], nil
+}
+
+func (b *bunnydnsProvider) findScriptByName(name string) (*script, error) {
+	if err := b.ensureScriptsLoaded(); err != nil {
+		return nil, err
+	}
+	for _, s := range b.scripts {
+		if s.Name == name {
+			return s, nil
+		}
+	}
+	return nil, nil
+}
+
+func (b *bunnydnsProvider) getScriptCode(scriptID int64) (string, error) {
+	if b.codes != nil {
+		if code, ok := b.codes[scriptID]; ok {
+			return code, nil
+		}
+	}
+
+	code, err := b.fetchScriptCode(scriptID)
+	if err != nil {
+		return "", err
+	}
+
+	if b.codes == nil {
+		b.codes = make(map[int64]string)
+	}
+	b.codes[scriptID] = code
+	return code, nil
+}
+
+// deployScript ensures a script with the given name, code, and released code
+// exists, returning its ID. Existing scripts are matched by name and their code
+// is updated and published if it differs.
+func (b *bunnydnsProvider) deployScript(name, code string) (int64, error) {
+	if err := b.ensureScriptsLoaded(); err != nil {
+		return 0, err
+	}
+
+	for _, s := range b.scripts {
+		if s.Name == name {
+			existingCode, err := b.getScriptCode(s.ID)
+			if err != nil {
+				return 0, err
+			}
+			if existingCode != code {
+				if err := b.updateScriptCode(s.ID, code); err != nil {
+					return 0, err
+				}
+				if err := b.publishScript(s.ID); err != nil {
+					return 0, err
+				}
+				b.codes[s.ID] = code
+			}
+			return s.ID, nil
+		}
+	}
+
+	s, err := b.createScript(name, code)
+	if err != nil {
+		return 0, err
+	}
+	// Script creation only stages the code; it must be published to go live.
+	if err := b.publishScript(s.ID); err != nil {
+		return 0, err
+	}
+	b.scripts[s.ID] = s
+	if b.codes == nil {
+		b.codes = make(map[int64]string)
+	}
+	b.codes[s.ID] = code
+	return s.ID, nil
+}
+
+func (b *bunnydnsProvider) deleteScript(scriptID int64) error {
+	url := fmt.Sprintf("/compute/script/%d", scriptID)
+	return b.request("DELETE", url, nil, nil, nil, []int{http.StatusOK, http.StatusNoContent})
+}
+
+// deleteManagedScript deletes the DNSControl-managed script with the given
+// name, if it exists. Scripts not created by DNSControl (i.e. not named with
+// the dnscontrol- prefix) are never deleted.
+func (b *bunnydnsProvider) deleteManagedScript(name string) error {
+	s, err := b.findScriptByName(name)
+	if err != nil {
+		return err
+	}
+	if s == nil {
+		return nil
+	}
+	if err := b.deleteScript(s.ID); err != nil {
+		return err
+	}
+	delete(b.scripts, s.ID)
+	delete(b.codes, s.ID)
+	return nil
 }
 
 func (b *bunnydnsProvider) enableDNSSEC(zoneID int64) error {
