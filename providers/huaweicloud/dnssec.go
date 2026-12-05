@@ -5,12 +5,10 @@ import (
 	"github.com/huaweicloud/huaweicloud-sdk-go-v3/services/dns/v2/model"
 )
 
-func (c *huaweicloudProvider) getDNSSECCorrections(dc *models.DomainConfig) ([]*models.Correction, int, error) {
+func (c *huaweicloudProvider) getDNSSECCorrections(dc *models.DomainConfig, zoneID string) ([]*models.Correction, int, error) {
 	if dc.AutoDNSSEC == "" {
 		return nil, 0, nil
 	}
-
-	zoneID := c.zoneIDByDomain[dc.Name]
 
 	enabled, err := c.isDNSSECEnabled(zoneID)
 	if err != nil {

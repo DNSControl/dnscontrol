@@ -2,7 +2,9 @@ package huaweicloud
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -36,9 +38,14 @@ Record level metadata available:
 
 type huaweicloudProvider struct {
 	client         *dnssdk.DnsClient
-	domainByZoneID map[string]string
+	zoneMu         sync.RWMutex
 	zoneIDByDomain map[string]string
 	region         *region.Region
+	observer       providers.ConversionObserver
+}
+
+func (c *huaweicloudProvider) SetConversionObserver(observer providers.ConversionObserver) {
+	c.observer = observer
 }
 
 const (
@@ -50,7 +57,7 @@ const (
 )
 
 // Initialize initializes a fresh provider instance.
-func (c *huaweicloudProvider) Initialize(m map[string]string, _ json.RawMessage, _ *providers.CreateOptions) error {
+func (c *huaweicloudProvider) Initialize(m map[string]string, _ json.RawMessage, options *providers.CreateOptions) error {
 	auth, err := basic.NewCredentialsBuilder().
 		WithAk(m["KeyId"]).
 		WithSk(m["SecretKey"]).
@@ -71,10 +78,12 @@ func (c *huaweicloudProvider) Initialize(m map[string]string, _ json.RawMessage,
 		return err
 	}
 
-	*c = huaweicloudProvider{
-		client: dnssdk.NewDnsClient(client),
-		region: region,
-	}
+	c.client = dnssdk.NewDnsClient(client)
+	c.region = region
+	c.zoneMu.Lock()
+	c.zoneIDByDomain = nil
+	c.zoneMu.Unlock()
+	c.SetConversionObserver(options.WithDefaults().ConversionObserver)
 
 	return nil
 }
@@ -95,6 +104,7 @@ func init() {
 		SupportedTypes: []string{
 			"Basic8",
 		},
+		CanConcur:     providers.Can(),
 		CanAutoDNSSEC: providers.Can(),
 		CredFields: []providers.CredsField{
 			{
@@ -122,11 +132,12 @@ func init() {
 	})
 }
 
+var retrySleep = 5 * time.Second
+
 // huaweicloud has request limiting like above.
 // "The throttling threshold has been reached: policy user over ratelimit,limit:100,time:1 minute".
 func withRetry(f func() error) {
 	const maxRetries = 23
-	const sleepTime = 5 * time.Second
 	var currentRetry int
 	for {
 		err := f()
@@ -138,8 +149,8 @@ func withRetry(f func() error) {
 			if currentRetry >= maxRetries {
 				return
 			}
-			printer.Printf("Huaweicloud rate limit exceeded. Waiting %s to retry.\n", sleepTime)
-			time.Sleep(sleepTime)
+			printer.Printf("Huaweicloud rate limit exceeded. Waiting %s to retry.\n", retrySleep)
+			time.Sleep(retrySleep)
 		} else {
 			return
 		}
@@ -148,14 +159,22 @@ func withRetry(f func() error) {
 
 // GetNameservers returns the nameservers for a domain.
 func (c *huaweicloudProvider) GetNameservers(domain string) ([]*models.Nameserver, error) {
-	if err := c.getZones(); err != nil {
+	zoneID, ok, err := c.getZoneID(domain)
+	if err != nil {
 		return nil, err
+	}
+	if !ok {
+		return nil, fmt.Errorf("zone %s not found", domain)
 	}
 
 	payload := &model.ShowPublicZoneNameServerRequest{
-		ZoneId: c.zoneIDByDomain[domain],
+		ZoneId: zoneID,
 	}
-	res, err := c.client.ShowPublicZoneNameServer(payload)
+	var res *model.ShowPublicZoneNameServerResponse
+	withRetry(func() error {
+		res, err = c.client.ShowPublicZoneNameServer(payload)
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
