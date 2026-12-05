@@ -1,6 +1,7 @@
 package bunnydns
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -179,6 +180,98 @@ func TestToRecordConfigScriptMissingID(t *testing.T) {
 	_, err := (&bunnydnsProvider{}).toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
 	if err == nil {
 		t.Fatalf("expected error for missing Script LinkName")
+	}
+}
+
+// TestToRecordConfigScriptUnexpectedName verifies that a script record backed
+// by a script DNSControl did not create is reported as an error rather than
+// silently repointed to a DNSControl-managed script on the next deploy.
+func TestToRecordConfigScriptUnexpectedName(t *testing.T) {
+	tests := []struct {
+		name       string
+		linkName   string
+		label      string
+		scriptName string
+	}{
+		{"unmanaged name", "5", "cdn", "someone-elses-script"},
+		{"managed name of another label", "5", "cdn", "dnscontrol-www.example.com"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := &bunnydnsProvider{
+				scripts: map[int64]*script{
+					5: {ID: 5, Name: tt.scriptName},
+				},
+				codes: map[int64]string{
+					5: "export default { async fetch() { return new Response('hello'); } };",
+				},
+			}
+			rec := &record{
+				Type:     recordTypeScript,
+				Name:     tt.label,
+				TTL:      300,
+				LinkName: tt.linkName,
+			}
+
+			_, err := b.toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+			if err == nil {
+				t.Fatalf("expected error for script %q on %q.example.com", tt.scriptName, tt.label)
+			}
+			for _, want := range []string{tt.scriptName, "dnscontrol-" + tt.label + ".example.com"} {
+				if !strings.Contains(err.Error(), want) {
+					t.Errorf("expected error to mention %q; got=%q", want, err)
+				}
+			}
+		})
+	}
+}
+
+// TestToRecordConfigScriptUnexpectedNameIgnored verifies that an IGNORE() rule
+// covering the offending record suppresses the naming error: DNSControl will not
+// touch an ignored script, so the naming scheme does not apply to it.
+func TestToRecordConfigScriptUnexpectedNameIgnored(t *testing.T) {
+	tests := []struct {
+		name      string
+		unmanaged []*models.UnmanagedConfig
+		wantErr   bool
+	}{
+		{"ignored by label and type", []*models.UnmanagedConfig{{LabelPattern: "api", RTypePattern: "BUNNY_DNS_SCRIPT", TargetPattern: "*"}}, false},
+		{"ignored by wildcard", []*models.UnmanagedConfig{{LabelPattern: "*", RTypePattern: "*", TargetPattern: "*"}}, false},
+		{"ignore for another label", []*models.UnmanagedConfig{{LabelPattern: "other", RTypePattern: "BUNNY_DNS_SCRIPT", TargetPattern: "*"}}, true},
+		{"ignore for another type", []*models.UnmanagedConfig{{LabelPattern: "api", RTypePattern: "A", TargetPattern: "*"}}, true},
+		// The target of a BUNNY_DNS_SCRIPT record is the script's code, so a
+		// target pattern matches against the JavaScript source.
+		{"ignored by target matching the code", []*models.UnmanagedConfig{{LabelPattern: "api", RTypePattern: "BUNNY_DNS_SCRIPT", TargetPattern: "export default*"}}, false},
+		{"ignore for a target that does not match the code", []*models.UnmanagedConfig{{LabelPattern: "api", RTypePattern: "BUNNY_DNS_SCRIPT", TargetPattern: "no-such-target*"}}, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := &bunnydnsProvider{
+				scripts: map[int64]*script{
+					5: {ID: 5, Name: "my-own-script"},
+				},
+				codes: map[int64]string{5: "export default {};"},
+			}
+			dc := models.MustNewDomainConfig("example.com")
+			dc.Unmanaged = tt.unmanaged
+			rec := &record{Type: recordTypeScript, Name: "api", TTL: 300, LinkName: "5"}
+
+			rc, err := b.toRecordConfig(dc, rec)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("expected an error for the non-matching IGNORE() rule")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("toRecordConfig returned error: %v", err)
+			}
+			if rc.Type != "BUNNY_DNS_SCRIPT" {
+				t.Fatalf("expected type BUNNY_DNS_SCRIPT; got=%q", rc.Type)
+			}
+		})
 	}
 }
 
