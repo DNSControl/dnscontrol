@@ -3,7 +3,7 @@ module github.com/DNSControl/dnscontrol/v5
 go 1.27.3
 
 require (
-	codeberg.org/miekg/dns v0.6.152
+	codeberg.org/miekg/dns v0.6.153
 	github.com/AlecAivazis/survey/v2 v2.3.7
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.0
 	github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.15.0
@@ -16,19 +16,19 @@ require (
 	github.com/akamai/AkamaiOPEN-edgegrid-golang/v15 v15.1.0
 	github.com/aliyun/alibaba-cloud-sdk-go v1.63.107
 	github.com/aws/aws-sdk-go-v2 v1.49.0
-	github.com/aws/aws-sdk-go-v2/config v1.33.25
+	github.com/aws/aws-sdk-go-v2/config v1.33.26
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.7
 	github.com/aws/aws-sdk-go-v2/service/route53 v1.73.3
 	github.com/aws/aws-sdk-go-v2/service/route53domains v1.47.3
 	github.com/aws/aws-sdk-go-v2/service/sts v1.54.0
 	github.com/babolivier/go-doh-client v0.0.0-20201028162107-a76cff4cb8b6
 	github.com/centralnicgroup-opensource/rtldev-middleware-go-sdk/v5 v5.0.27
-	github.com/cloudflare/cloudflare-go/v7 v7.15.0
-	github.com/digitalocean/godo v1.249.0
+	github.com/cloudflare/cloudflare-go/v7 v7.16.0
+	github.com/digitalocean/godo v1.250.0
 	github.com/ditashi/jsbeautifier-go v0.0.0-20141206144643-2520a8026a9c
 	github.com/dnsimple/dnsimple-go/v10 v10.0.0
 	github.com/dustin/go-humanize v1.1.0
-	github.com/exoscale/egoscale/v3 v3.1.67
+	github.com/exoscale/egoscale/v3 v3.1.68
 	github.com/failsafe-go/failsafe-go v0.9.8
 	github.com/fatih/color v1.19.0
 	github.com/fbiville/markdown-table-formatter v0.3.0
@@ -38,11 +38,11 @@ require (
 	github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510
 	github.com/gopherjs/jquery v0.0.0-20191017083323-73f4c7416038
 	github.com/hetznercloud/hcloud-go/v2 v2.53.0
-	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.225
+	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.226
 	github.com/kylelemons/godebug v1.1.0
 	github.com/luadns/luadns-go v0.3.0
 	github.com/mattn/go-isatty v0.0.24
-	github.com/mittwald/api-client-go v0.2.253
+	github.com/mittwald/api-client-go v0.2.255
 	github.com/mittwald/go-powerdns v0.6.7
 	github.com/namecheap/go-spaceship-sdk v0.2.2
 	github.com/namedotcom/go/v4 v4.0.2
@@ -60,8 +60,8 @@ require (
 	github.com/scaleway/scaleway-sdk-go v1.41.0
 	github.com/softlayer/softlayer-go v1.2.1
 	github.com/stretchr/testify v1.12.1
-	github.com/tencentcloud/tencentcloud-sdk-go-intl-en v3.0.1535+incompatible
-	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.224
+	github.com/tencentcloud/tencentcloud-sdk-go-intl-en v3.0.1538+incompatible
+	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.227
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/dnspod v1.3.222
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/domain v1.3.66
 	github.com/transip/gotransip/v6 v6.30.0
