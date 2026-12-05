@@ -7,6 +7,7 @@ import (
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/diff2"
+	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 	"github.com/huaweicloud/huaweicloud-sdk-go-v3/services/dns/v2/model"
 )
 
@@ -14,10 +15,10 @@ import (
 func (c *huaweicloudProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {
 	domain := dc.Name
 
-	if err := c.getZones(); err != nil {
+	zoneID, ok, err := c.getZoneID(domain)
+	if err != nil {
 		return nil, err
 	}
-	zoneID, ok := c.zoneIDByDomain[domain]
 	if !ok {
 		return nil, fmt.Errorf("zone %s not found", domain)
 	}
@@ -32,7 +33,9 @@ func (c *huaweicloudProvider) GetZoneRecords(dc *models.DomainConfig) (models.Re
 		if *rec.Type == "SOA" {
 			continue
 		}
+		before := providers.BeginToRC(c.observer, "nativeToRecords", &rec)
 		nativeRecords, err := nativeToRecords(&rec, dc)
+		providers.EndToRC(c.observer, "nativeToRecords", before, &rec, nativeRecords, err)
 		if err != nil {
 			return nil, err
 		}
@@ -48,10 +51,10 @@ func (c *huaweicloudProvider) GetZoneRecords(dc *models.DomainConfig) (models.Re
 // correction, and a message to output to the user when the change is
 // made.
 func (c *huaweicloudProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, existing models.Records) ([]*models.Correction, int, error) {
-	if err := c.getZones(); err != nil {
+	zoneID, ok, err := c.getZoneID(dc.Name)
+	if err != nil {
 		return nil, 0, err
 	}
-	zoneID, ok := c.zoneIDByDomain[dc.Name]
 	if !ok {
 		return nil, 0, fmt.Errorf("zone %s not found", dc.Name)
 	}
@@ -90,7 +93,9 @@ func (c *huaweicloudProvider) GetZoneRecordsCorrections(dc *models.DomainConfig,
 					}
 					// modify or create new records
 					for key, newRecords := range newRecordsColl {
+						before := providers.BeginToNative(c.observer, "recordsToNative", newRecords)
 						records, err := recordsToNative(newRecords, change.Key)
+						providers.EndToNative(c.observer, "recordsToNative", before, newRecords, records, err)
 						if err != nil {
 							return err
 						}
@@ -131,7 +136,7 @@ func (c *huaweicloudProvider) GetZoneRecordsCorrections(dc *models.DomainConfig,
 		}
 	}
 
-	dnssecCorrections, dnssecChangeCount, err := c.getDNSSECCorrections(dc)
+	dnssecCorrections, dnssecChangeCount, err := c.getDNSSECCorrections(dc, zoneID)
 	if err != nil {
 		return nil, 0, err
 	}

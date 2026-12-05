@@ -25,4 +25,4 @@ D("example.com", REGISTRAR("my_registrar"), SERVICE("bunny_dns"),
 
 The `pullZoneId` parameter is the numeric ID of the Pull Zone, as shown in the Bunny.net dashboard.
 
-Bunny DNS offers other custom record types (such as Script and Flatten) that DNSControl does not manage; DNSControl leaves them as-is.
+Bunny DNS offers other custom record types (such as Flatten) that DNSControl does not manage; DNSControl leaves them as-is.

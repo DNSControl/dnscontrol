@@ -16,6 +16,16 @@
           "typenum": 65287
         },
         {
+          "comparablev3": "\"export default {};\"",
+          "filepos": "[line:6:5]",
+          "name": "fn",
+          "name_unicode": "fn",
+          "rdata": "\"export default {};\"",
+          "ttl": 300,
+          "type": "BUNNY_DNS_SCRIPT",
+          "typenum": 65323
+        },
+        {
           "comparablev3": "\"https://example.com\"",
           "filepos": "[line:5:5]",
           "name": "go",
