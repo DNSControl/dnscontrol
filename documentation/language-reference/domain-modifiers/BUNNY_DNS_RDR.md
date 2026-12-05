@@ -25,4 +25,4 @@ D("example.com", REGISTRAR("my_registrar"), SERVICE("bunny_dns"),
 
 The `target` parameter is the destination URL.
 
-Bunny DNS offers other custom record types (such as Script and Flatten) that DNSControl does not manage; DNSControl leaves them as-is.
+Bunny DNS offers other custom record types (such as Flatten) that DNSControl does not manage; DNSControl leaves them as-is.

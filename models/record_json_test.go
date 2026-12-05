@@ -69,6 +69,7 @@ func jsonRoundTripTests() []jsonRoundTripTest {
 			"/subscriptions/726f8cd6/resourceGroups/test/providers/Microsoft.Network/trafficManagerProfiles/testpp2")},
 		{"BUNNY_DNS_PZ", dc.MustNewRecordConfig("@", 300, privatetypes.TypeBUNNYDNSPZ, int64(123456))},
 		{"BUNNY_DNS_RDR", dc.MustNewRecordConfig("@", 300, privatetypes.TypeBUNNYDNSRDR, "https://example.net/a b?c=d&e=\"f\"")},
+		{"BUNNY_DNS_SCRIPT", dc.MustNewRecordConfig("@", 300, privatetypes.TypeBUNNYDNSSCRIPT, "export default { async fetch() { return new Response('hello'); } };")},
 		{"CF_WORKER_ROUTE", dc.MustNewRecordConfig("@", 300, privatetypes.TypeCFWORKERROUTE, "api.example.com/*", "my-worker")},
 		{"CLOUDFLAREAPI_SINGLE_REDIRECT", dc.MustNewRecordConfig("@", 1, privatetypes.TypeCLOUDFLAREAPISINGLEREDIRECT,
 			"301,test1.example.com,https://example.net/$1", 301,
