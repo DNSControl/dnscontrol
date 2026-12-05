@@ -40,6 +40,19 @@ Run the linter:
 golangci-lint run
 ```
 
+## Tests
+
+Pull requests that add major new functionality must include automated
+tests for it. Bug fixes should include a test that fails without the fix.
+
+- New record types need parse tests. See
+  [Adding new record types](documentation/advanced-features/adding-new-rtypes.md).
+- New providers need integration test coverage. See
+  [Writing new DNS providers](documentation/advanced-features/writing-providers.md)
+  and [integration tests](documentation/advanced-features/integration-tests.md).
+
+CI must pass before a pull request is merged.
+
 ## Before committing
 
 Run `bin/generate-all.sh` from the repository root. This script handles formatting, code generation, linting, and keeping generated files in sync:
