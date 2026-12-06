@@ -93,6 +93,7 @@ Jump to a section:
 | [SOFTLAYER](softlayer.md) | ❌ | ✅ | ❌ |
 | [SPACESHIP](spaceship.md) | ❌ | ✅ | ✅ |
 | [TENCENTDNS](tencentdns.md) | ❌ | ✅ | ✅ |
+| [TIMEWEB](timeweb.md) | ❌ | ✅ | ❌ |
 | [TRANSIP](transip.md) | ❌ | ✅ | ❌ |
 | [UNIFI](unifi.md) | ❌ | ✅ | ❌ |
 | [VERCEL](vercel.md) | ❌ | ✅ | ❌ |
@@ -178,6 +179,7 @@ Jump to a section:
 | [SOFTLAYER](softlayer.md) | ✅ | ✅ | ❌ | ❌ | ❌ |
 | [SPACESHIP](spaceship.md) | ✅ | ❌ | ❌ | ✅ | ❌ |
 | [TENCENTDNS](tencentdns.md) | ✅ | ✅ | ✅ | ✅ | ❌ |
+| [TIMEWEB](timeweb.md) | ❌ | ❌ | ✅ | ✅ | ❌ |
 | [TRANSIP](transip.md) | ✅ | ❌ | ❌ | ✅ | ❌ |
 | [UNIFI](unifi.md) | ❌ | ✅ | ❌ | ❌ | ❌ |
 | [VERCEL](vercel.md) | ✅ | ❌ | ❌ | ❌ | ❌ |
@@ -319,6 +321,7 @@ NOTE: "Unimplemented" means that the provider's API supports this record type bu
 - [SOFTLAYER](softlayer.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [SPACESHIP](spaceship.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SVCB](../language-reference/domain-modifiers/SVCB.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [TENCENTDNS](tencentdns.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TXT](../language-reference/domain-modifiers/TXT.md)
+- [TIMEWEB](timeweb.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [TRANSIP](transip.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [NAPTR](../language-reference/domain-modifiers/NAPTR.md) [NS](../language-reference/domain-modifiers/NS.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SSHFP](../language-reference/domain-modifiers/SSHFP.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [UNIFI](unifi.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [VERCEL](vercel.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TXT](../language-reference/domain-modifiers/TXT.md)
@@ -424,6 +427,7 @@ Providers in this category and their maintainers are:
 | [`SOFTLAYER`](softlayer.md) | @jamielennox |
 | [`SPACESHIP`](spaceship.md) | @rootful |
 | [`TENCENTDNS`](tencentdns.md) | @cylonchau |
+| [`TIMEWEB`](timeweb.md) | @chrtkv |
 | [`TRANSIP`](transip.md) | @blackshadev |
 |[`VERCEL`](vercel.md)|@SukkaW|
 |[`VULTR`](vultr.md)|@pgaskin|
