@@ -69,20 +69,11 @@ D("example.com", REGISTRAR("namecheap"), SERVICE("primedns"),
 ```
 {% endcode %}
 
-## Extra NS records at the apex
+## NS records at the apex
 
-PrimeDNS keeps all records of one name and type on one TTL (RFC 2181 section 5.2). Its own NS records at the apex have a TTL of
-8000 seconds. The provider replaces the whole apex NS RRset, PrimeDNS's own records included, so an NS record at the apex with a
-different TTL would also change the TTL of PrimeDNS's own NS records. To keep those at 8000 seconds, DNSControl requires the same TTL
-for an NS record you add at the apex (for example a second provider) and reports this before it changes anything:
-
-{% code title="dnsconfig.js" %}
-```javascript
-D("example.com", REGISTRAR(), SERVICE("primedns"),
-    NS("@", "ns1.other-provider.example.", TTL(8000)),
-);
-```
-{% endcode %}
+PrimeDNS keeps all records of one name and type on one TTL (RFC 2181 section 5.2). Its own NS records at the apex are not shown
+by DNSControl, but they share the RRset with the NS records you add at the apex (for example a second provider). The TTL you
+give those records is therefore the TTL of the whole apex NS RRset, PrimeDNS's own records included.
 
 ## Rate limit
 

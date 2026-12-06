@@ -251,15 +251,19 @@ func TestEmptyZoneIsReportedAsNotFound(t *testing.T) {
 	}
 }
 
-func TestApexNSMustUseTheSystemTTL(t *testing.T) {
+func TestAuditRecordsOnlyRejectsATTLAboveTheMaximum(t *testing.T) {
 	dc := newDC(t)
-	apex300, _ := dc.NewRecordConfig("@", 300, "NS", "ns1.other.example.")
-	apex8000, _ := dc.NewRecordConfig("@", 8000, "NS", "ns1.other.example.")
-	sub300, _ := dc.NewRecordConfig("sub", 300, "NS", "ns1.other.example.")
 	p := &primednsProvider{}
-	errs := p.AuditRecords(models.Records{apex300, apex8000, sub300})
-	if len(errs) != 1 || !strings.Contains(errs[0].Error(), "TTL(8000)") {
-		t.Errorf("errors = %v, want exactly one, for the apex NS with TTL 300", errs)
+	for _, ttl := range []uint32{1, 10, 30, 60, 300, 8000, 86400} {
+		rc, _ := dc.NewRecordConfig("@", ttl, "NS", "ns1.other.example.")
+		if errs := p.AuditRecords(models.Records{rc}); len(errs) != 0 {
+			t.Errorf("apex NS with TTL %d: errors = %v, want none (the lowest TTL depends on the plan and the API checks it)", ttl, errs)
+		}
+	}
+	tooHigh, _ := dc.NewRecordConfig("www", 86401, "A", "192.0.2.1")
+	errs := p.AuditRecords(models.Records{tooHigh})
+	if len(errs) != 1 || !strings.Contains(errs[0].Error(), "86400") {
+		t.Errorf("errors = %v, want exactly one, for the TTL above 86400", errs)
 	}
 }
 
