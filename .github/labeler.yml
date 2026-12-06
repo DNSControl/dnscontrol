@@ -193,6 +193,9 @@ provider-PORKBUN:
 provider-POWERDNS:
   - changed-files:
       - any-glob-to-any-file: providers/powerdns/**
+provider-QUESTELDOMAINS:
+  - changed-files:
+      - any-glob-to-any-file: providers/questeldomains/**
 provider-REALTIMEREGISTER:
   - changed-files:
       - any-glob-to-any-file: providers/realtimeregister/**
