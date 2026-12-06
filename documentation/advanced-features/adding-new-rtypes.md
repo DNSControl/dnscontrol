@@ -89,10 +89,10 @@ cd pkg/privatetypes && go generate
 go test -failfast -count=1 ./...
 ```
 
-You may neeed to modify the code generator `pkg/privatetypes/types_generate.go` if your custom type requires
+You may need to modify the code generator `pkg/privatetypes/types_generate.go` if your custom type requires
 special code, new field types, etc.
 
-Now this type is as functional just like the standard types. The only differnece is that it is in the `privatetypes` and `privatetypesrdata` names spaces instead of the `dnsv2` and `dnsrdatav2` namespaces.
+Now this type is as functional just like the standard types. The only difference is that it is in the `privatetypes` and `privatetypesrdata` names spaces instead of the `dnsv2` and `dnsrdatav2` namespaces.
 
 | Purpose | Standard | Custom | Notes |
 | --- | --- | --- | --- |
@@ -114,7 +114,7 @@ Congrats!  A new RFC has been published that defines a new DNS record type!
 
 Note: Since DNSControl depends on `https://codeberg.org/miekg/dns` for basic DNS record types, we must first wait for miekg to add support. He's usually quite good at adding new types but [file an issue](https://codeberg.org/miekg/dns/issues/new) if you want to make sure it is on his radar.
 
-Addding a new type has two major parts.  First DNSControl must be updated to support it. Once that is complete, each provider must be updated to handle it.
+Adding a new type has two major parts.  First DNSControl must be updated to support it. Once that is complete, each provider must be updated to handle it.
 
 Enable the type in DNSControl itself:
 

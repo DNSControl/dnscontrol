@@ -40,7 +40,7 @@ Useful refactoring projects. Please feel free to pick up any of these.
 * The preview/push code is incredibly complex and difficult to understand, therefore difficult
 to debug. It could probably be reworked to be more simple and easier to debug.
 
-* External providers: It should be possible to add a provider without updating the source code to "dnscontrol". Teraform does it, why can't we?
+* External providers: It should be possible to add a provider without updating the source code to "dnscontrol". Terraform does it, why can't we?
 
 * mustbe.TargetHost() accepts "" or "." as a special flag. This can probably be replaced by nrc.Flags{}
 
@@ -55,7 +55,7 @@ downstream code could be simplified.
 * NAMESERVER(), NAMESERVER_TTL() are confusing and should be reworked.
 I wonder if it would be less confusing to have a feature called PARENT_NS() that takes
 a single or list of nameservers and a TTL.
-  * PARENT_NS() doesn't exist in a zone?  No changes shoud be done at the parent.
+  * PARENT_NS() doesn't exist in a zone?  No changes should be done at the parent.
   * PARENT_NS() exists? Check the parent zone and make correction.
     * If the zone is a domain:
       * If there is a REGISTRAR() use it to fix things.  Else print a warning.
