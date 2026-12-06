@@ -66,13 +66,19 @@ func init() {
 
 // primednsProvider is the PrimeDNS DNSServiceProvider.
 type primednsProvider struct {
-	client  *http.Client
-	apiKey  string
-	baseURL string
+	client   *http.Client
+	apiKey   string
+	baseURL  string
+	observer providers.ConversionObserver
+}
+
+// SetConversionObserver installs the recorder used by the golden-file tests (see documentation/developer-info/goldenfiles.md).
+func (p *primednsProvider) SetConversionObserver(o providers.ConversionObserver) {
+	p.observer = o
 }
 
 // Initialize initializes a fresh provider instance.
-func (p *primednsProvider) Initialize(m map[string]string, _ json.RawMessage, _ *providers.CreateOptions) error {
+func (p *primednsProvider) Initialize(m map[string]string, _ json.RawMessage, options *providers.CreateOptions) error {
 	apiKey := m["api_key"]
 	if apiKey == "" {
 		return errors.New("missing PrimeDNS api_key")
@@ -86,6 +92,7 @@ func (p *primednsProvider) Initialize(m map[string]string, _ json.RawMessage, _ 
 		apiKey:  apiKey,
 		baseURL: baseURL,
 	}
+	p.SetConversionObserver(options.WithDefaults().ConversionObserver)
 	return nil
 }
 
@@ -137,7 +144,13 @@ func (p *primednsProvider) GetZoneRecords(dc *models.DomainConfig) (models.Recor
 		if skipRecord(dc.Name, r) {
 			continue
 		}
+		before := providers.BeginToRC(p.observer, "toRecordConfig", &r)
 		rc, err := toRecordConfig(dc, r)
+		var converted models.Records
+		if rc != nil {
+			converted = models.Records{rc}
+		}
+		providers.EndToRC(p.observer, "toRecordConfig", before, &r, converted, err)
 		if err != nil {
 			return nil, fmt.Errorf("record %s %s: %w", r.Name, r.Type, err)
 		}
@@ -169,7 +182,9 @@ func (p *primednsProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, cu
 		case diff2.REPORT:
 			corrections = append(corrections, &models.Correction{Msg: change.MsgsJoined})
 		case diff2.CREATE, diff2.CHANGE:
+			before := providers.BeginToNative(p.observer, "toRRsetInput", change.New)
 			in := toRRsetInput(change.New)
+			providers.EndToNative(p.observer, "toRRsetInput", before, change.New, in, nil)
 			corrections = append(corrections, &models.Correction{
 				Msg: change.MsgsJoined,
 				F:   func() error { return p.putApexSafe(zone, name, typ, in) },
