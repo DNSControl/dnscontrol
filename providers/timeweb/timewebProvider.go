@@ -64,17 +64,46 @@ var nameservers = []string{"ns1.timeweb.ru", "ns2.timeweb.ru", "ns3.timeweb.org"
 const timewebDefaultSPF = "v=spf1 include:_spf.timeweb.ru ~all"
 
 type timewebProvider struct {
-	api *client
+	api      *client
+	observer providers.ConversionObserver
 }
 
 // Initialize initializes a fresh provider instance.
-func (p *timewebProvider) Initialize(m map[string]string, _ json.RawMessage, _ *providers.CreateOptions) error {
+func (p *timewebProvider) Initialize(m map[string]string, _ json.RawMessage, options *providers.CreateOptions) error {
 	token := m["api_token"]
 	if token == "" {
 		return errors.New("timeweb: missing api_token")
 	}
 	p.api = newClient(token)
+	p.SetConversionObserver(options.WithDefaults().ConversionObserver)
 	return nil
+}
+
+// SetConversionObserver installs the observer that records conversions for the golden tests.
+func (p *timewebProvider) SetConversionObserver(observer providers.ConversionObserver) {
+	p.observer = observer
+}
+
+// listedRecord is the input of toRecordConfig as the golden tests record it: a record as Timeweb lists it and the
+// subdomain it was found on ("" for the domain).
+type listedRecord struct {
+	Record    twRecord `json:"record"`
+	Subdomain string   `json:"subdomain"`
+}
+
+// placedRequest is the output of toRequest as the golden tests record it: the body and the subdomain it goes on.
+type placedRequest struct {
+	Request   twRequest `json:"request"`
+	Subdomain string    `json:"subdomain"`
+}
+
+// observedToRequest is toRequest reported to the conversion observer.
+func (p *timewebProvider) observedToRequest(rc *models.RecordConfig) (twRequest, string, error) {
+	input := models.Records{rc}
+	before := providers.BeginToNative(p.observer, "toRequest", input)
+	req, sub, err := toRequest(rc)
+	providers.EndToNative(p.observer, "toRequest", before, input, placedRequest{Request: req, Subdomain: sub}, err)
+	return req, sub, err
 }
 
 // existingRecord is what this provider keeps in RecordConfig.Original: the record and where Timeweb lists it.
@@ -150,7 +179,10 @@ func (p *timewebProvider) GetZoneRecords(dc *models.DomainConfig) (models.Record
 			return nil
 		}
 		seen[r.ID] = true
+		listed := listedRecord{Record: r, Subdomain: sub}
+		before := providers.BeginToRC(p.observer, "toRecordConfig", &listed)
 		rc, err := toRecordConfig(dc, r, sub)
+		providers.EndToRC(p.observer, "toRecordConfig", before, &listed, models.Records{rc}, err)
 		if err != nil {
 			return err
 		}
@@ -419,7 +451,7 @@ func (p *timewebProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, exi
 			corrections = append(corrections, &models.Correction{Msg: change.MsgsJoined})
 
 		case diff2.CREATE:
-			req, sub, err := toRequest(change.New[0])
+			req, sub, err := p.observedToRequest(change.New[0])
 			if err != nil {
 				return nil, 0, err
 			}
@@ -439,7 +471,7 @@ func (p *timewebProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, exi
 
 		case diff2.CHANGE:
 			old := change.Old[0].Original.(*existingRecord)
-			req, sub, err := toRequest(change.New[0])
+			req, sub, err := p.observedToRequest(change.New[0])
 			if err != nil {
 				return nil, 0, err
 			}
