@@ -1,0 +1,3596 @@
+[
+  {
+    "index": 1,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3.3.3.3"
+        }
+      ]
+    }
+  },
+  {
+    "index": 2,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "bar.com."
+        }
+      ]
+    }
+  },
+  {
+    "index": 3,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo.com."
+        }
+      ]
+    }
+  },
+  {
+    "index": 4,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "mDMEAAAAARYJKwYBBAHaRw8BAQdAQWiJ4gXP6wC2wQ7h7odcLpZU+mQD2rHiqtTgj+1e6ou0JEV4YW1wbGUgMiA8ZXhhbXBsZS0yQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEE/tuN1tP/jpKko/EvTN4yJT7efAsFAgAAAAECGwECHgUCF4AACgkQTN4yJT7efAuxPQD/aEhrJaCX9FD1IkjA/8UmK0nokjtJNy46It3IWTGT4EQBAJI6goeRQBJqu/UnHmjv0OfqBQQCt87f9zXqZxLjiIQN"
+        }
+      ]
+    }
+  },
+  {
+    "index": 5,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "mDMEAAAAARYJKwYBBAHaRw8BAQdAxCQnAKBDmA75+73+3lYVXDwrMUbaR61fNZgGeOHwmDq0JEV4YW1wbGUgMiA8ZXhhbXBsZS0yQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEYZ3PIZnaOWQrPxj6VX+9VdC3r4wFAgAAAAECGwECHgUCF4AACgkQVX+9VdC3r4xq6wEAl2ujFSqWwc2wQuHedpFrSTN9Gh7cIziKCZ3f8BGSRTgBAIvjKlWLLLBu0FPpCVlcfkpsZMV5YRrg90k+D+O4zZ4M"
+        }
+      ]
+    }
+  },
+  {
+    "index": 6,
+    "value": {
+      "ttl": 1000,
+      "records": [
+        {
+          "content": "8.8.8.8"
+        }
+      ]
+    }
+  },
+  {
+    "index": 7,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.2"
+        }
+      ]
+    }
+  },
+  {
+    "index": 8,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 9,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        },
+        {
+          "content": "2.3.4.5"
+        }
+      ]
+    }
+  },
+  {
+    "index": 10,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2.2.2.2"
+        }
+      ]
+    }
+  },
+  {
+    "index": 11,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "4.4.4.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 12,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 13,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo.dnscontrol-test.example.net"
+        }
+      ]
+    }
+  },
+  {
+    "index": 14,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo2.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 15,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "0 issue \"letsencrypt.org\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 16,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "0 issue \"letsencrypt.org; validationmethods=dns-01; accounturi=https://acme-v02.api.letsencrypt.org/acme/acct/1234\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 17,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "0 issuewild \";\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 18,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "0 issuewild \"example.com\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 19,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "0 issuewild \"letsencrypt.org\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 20,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "128 issue \"letsencrypt.org\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 21,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1 13 1 DA39A3EE5E6B4B0D3255BFEF95601890AFD80709"
+        }
+      ]
+    }
+  },
+  {
+    "index": 22,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 13 1 DA39A3EE5E6B4B0D3255BFEF95601890AFD80709"
+        }
+      ]
+    }
+  },
+  {
+    "index": 23,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 13 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44"
+        }
+      ]
+    }
+  },
+  {
+    "index": 24,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 8 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44"
+        }
+      ]
+    }
+  },
+  {
+    "index": 25,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "8857 8 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44"
+        }
+      ]
+    }
+  },
+  {
+    "index": 26,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "0 test.com."
+        }
+      ]
+    }
+  },
+  {
+    "index": 27,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1 test.com. alpn=h2 port=99"
+        }
+      ]
+    }
+  },
+  {
+    "index": 28,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1 test.com. port=80"
+        }
+      ]
+    }
+  },
+  {
+    "index": 29,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1 test.com. port=99"
+        }
+      ]
+    }
+  },
+  {
+    "index": 30,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 example.com. alpn=h2 port=80 ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 31,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 example.com. alpn=h2 port=80 ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 32,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 example.com. alpn=h2,h3 port=999"
+        }
+      ]
+    }
+  },
+  {
+    "index": 33,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 example.com. alpn=h2,h3 port=999 ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 34,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 yetanother.com. alpn=h2 port=80 ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 35,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "42 21 54.000 N 71 06 18.000 W -24.05m 30m 0.00m 0.00m"
+        }
+      ]
+    }
+  },
+  {
+    "index": 36,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "42 21 54.000 N 71 06 18.000 W -24.06m 30m 10m 0.00m"
+        }
+      ]
+    }
+  },
+  {
+    "index": 37,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "42 21 54.000 N 71 06 18.000 W -24m 30m 0.00m 0.00m"
+        }
+      ]
+    }
+  },
+  {
+    "index": 38,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": ".",
+          "prio": 0
+        }
+      ]
+    }
+  },
+  {
+    "index": 39,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "dnscontrol-test.example.net",
+          "prio": 2
+        },
+        {
+          "content": "www.dnscontrol-test.example.net",
+          "prio": 8
+        }
+      ]
+    }
+  },
+  {
+    "index": 40,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "bar.com",
+          "prio": 5
+        }
+      ]
+    }
+  },
+  {
+    "index": 41,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo.com",
+          "prio": 5
+        }
+      ]
+    }
+  },
+  {
+    "index": 42,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "ns1.foo.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 43,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "ns1.foo.com"
+        },
+        {
+          "content": "ns2.foo.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 44,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1 1 66C7D5540B7D75A1FB4C84FEBFA178AD99BDD67C"
+        }
+      ]
+    }
+  },
+  {
+    "index": 45,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2 1 66C7D5540B7D75A1FB4C84FEBFA178AD99BDD67C"
+        }
+      ]
+    }
+  },
+  {
+    "index": 46,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2 2 745A635BC46A397A5C4F21D437483005BCC40D7511FF15FBFAFE913A081559BC"
+        }
+      ]
+    }
+  },
+  {
+    "index": 47,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "0 test.com."
+        }
+      ]
+    }
+  },
+  {
+    "index": 48,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1 test.com. alpn=h2 port=99"
+        }
+      ]
+    }
+  },
+  {
+    "index": 49,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1 test.com. port=80"
+        }
+      ]
+    }
+  },
+  {
+    "index": 50,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1 test.com. port=99"
+        }
+      ]
+    }
+  },
+  {
+    "index": 51,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 example.com. alpn=h2 port=80 ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 52,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 example.com. alpn=h2 port=80 ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 53,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 example.com. alpn=h2,h3 port=999"
+        }
+      ]
+    }
+  },
+  {
+    "index": 54,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 example.com. alpn=h2,h3 port=999 ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 55,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 yetanother.com. alpn=h2 port=80 ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 56,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"asimple\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 57,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"simple\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 58,
+    "value": {
+      "ttl": 500,
+      "records": [
+        {
+          "content": "8.8.8.8"
+        }
+      ]
+    }
+  },
+  {
+    "index": 59,
+    "value": {
+      "ttl": 666,
+      "records": [
+        {
+          "content": "8.8.8.8"
+        }
+      ]
+    }
+  },
+  {
+    "index": 60,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2 0 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }
+      ]
+    }
+  },
+  {
+    "index": 61,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2 0 2 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }
+      ]
+    }
+  },
+  {
+    "index": 62,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2 0 2 fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+        }
+      ]
+    }
+  },
+  {
+    "index": 63,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2 1 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }
+      ]
+    }
+  },
+  {
+    "index": 64,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 1 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }
+      ]
+    }
+  },
+  {
+    "index": 65,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "65 75 .",
+          "prio": 15
+        }
+      ]
+    }
+  },
+  {
+    "index": 66,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "65 75 foo4.com",
+          "prio": 15
+        },
+        {
+          "content": "6 7 foo.com",
+          "prio": 52
+        }
+      ]
+    }
+  },
+  {
+    "index": 67,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "65 75 foo4.com",
+          "prio": 15
+        },
+        {
+          "content": "62 7 foo.com",
+          "prio": 52
+        }
+      ]
+    }
+  },
+  {
+    "index": 68,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "65 75 foo4.com",
+          "prio": 15
+        },
+        {
+          "content": "62 72 foo.com",
+          "prio": 52
+        }
+      ]
+    }
+  },
+  {
+    "index": 69,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "6 7 foo.com",
+          "prio": 5
+        }
+      ]
+    }
+  },
+  {
+    "index": 70,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "6 7 foo.com",
+          "prio": 5
+        },
+        {
+          "content": "65 75 foo3.com",
+          "prio": 15
+        }
+      ]
+    }
+  },
+  {
+    "index": 71,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "6 7 foo.com",
+          "prio": 5
+        },
+        {
+          "content": "65 75 foo4.com",
+          "prio": 15
+        }
+      ]
+    }
+  },
+  {
+    "index": 72,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "6 7 foo.com",
+          "prio": 5
+        },
+        {
+          "content": "60 70 foo2.com",
+          "prio": 5
+        }
+      ]
+    }
+  },
+  {
+    "index": 73,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "6 7 foo.com",
+          "prio": 5
+        },
+        {
+          "content": "60 70 foo2.com",
+          "prio": 5
+        },
+        {
+          "content": "65 75 foo3.com",
+          "prio": 15
+        }
+      ]
+    }
+  },
+  {
+    "index": 74,
+    "value": {
+      "ttl": 333,
+      "records": [
+        {
+          "content": "6 7 foo.com",
+          "prio": 5
+        }
+      ]
+    }
+  },
+  {
+    "index": 75,
+    "value": {
+      "ttl": 4400,
+      "records": [
+        {
+          "content": "6 7 foo.com",
+          "prio": 5
+        }
+      ]
+    }
+  },
+  {
+    "index": 76,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "xn--ndaaa.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 77,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "b.dnscontrol-test.example.net"
+        }
+      ]
+    }
+  },
+  {
+    "index": 78,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "42 21 43.950 N 71 05 6.340 W -24.33m 1m 200m 10m"
+        }
+      ]
+    }
+  },
+  {
+    "index": 79,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "44 13 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44"
+        }
+      ]
+    }
+  },
+  {
+    "index": 80,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "44 13 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44"
+        },
+        {
+          "content": "1501 13 1 EE02C885B5B4ED64899F2D43EB2B8E6619BDB50C"
+        },
+        {
+          "content": "1502 8 2 2FA14F53E6B15CAC9AC77846C7BE87862C2A7E9EC0C6CEA319DB939317F126ED"
+        },
+        {
+          "content": "65535 13 2 2FA14F53E6B15CAC9AC77846C7BE87862C2A7E9EC0C6CEA319DB939317F126ED"
+        }
+      ]
+    }
+  },
+  {
+    "index": 81,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "44 13 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44"
+        },
+        {
+          "content": "1501 14 4 109BB6B5B6D5547C1CE03C7A8BD7D8F80C1CB0957F50C4F7FDA04692079917E4F9CAD52B878F3D8234E1A170B154B72D"
+        },
+        {
+          "content": "1502 8 2 2FA14F53E6B15CAC9AC77846C7BE87862C2A7E9EC0C6CEA319DB939317F126ED"
+        },
+        {
+          "content": "65535 13 2 2FA14F53E6B15CAC9AC77846C7BE87862C2A7E9EC0C6CEA319DB939317F126ED"
+        }
+      ]
+    }
+  },
+  {
+    "index": 82,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "52 14 5.000 N 00 08 50.000 E 10.22m 0.00m 0.00m 0.00m"
+        }
+      ]
+    }
+  },
+  {
+    "index": 83,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 84,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "5.4.5.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 85,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "redact2.acm-validations.aws"
+        }
+      ]
+    }
+  },
+  {
+    "index": 86,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "bar.com",
+          "prio": 5
+        }
+      ]
+    }
+  },
+  {
+    "index": 87,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "5.4.5.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 88,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "mDMEAAAAARYJKwYBBAHaRw8BAQdAFHHsHVzE1rvYcCmX7Sn5X3p71eF5qo02mO/IuULrCPW0JEV4YW1wbGUgMSA8ZXhhbXBsZS0xQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEkwXxX/eDCW05Qn5tBI42Nn4+OuIFAgAAAAECGwECHgUCF4AACgkQBI42Nn4+OuL/qgD/S2rZm2Lafp11mr5q4jIBZ4DCS/Xl+Gm4ADvoPGpzkzwBALZqxlCToP4KQ0RI2ZlqtGQSy+fHDVxat0q7pFZsRo0K"
+        }
+      ]
+    }
+  },
+  {
+    "index": 89,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "mDMEAAAAARYJKwYBBAHaRw8BAQdAO2uf8a0MUkNWUHzey8FhYJP2SS+061pF+GFK23egV9K0JEV4YW1wbGUgMSA8ZXhhbXBsZS0xQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEwP53wg/jSbhjzamYC/4c89luNM4FAgAAAAECGwECHgUCF4AACgkQC/4c89luNM4/LgEA8ARj4iJ0fVrpRRnhrTtlGwos170TDhTuZfPoGMqweS0A/1GWtg6/ywR4EPtRu+p9WogsQmO1HOk3ag3I5d7iP18C"
+        }
+      ]
+    }
+  },
+  {
+    "index": 90,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "32 07 19.000 S 116 02 25.000 E 10m 0.00m 0.00m 0.00m"
+        }
+      ]
+    }
+  },
+  {
+    "index": 91,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1 13 1 DA39A3EE5E6B4B0D3255BFEF95601890AFD80709"
+        }
+      ]
+    }
+  },
+  {
+    "index": 92,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1 14 4 417212FD1C8BC5896FEFD8DB58AF824545E85B0D0546409366A30AEF7269FAE258173BD185FB262C86F3BB86FBA04368"
+        }
+      ]
+    }
+  },
+  {
+    "index": 93,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 13 1 DA39A3EE5E6B4B0D3255BFEF95601890AFD80709"
+        }
+      ]
+    }
+  },
+  {
+    "index": 94,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 13 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44"
+        }
+      ]
+    }
+  },
+  {
+    "index": 95,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 14 4 3115238F89E0BF5252D9718113B1B9FFF854608D84BE94EEFB9210DC1CC0B4F3557342A27465CFACC42EF137AE9A5489"
+        }
+      ]
+    }
+  },
+  {
+    "index": 96,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3 8 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44"
+        }
+      ]
+    }
+  },
+  {
+    "index": 97,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "8857 8 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44"
+        }
+      ]
+    }
+  },
+  {
+    "index": 98,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "42 21 28.760 N 71 00 51.620 W -44m 2000m 0.00m 0.00m"
+        }
+      ]
+    }
+  },
+  {
+    "index": 99,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        }
+      ]
+    }
+  },
+  {
+    "index": 100,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2.2.2.2"
+        }
+      ]
+    }
+  },
+  {
+    "index": 101,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3.3.3.3"
+        }
+      ]
+    }
+  },
+  {
+    "index": 102,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "91.42.1.1"
+        }
+      ]
+    }
+  },
+  {
+    "index": 103,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2003:dd:d7ff::fe71:ce77"
+        }
+      ]
+    }
+  },
+  {
+    "index": 104,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "91.42.1.2"
+        }
+      ]
+    }
+  },
+  {
+    "index": 105,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2003:dd:d7ff::fe71:ce78"
+        }
+      ]
+    }
+  },
+  {
+    "index": 106,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"TestDNSProviders was successful!\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 107,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        },
+        {
+          "content": "11.11.11.11"
+        }
+      ]
+    }
+  },
+  {
+    "index": 108,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        },
+        {
+          "content": "12.12.12.12"
+        }
+      ]
+    }
+  },
+  {
+    "index": 109,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        },
+        {
+          "content": "13.13.13.13"
+        }
+      ]
+    }
+  },
+  {
+    "index": 110,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        },
+        {
+          "content": "14.14.14.14"
+        }
+      ]
+    }
+  },
+  {
+    "index": 111,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        },
+        {
+          "content": "9.9.9.9"
+        }
+      ]
+    }
+  },
+  {
+    "index": 112,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 113,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        },
+        {
+          "content": "2.3.4.5"
+        }
+      ]
+    }
+  },
+  {
+    "index": 114,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        },
+        {
+          "content": "3.4.5.6"
+        }
+      ]
+    }
+  },
+  {
+    "index": 115,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2.3.4.5"
+        }
+      ]
+    }
+  },
+  {
+    "index": 116,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2.3.4.5"
+        },
+        {
+          "content": "3.4.5.6"
+        }
+      ]
+    }
+  },
+  {
+    "index": 117,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2.3.4.5"
+        },
+        {
+          "content": "8.8.8.8"
+        }
+      ]
+    }
+  },
+  {
+    "index": 118,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "4.5.6.7"
+        }
+      ]
+    }
+  },
+  {
+    "index": 119,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2003:dd:d7ff::fe71:aaaa"
+        }
+      ]
+    }
+  },
+  {
+    "index": 120,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "dnscontrol-test.example.net"
+        }
+      ]
+    }
+  },
+  {
+    "index": 121,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "google.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 122,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "google2.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 123,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "redact1.acm-validations.aws"
+        }
+      ]
+    }
+  },
+  {
+    "index": 124,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "aspmx.l.google.com",
+          "prio": 10
+        },
+        {
+          "content": "alt1.aspmx.l.google.com",
+          "prio": 20
+        }
+      ]
+    }
+  },
+  {
+    "index": 125,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo.dnscontrol-test.example.net",
+          "prio": 10
+        },
+        {
+          "content": "bar.dnscontrol-test.example.net",
+          "prio": 20
+        }
+      ]
+    }
+  },
+  {
+    "index": 126,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "mx.google.com",
+          "prio": 5
+        }
+      ]
+    }
+  },
+  {
+    "index": 127,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "dnscontrol-test.example.net",
+          "prio": 8
+        }
+      ]
+    }
+  },
+  {
+    "index": 128,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "dnscontrol-test.example.net"
+        }
+      ]
+    }
+  },
+  {
+    "index": 129,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"simple\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 130,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"v=spf1 ip4:99.99.99.99 -all\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 131,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        },
+        {
+          "content": "2.3.4.5"
+        }
+      ]
+    }
+  },
+  {
+    "index": 132,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"simple\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 133,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 134,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 135,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 136,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\" \"C\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 137,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\" \"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 138,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE\" \"EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 139,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\" \"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\" \"F\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 140,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG\" \"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG\" \"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 141,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH\" \"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH\" \"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 142,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ\" \"JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ\" \"JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ\" \"J\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 143,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"blah`blah\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 144,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"in\\\"side\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 145,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"\\\"left\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 146,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"in\\\"ter\\\"ior\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 147,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"right\\\"\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 148,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"1back\\\\slash\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 149,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"2back\\\\\\\\slash\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 150,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"3back\\\\\\\\\\\\slash\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 151,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"4back\\\\\\\\\\\\\\\\slash\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 152,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"semi;colon\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 153,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"wssemi ; colon\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 154,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"with spaces\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 155,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"quo'te\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 156,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"trailingws \""
+        }
+      ]
+    }
+  },
+  {
+    "index": 157,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "ghs.googlehosted.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 158,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "ghs.googlehosted.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 159,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.3"
+        }
+      ]
+    }
+  },
+  {
+    "index": 160,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": ".",
+          "prio": 0
+        }
+      ]
+    }
+  },
+  {
+    "index": 161,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "nmx.dnscontrol-test.example.net",
+          "prio": 3
+        },
+        {
+          "content": "www.dnscontrol-test.example.net",
+          "prio": 9
+        }
+      ]
+    }
+  },
+  {
+    "index": 162,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 163,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 164,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 165,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 166,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 167,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 168,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 169,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 170,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 171,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 172,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 173,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 174,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 175,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 176,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 177,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 178,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 179,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 180,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 181,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 182,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 183,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 184,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 185,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 186,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 187,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 188,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 189,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 190,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 191,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 192,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 193,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 194,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 195,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 196,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 197,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 198,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 199,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 200,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 201,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 202,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 203,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 204,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 205,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 206,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 207,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 208,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 209,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 210,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 211,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 212,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 213,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 214,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 215,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 216,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 217,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 218,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 219,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 220,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 221,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 222,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 223,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 224,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 225,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 226,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 227,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 228,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 229,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 230,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 231,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 232,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 233,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 234,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 235,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 236,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 237,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 238,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 239,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 240,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 241,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 242,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 243,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 244,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 245,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 246,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 247,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 248,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 249,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 250,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 251,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 252,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 253,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 254,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 255,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 256,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 257,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 258,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 259,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 260,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 261,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 262,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 263,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 264,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo2.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 265,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "example.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 266,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "example.net"
+        }
+      ]
+    }
+  },
+  {
+    "index": 267,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "100 10 \"U\" \"E2U+sip\" \"!^.*$!sip:customer-service@example.com!\" ."
+        }
+      ]
+    }
+  },
+  {
+    "index": 268,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "100 10 \"U\" \"E2U+sip\" \"!^.*$!sip:customer-service@example.com!\" ."
+        },
+        {
+          "content": "102 10 \"U\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" ."
+        }
+      ]
+    }
+  },
+  {
+    "index": 269,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "103 10 \"U\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" ."
+        }
+      ]
+    }
+  },
+  {
+    "index": 270,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "103 20 \"A\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" ."
+        }
+      ]
+    }
+  },
+  {
+    "index": 271,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "103 20 \"A\" \"E2U+sip\" \"!^.*$!mailto:information@example.com!\" ."
+        }
+      ]
+    }
+  },
+  {
+    "index": 272,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "103 20 \"A\" \"E2U+sip\" \"!^.*$!sip:customer-service@example.com!\" ."
+        }
+      ]
+    }
+  },
+  {
+    "index": 273,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "103 20 \"A\" \"E2U+sip\" \"\" example.foo.com."
+        }
+      ]
+    }
+  },
+  {
+    "index": 274,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "103 20 \"A\" \"E2U+sip\" \"\" example2.foo.com."
+        }
+      ]
+    }
+  },
+  {
+    "index": 275,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "103 20 \"U\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" ."
+        }
+      ]
+    }
+  },
+  {
+    "index": 276,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        }
+      ]
+    }
+  },
+  {
+    "index": 277,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3.3.3.3"
+        }
+      ]
+    }
+  },
+  {
+    "index": 278,
+    "value": {
+      "ttl": 333,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        }
+      ]
+    }
+  },
+  {
+    "index": 279,
+    "value": {
+      "ttl": 999,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        }
+      ]
+    }
+  },
+  {
+    "index": 280,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2607:f8b0:4006:820::2006"
+        }
+      ]
+    }
+  },
+  {
+    "index": 281,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2607:f8b0:4006:820::2013"
+        }
+      ]
+    }
+  },
+  {
+    "index": 282,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo.dnscontrol-test.example.net"
+        }
+      ]
+    }
+  },
+  {
+    "index": 283,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "www.google.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 284,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "www.yahoo.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 285,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2.2.2.2"
+        }
+      ]
+    }
+  },
+  {
+    "index": 286,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "9.9.9.9"
+        }
+      ]
+    }
+  },
+  {
+    "index": 287,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "8.8.8.8"
+        }
+      ]
+    }
+  },
+  {
+    "index": 288,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "bar.com",
+          "prio": 5
+        }
+      ]
+    }
+  },
+  {
+    "index": 289,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo.com",
+          "prio": 5
+        }
+      ]
+    }
+  },
+  {
+    "index": 290,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo.com",
+          "prio": 5
+        },
+        {
+          "content": "bar.com",
+          "prio": 50
+        }
+      ]
+    }
+  },
+  {
+    "index": 291,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "foo.com",
+          "prio": 50
+        }
+      ]
+    }
+  },
+  {
+    "index": 292,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"changed\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 293,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "\"simple\""
+        }
+      ]
+    }
+  },
+  {
+    "index": 294,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        }
+      ]
+    }
+  },
+  {
+    "index": 295,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        },
+        {
+          "content": "2.2.2.2"
+        }
+      ]
+    }
+  },
+  {
+    "index": 296,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.1.1.1"
+        },
+        {
+          "content": "2.2.2.2"
+        },
+        {
+          "content": "3.3.3.3"
+        }
+      ]
+    }
+  },
+  {
+    "index": 297,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        },
+        {
+          "content": "5.6.7.8"
+        }
+      ]
+    }
+  },
+  {
+    "index": 298,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.8"
+        }
+      ]
+    }
+  },
+  {
+    "index": 299,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.9"
+        }
+      ]
+    }
+  },
+  {
+    "index": 300,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2.2.2.2"
+        },
+        {
+          "content": "5.6.7.8"
+        }
+      ]
+    }
+  },
+  {
+    "index": 301,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "5.4.5.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 302,
+    "value": {
+      "ttl": 400,
+      "records": [
+        {
+          "content": "2.2.2.2"
+        },
+        {
+          "content": "5.6.7.8"
+        }
+      ]
+    }
+  },
+  {
+    "index": 303,
+    "value": {
+      "ttl": 400,
+      "records": [
+        {
+          "content": "5.6.7.8"
+        }
+      ]
+    }
+  },
+  {
+    "index": 304,
+    "value": {
+      "ttl": 700,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        },
+        {
+          "content": "5.6.7.8"
+        }
+      ]
+    }
+  },
+  {
+    "index": 305,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 306,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 307,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2.2.2.2"
+        }
+      ]
+    }
+  },
+  {
+    "index": 308,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "xn--ndaaa.xn--vhquv"
+        }
+      ]
+    }
+  },
+  {
+    "index": 309,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "ns1.foo.com"
+        },
+        {
+          "content": "ns2.foo.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 310,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "ns2.foo.com"
+        }
+      ]
+    }
+  },
+  {
+    "index": 311,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "3.3.3.3"
+        },
+        {
+          "content": "4.4.4.4"
+        }
+      ]
+    }
+  },
+  {
+    "index": 312,
+    "value": {
+      "ttl": 300,
+      "records": [
+        {
+          "content": "2003:dd:d7ff::fe71:cccc"
+        }
+      ]
+    }
+  }
+]

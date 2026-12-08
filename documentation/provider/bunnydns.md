@@ -186,6 +186,8 @@ You can configure Bunny's Pull Zone type with `BUNNY_DNS_PZ`. The target is the 
 
 You can configure Bunny's Script type with `BUNNY_DNS_SCRIPT`. The target is the script code, which DNSControl deploys to Bunny via the Edge Scripting API. The script is named `dnscontrol-<full domain and subdomain>` (e.g. `dnscontrol-cdn.example.com` for a record at `cdn.example.com`) and is matched by that name on subsequent runs, so the code is updated in place when it changes. When the record is deleted, the script is deleted as well. Scripts not created by DNSControl are never modified or deleted.
 
+To avoid deleting existing script records by mistake, DNSControl will fail if any script is named differently than what DNSControl would name it. If such a script should be left alone instead, cover its record with `IGNORE()`.
+
 {% code title="dnsconfig.js" %}
 ```javascript
     BUNNY_DNS_SCRIPT("cdn", "export default { async fetch() { return new Response('hello'); } };"),
