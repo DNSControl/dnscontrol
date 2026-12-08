@@ -529,11 +529,22 @@ jobs:
           echo "TEST_END:  $END"
           echo "END=$END" >> "$GITHUB_ENV"
 
+          # BUDGET: a wall-clock ceiling on the tests (see -budget in
+          # integrationTest/helpers_integration_test.go). Once it is spent no
+          # new testgroups are started. It applies on top of END: whichever
+          # limit is reached first wins. 0 means no limit.
+          BUDGET=0
+          if [[ "$TEST_TYPE" == "short" ]]; then
+            BUDGET=4m30s
+          fi
+          echo "TEST_BUDGET: $BUDGET"
+          echo "BUDGET=$BUDGET" >> "$GITHUB_ENV"
+
       - name: Run integration tests for ${{ matrix.provider }} provider
         shell: bash -eo pipefail {0}
         run: |-
           #
-          echo "END: Running tests 0 to $END"
+          echo "END: Running tests 0 to $END (budget: $BUDGET)"
           go install gotest.tools/gotestsum@v1.13.0
           if [ -n "$${{ matrix.provider }}_DOMAIN" ] ; then
             # NB(tlim): THe output of gotestsum is written to two places
@@ -551,7 +562,8 @@ jobs:
               -cfredirect=true                                          \
               -cfflatten=false                                          \
               -cftags=false                                             \
-              -end "$END"
+              -end "$END"                                               \
+              -budget "$BUDGET"
           else
             echo "Skip test for ${{ matrix.provider }} provider"
           fi
