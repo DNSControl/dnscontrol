@@ -9,5 +9,9 @@
   },
   "allowScripts": {
     "puppeteer@25.6.0": true
+  },
+  "overrides": {
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
   }
 }
