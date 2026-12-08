@@ -5,20 +5,24 @@ export END
 
 function calculate_short() {
 	# The goal is to include 5 minutes worth of tests.
+	# Values were last calibrated (reduce-only) against the full-suite timings
+	# of runs 48093799272 and 47851315018, targeting a test step of <=270s.
 	case "$1" in
 
     # The reason for most of these is "the provider is slow".
 
-		ALIDNS) END=50 ;;
+		ALIDNS) END=34 ;; # Tests 35 and 38 alone take ~2.3 minutes.
 		AZURE_DNS) END=55 ;;
+		BUNNY_DNS) END=97 ;;
 		CLOUDFLAREAPI) END=41 ;;
-		CNR) END=46 ;;
+		CNR) END=38 ;;
 		DNSIMPLE) END=20 ;;
 		GANDI_V5) END=80 ;;
 		HEDNS) END=20 ;;
 		HOSTINGDE) END=20 ;;
-		MYTHICBEASTS) END=80 ;;
-		NETLIFY) END=45 ;;
+		MYTHICBEASTS) END=46 ;;
+		NAMEOCEAN) END=95 ;;
+		NETLIFY) END=37 ;;
 		TRANSIP) END=80 ;;
 		VULTR) END=20 ;; # Avoid test 35 (pager101)
 
