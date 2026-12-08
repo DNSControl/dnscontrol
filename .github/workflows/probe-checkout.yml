@@ -1,0 +1,11 @@
+name: probe-checkout
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions: read-all
+jobs:
+  co:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: ls .github
