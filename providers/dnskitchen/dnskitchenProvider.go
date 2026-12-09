@@ -1,3 +1,4 @@
+// Package dnskitchen implements a DNSControl provider for DNS Kitchen (https://dns.kitchen).
 package dnskitchen
 
 import (
@@ -10,7 +11,6 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/pkg/diff2"
 	"github.com/DNSControl/dnscontrol/v5/pkg/printer"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
-	"github.com/DNSControl/dnscontrol/v5/pkg/rejectif"
 )
 
 var defaultNameservers = []string{
@@ -61,10 +61,12 @@ func init() {
 				Help:  "Leave blank to use https://dns.kitchen.",
 			},
 		},
-		PortalURL: "https://dns.kitchen/countertop",
+		PortalURL:       "https://dns.kitchen/countertop",
+		VendorAPIDocURL: "https://dns.kitchen/docs/api",
 	})
 }
 
+// Initialize sets up the provider from the creds.json fields.
 func (p *dnskitchenProvider) Initialize(m map[string]string, _ json.RawMessage, _ *providers.CreateOptions) error {
 	token := strings.TrimSpace(m["api_token"])
 	if token == "" {
@@ -78,20 +80,17 @@ func (p *dnskitchenProvider) Initialize(m map[string]string, _ json.RawMessage, 
 	return nil
 }
 
-func (*dnskitchenProvider) AuditRecords(records models.Records) []error {
-	a := rejectif.Auditor{}
-	a.Add("TXT", rejectif.TxtHasDoubleQuotes)
-	return a.Audit(records)
-}
-
-func (p *dnskitchenProvider) GetNameservers(domain string) ([]*models.Nameserver, error) {
+// GetNameservers returns the nameservers for a domain.
+func (*dnskitchenProvider) GetNameservers(_ string) ([]*models.Nameserver, error) {
 	return models.ToNameservers(defaultNameservers)
 }
 
+// ListZones returns the names of the zones on this account.
 func (p *dnskitchenProvider) ListZones() ([]string, error) {
 	return p.client.listZones()
 }
 
+// GetZoneRecords returns the records of a zone in RecordConfig format.
 func (p *dnskitchenProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {
 	records, err := p.client.getRecords(dc.Name)
 	if err != nil {
@@ -104,7 +103,7 @@ func (p *dnskitchenProvider) GetZoneRecords(dc *models.DomainConfig) (models.Rec
 			printer.Warnf("DNS Kitchen: leaving the %s record at %s alone, because DNSControl can't manage that type here.\n", r.Type, r.Name)
 			continue
 		}
-		rc, err := toRecordConfig(dc, r)
+		rc, err := toRC(dc, r)
 		if err != nil {
 			return nil, err
 		}
@@ -116,7 +115,7 @@ func (p *dnskitchenProvider) GetZoneRecords(dc *models.DomainConfig) (models.Rec
 	return out, nil
 }
 
-func toRecordConfig(dc *models.DomainConfig, r apiRecord) (*models.RecordConfig, error) {
+func toRC(dc *models.DomainConfig, r apiRecord) (*models.RecordConfig, error) {
 	name := strings.ToLower(strings.TrimSpace(r.Name))
 	switch {
 	case name == "" || name == "@":
@@ -140,7 +139,7 @@ func toRecordConfig(dc *models.DomainConfig, r apiRecord) (*models.RecordConfig,
 	return rc, nil
 }
 
-func fromRecordConfig(rc *models.RecordConfig) apiRecordRequest {
+func toNative(rc *models.RecordConfig) apiRecordRequest {
 	return apiRecordRequest{
 		Name:  rc.GetLabelFQDN() + ".",
 		TTL:   rc.TTL,
@@ -165,6 +164,7 @@ func recordSignature(rc *models.RecordConfig) string {
 	return fmt.Sprintf("%d %s", rc.TTL, rc.GetRDATA().String())
 }
 
+// GetZoneRecordsCorrections returns a list of corrections that will turn existing records into dc.Records.
 func (p *dnskitchenProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, existing models.Records) ([]*models.Correction, int, error) {
 	desired := make(models.Records, 0, len(dc.Records))
 	for _, rc := range dc.Records {
@@ -227,7 +227,7 @@ func (p *dnskitchenProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, 
 
 		if len(removed) == 1 && len(added) == 1 && len(change.Old) == 1 {
 			id := originalID(removed[0])
-			req := fromRecordConfig(added[0])
+			req := toNative(added[0])
 			updates = append(updates, func() error {
 				return p.client.updateRecord(zone, id, req)
 			})
@@ -236,7 +236,7 @@ func (p *dnskitchenProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, 
 				deletes = append(deletes, originalID(rc))
 			}
 			for _, rc := range added {
-				creates = append(creates, fromRecordConfig(rc))
+				creates = append(creates, toNative(rc))
 			}
 		}
 
