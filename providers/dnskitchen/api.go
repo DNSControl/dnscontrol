@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 )
@@ -85,10 +86,8 @@ func (c *apiClient) do(method, path string, body any, ok ...int) (*apiResponse, 
 		}
 		return out, resp.StatusCode, nil
 	}
-	for _, code := range ok {
-		if resp.StatusCode == code {
-			return out, resp.StatusCode, nil
-		}
+	if slices.Contains(ok, resp.StatusCode) {
+		return out, resp.StatusCode, nil
 	}
 
 	message := out.Error
