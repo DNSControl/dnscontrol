@@ -6,6 +6,7 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -246,6 +247,20 @@ func TestPushSendsOneChangeRequestAndWaitsForTheJob(t *testing.T) {
 	}
 	if len(f.jobStatuses) != 0 {
 		t.Errorf("job was not followed to the end")
+	}
+}
+
+func TestJobPollingStartsFastThenBacksOff(t *testing.T) {
+	f := &fakeAPI{rrsets: exampleZone(), jobStatuses: []string{"queued", "processing", "processing", "processing", "processing", "processing", "succeeded"}}
+	p := newTestProvider(t, f, nil)
+	var slept []time.Duration
+	p.api.sleep = func(d time.Duration) { slept = append(slept, d) }
+	if err := p.api.waitForJob("dns_5", time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	want := []time.Duration{500 * time.Millisecond, 500 * time.Millisecond, time.Second, 2 * time.Second, 3 * time.Second, 3 * time.Second}
+	if !slices.Equal(slept, want) {
+		t.Errorf("poll delays = %v, want %v", slept, want)
 	}
 }
 
