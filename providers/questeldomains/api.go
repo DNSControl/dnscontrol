@@ -37,17 +37,18 @@ type apiError struct {
 }
 
 func (e *apiError) Error() string {
-	msg := fmt.Sprintf("questeldomains.com API: HTTP %d", e.Status)
+	var msg strings.Builder
+	fmt.Fprintf(&msg, "questeldomains.com API: HTTP %d", e.Status)
 	if e.Code != "" {
-		msg += " " + e.Code
+		msg.WriteString(" " + e.Code)
 	}
 	if e.Message != "" {
-		msg += ": " + e.Message
+		msg.WriteString(": " + e.Message)
 	}
 	for field, details := range e.Errors {
-		msg += fmt.Sprintf(" [%s: %s]", field, strings.Join(details, "; "))
+		fmt.Fprintf(&msg, " [%s: %s]", field, strings.Join(details, "; "))
 	}
-	return msg
+	return msg.String()
 }
 
 type envelope struct {

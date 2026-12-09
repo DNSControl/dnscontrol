@@ -3,6 +3,7 @@ package questeldomains
 import (
 	"encoding/json"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -138,9 +139,7 @@ func newTestProvider(t *testing.T, f *fakeAPI, creds map[string]string) *questel
 	server := httptest.NewServer(f.handler(t))
 	t.Cleanup(server.Close)
 	m := map[string]string{"api_url": server.URL + "/v1", "api_token": "secret"}
-	for k, v := range creds {
-		m[k] = v
-	}
+	maps.Copy(m, creds)
 	// httptest serves http on 127.0.0.1, which Initialize allows for local tests.
 	p := &questeldomainsProvider{}
 	if err := p.Initialize(m, nil, nil); err != nil {
@@ -150,16 +149,14 @@ func newTestProvider(t *testing.T, f *fakeAPI, creds map[string]string) *questel
 	return p
 }
 
-func ttl(v uint32) *uint32 { return &v }
-
 func exampleZone() []apiRRset {
 	return []apiRRset{
-		{Name: "example.com", Type: "SOA", TTL: ttl(3600), Records: []apiRecord{{Content: "ns1.example.net. hostmaster.example.com. 1 7200 900 1209600 3600"}}},
-		{Name: "example.com", Type: "NS", TTL: ttl(3600), Records: []apiRecord{{Content: "ns1.example.net."}, {Content: "ns2.example.net."}}},
-		{Name: "www.example.com", Type: "A", TTL: ttl(300), Records: []apiRecord{{Content: "192.0.2.1"}}},
-		{Name: "example.com", Type: "MX", TTL: ttl(3600), Records: []apiRecord{{Content: "10 mail.example.com."}}},
-		{Name: "example.com", Type: "TXT", TTL: ttl(3600), Records: []apiRecord{{Content: `"v=spf1 -all"`}}},
-		{Name: "old.example.com", Type: "A", TTL: ttl(300), Records: []apiRecord{{Content: "192.0.2.9"}, {Content: "192.0.2.10", Disabled: true}}},
+		{Name: "example.com", Type: "SOA", TTL: new(uint32(3600)), Records: []apiRecord{{Content: "ns1.example.net. hostmaster.example.com. 1 7200 900 1209600 3600"}}},
+		{Name: "example.com", Type: "NS", TTL: new(uint32(3600)), Records: []apiRecord{{Content: "ns1.example.net."}, {Content: "ns2.example.net."}}},
+		{Name: "www.example.com", Type: "A", TTL: new(uint32(300)), Records: []apiRecord{{Content: "192.0.2.1"}}},
+		{Name: "example.com", Type: "MX", TTL: new(uint32(3600)), Records: []apiRecord{{Content: "10 mail.example.com."}}},
+		{Name: "example.com", Type: "TXT", TTL: new(uint32(3600)), Records: []apiRecord{{Content: `"v=spf1 -all"`}}},
+		{Name: "old.example.com", Type: "A", TTL: new(uint32(300)), Records: []apiRecord{{Content: "192.0.2.9"}, {Content: "192.0.2.10", Disabled: true}}},
 	}
 }
 
@@ -279,7 +276,7 @@ func TestDoesNotFileTheSameChangeTwice(t *testing.T) {
 			TTL        *uint32     `json:"ttl"`
 			ChangeType string      `json:"changetype"`
 			Records    []apiRecord `json:"records"`
-		}{Name: "www.example.com.", Type: "A", TTL: ttl(300), ChangeType: "update", Records: []apiRecord{{Content: "192.0.2.2"}}},
+		}{Name: "www.example.com.", Type: "A", TTL: new(uint32(300)), ChangeType: "update", Records: []apiRecord{{Content: "192.0.2.2"}}},
 		struct {
 			Name       string      `json:"name"`
 			Type       string      `json:"type"`
@@ -334,7 +331,7 @@ func TestWaitsForRunningJobsBeforeReading(t *testing.T) {
 
 func TestNoChangesNoCorrections(t *testing.T) {
 	f := &fakeAPI{rrsets: exampleZone()[:5]}
-	f.rrsets[2] = apiRRset{Name: "www.example.com", Type: "A", TTL: ttl(300), Records: []apiRecord{{Content: "192.0.2.2"}}}
+	f.rrsets[2] = apiRRset{Name: "www.example.com", Type: "A", TTL: new(uint32(300)), Records: []apiRecord{{Content: "192.0.2.2"}}}
 	p := newTestProvider(t, f, nil)
 	for _, c := range corrections(t, p) {
 		if c.F != nil {
