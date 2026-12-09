@@ -688,113 +688,6 @@ func makeTests() []*TestGroup {
 			tc("IDN CNAME AND Target", cname("öoö", "ööö.企业.")),
 		),
 
-		// Narrative: Some providers send the list of DNS records one
-		// "page" at a time. The data you get includes a flag that
-		// indicates you to the request is incomplete and you need to
-		// request the next page of data.  They don't realize that
-		// computers have gigabytes of RAM and the largest DNS zone might
-		// have kilobytes of records.  Unneeded complexity... sigh.
-		//
-		// Let's test to make sure we got the paging right. I always fear
-		// off-by-one errors when I write this kind of code. Like... if a
-		// get tells you it has returned a page that starts at record 0
-		// and includes 100 records, should the next "get" request records
-		// starting at 99 or 100 or 101?
-		//
-		// These tests can be VERY slow. That's why we use not() and
-		// only() to skip these tests for providers that doesn't use
-		// paging.
-
-		testgroup("pager101",
-			// Tests the paging code of providers.  Many providers page at 100.
-			// Notes:
-			//  - Gandi: page size is 100, therefore we test with 99, 100, and 101
-			//  - DIGITALOCEAN: page size is 100 (default: 20)
-			//  - VERCEL: up to 100 per pages
-			not(
-				"AZURE_DNS",         // Removed because it is too slow
-				"AZURE_PRIVATE_DNS", // Removed because it is too slow
-				"CLOUDNS",           // Removed because it is too slow
-				"CLOUDFLAREAPI",     // Infinite pagesize but due to slow speed, skipping.
-				"CNR",               // Test breaks limits.
-				// "CSCGLOBAL",     // Doesn't page. Works fine.  Due to the slow API we skip.
-				"DESEC",        // Skip due to daily update limits.
-				"DNSIMPLE",     // Daily update quota.
-				"DIGITALOCEAN", // No paging. Why bother?
-				"FORTIGATE",    // No paging
-				"GANDI_V5",     // Their API is so damn slow. We'll add it back as needed.
-				"HEDNS",        // Doesn't page. Works fine.  Due to the slow API we skip.
-				"LOOPIA",       // Their API is so damn slow. Plus, no paging.
-				"NAMEDOTCOM",   // Their API is so damn slow. We'll add it back as needed.
-				"NS1",          // Free acct only allows 50 records, therefore we skip
-				"OPENPROVIDER", // Bulk cleanup intermittently fails with API gateway timeouts.
-				// "ROUTE53",       // Batches up changes in pages.
-				"TRANSIP", // Doesn't page. Works fine.  Due to the slow API we skip.
-				"VERCEL",  // Rate limit 100 creation per hour, 101 needs an hour, too much
-			),
-			tc("99 records", manyA("pager101-rec%04d", "1.2.3.4", 99)...),
-			tc("100 records", manyA("pager101-rec%04d", "1.2.3.4", 100)...),
-			tc("101 records", manyA("pager101-rec%04d", "1.2.3.4", 101)...),
-		),
-
-		testgroup("pager601",
-			only(
-				// "AZURE_DNS",         // Removed because it is too slow
-				// "AZURE_PRIVATE_DNS", // Removed because it is too slow
-				// "CLOUDNS",           // Removed because it is too slow
-				// "CLOUDFLAREAPI",     // Infinite pagesize but due to slow speed, skipping.
-				// "CSCGLOBAL",         // Doesn't page. Works fine.  Due to the slow API we skip.
-				// "DESEC",             // Skip due to daily update limits.
-				// "DNSIMPLE",         // Daily update quota.
-				// "GANDI_V5",          // Their API is so damn slow. We'll add it back as needed.
-				// "GCLOUD",
-				"ORACLE",
-				"ROUTE53", // Batches up changes in pages.
-			),
-			tc("601 records", manyA("pager601-rec%04d", "1.2.3.4", 600)...),
-			tc("Update 601 records", manyA("pager601-rec%04d", "1.2.3.5", 600)...),
-		),
-
-		testgroup("pager1201",
-			only(
-				// "AKAMAIEDGEDNS",     // No paging done. No need to test.
-				// "AZURE_DNS",         // Too slow
-				// "AZURE_PRIVATE_DNS", // Too slow
-				// "CLOUDNS",           // Removed because it is too slow
-				// "CLOUDFLAREAPI",     // Fails with >1000 corrections. See https://github.com/DNSControl/dnscontrol/issues/1440
-				// "CSCGLOBAL", // Doesn't page. Works fine.  Due to the slow API we skip.
-				// "DESEC",     // Skip due to daily update limits.
-				// "DNSIMPLE", // Daily update quota.
-				// "GANDI_V5",  // Their API is so damn slow. We'll add it back as needed.
-				"GCLOUD",
-				// "HEDNS",     // No paging done. No need to test.
-				"HOSTINGDE", // Pages.
-				"ORACLE",
-				"ROUTE53", // Batches up changes in pages.
-			),
-			tc("1200 records", manyA("pager1201-rec%04d", "1.2.3.4", 1200)...),
-			tc("Update 1200 records", manyA("pager1201-rec%04d", "1.2.3.5", 1200)...),
-		),
-
-		// Test the boundaries of Google' batch system.
-		// 1200 is used because it is larger than batchMax.
-		// https://github.com/DNSControl/dnscontrol/pull/2762#issuecomment-1877825559
-		testgroup("batchRecordswithOthers",
-			only(
-				//"GCLOUD",
-				"HOSTINGDE", // Pages.
-				"ORACLE",
-			),
-			tc("1200 records",
-				manyA("batch-rec%04d", "1.2.3.4", 1200)...),
-			tc("Update 1200 records and Create others", append(
-				manyA("batch-arec%04d", "1.2.3.4", 1200),
-				manyA("batch-rec%04d", "1.2.3.5", 1200)...)...),
-			tc("Update 1200 records and Create and Delete others", append(
-				manyA("batch-rec%04d", "1.2.3.4", 1200),
-				manyA("batch-zrec%04d", "1.2.3.4", 1200)...)...),
-		),
-
 		//// Optional record types:
 
 		// Narrative: Many DNS record types are optional.  If the provider
@@ -1565,6 +1458,260 @@ func makeTests() []*TestGroup {
 			tc("CAA whitespace - cansignhttpexchanges", tr("@", dnsv2.TypeCAA, `128 issue "digicert.com; cansignhttpexchanges=yes"`)),
 		),
 
+		// OVH features
+
+		testgroup("structured TXT",
+			only("OVH"),
+			tc("Create TXT",
+				tr("spf", dnsv2.TypeTXT, `"v=spf1 ip4:99.99.99.99 -all"`),
+				tr("dkim._domainkey", dnsv2.TypeTXT, `"v=DKIM1;t=s;p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCzwOUgwGWVIwQG8PBl89O37BdaoqEd/rT6r/Iot4PidtPJkPbVxWRi0mUgduAnsO8zHCz2QKAd5wPe9+l+Stwy6e0h27nAOkI/Edx3qwwWqWSUfwfIBWZG+lrFrhWgSIWCj2/TMkMMzBZJdhVszCzdGQiNPkGvKgjfqW5T0TZt0QIDAQAB"`),
+				tr("_dmarc", dnsv2.TypeTXT, `"v=DMARC1; p=none; rua=mailto:dmarc@yourdomain.com"`)),
+			tc("Update TXT",
+				tr("spf", dnsv2.TypeTXT, `"v=spf1 a mx -all"`),
+				tr("dkim._domainkey", dnsv2.TypeTXT, `"v=DKIM1;t=s;p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDk72yk6UML8LGIXFobhvx6UDUntqGzmyie2FLMyrOYk1C7CVYR139VMbO9X1rFvZ8TaPnMCkMbuEGWGgWNc27MLYKfI+wP/SYGjRS98TNl9wXxP8tPfr6id5gks95sEMMaYTu8sctnN6sBOvr4hQ2oipVcBn/oxkrfhqvlcat5gQIDAQAB"`),
+				tr("_dmarc", dnsv2.TypeTXT, `"v=DMARC1; p=none; rua=mailto:dmarc@example.com"`)),
+		),
+
+		testgroup("structured TXT as native records",
+			only("OVH"),
+			tc("Create native OVH records",
+				tr("spf", dnsv2.TypeTXT, `"v=spf1 ip4:99.99.99.99 -all"`, withMeta("create_ovh_native_record", "SPF")),
+				tr("dkim._domainkey", dnsv2.TypeTXT, `"v=DKIM1;t=s;p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCzwOUgwGWVIwQG8PBl89O37BdaoqEd/rT6r/Iot4PidtPJkPbVxWRi0mUgduAnsO8zHCz2QKAd5wPe9+l+Stwy6e0h27nAOkI/Edx3qwwWqWSUfwfIBWZG+lrFrhWgSIWCj2/TMkMMzBZJdhVszCzdGQiNPkGvKgjfqW5T0TZt0QIDAQAB"`, withMeta("create_ovh_native_record", "DKIM")),
+				tr("_dmarc", dnsv2.TypeTXT, `"v=DMARC1; p=none; rua=mailto:dmarc@yourdomain.com"`, withMeta("create_ovh_native_record", "DMARC"))),
+			tc("Update native OVH records",
+				tr("spf", dnsv2.TypeTXT, `"v=spf1 a mx -all"`, withMeta("create_ovh_native_record", "SPF")),
+				tr("dkim._domainkey", dnsv2.TypeTXT, `"v=DKIM1;t=s;p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDk72yk6UML8LGIXFobhvx6UDUntqGzmyie2FLMyrOYk1C7CVYR139VMbO9X1rFvZ8TaPnMCkMbuEGWGgWNc27MLYKfI+wP/SYGjRS98TNl9wXxP8tPfr6id5gks95sEMMaYTu8sctnN6sBOvr4hQ2oipVcBn/oxkrfhqvlcat5gQIDAQAB"`, withMeta("create_ovh_native_record", "DKIM")),
+				tr("_dmarc", dnsv2.TypeTXT, `"v=DMARC1; p=none; rua=mailto:dmarc@example.com"`, withMeta("create_ovh_native_record", "DMARC"))),
+			tc("Create native OVH DKIM record longer than 255 bytes",
+				tr("dkimbig._domainkey", dnsv2.TypeTXT, `"v=DKIM1; t=s; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtNHHaHjrlPU5hvNyp5LKkhINqUNo3rwvHP3RMYvBMdxs0W34SLMc52QSn+O8QN5P2rU9Hs3qiD5kaIjGfU77EwMnrUh0MhRgWPKED5R66/BXYh9tIv9aLBeGgrO8Tj1zvW2CO9HI9V5TcuEe8OKgY4EvtuBtlgG7DbM2fwm2VL9nbvM15hxQjAkDxfDNBLMXozs" "k86Fp9EzOwtUykRH1VoCusC0qYqmOMpPknDoJ2vJKZMm1Cpx0ICnsdWbmLVKPpgdBdj28jCXU/bm4jvXcSL9oGb3rBxVmpsgA+JHEZH2XMbDDzHjLnH7DsavP/Xth19KA/opQ4h6vFxAQOX+yzQIDAQAB"`, withMeta("create_ovh_native_record", "DKIM"))),
+		),
+
+		// CLOUDNS features
+
+		// NB(tlim): This is disabled because we don't have access to an account
+		// with this feature. Neither Free nor Premium include it.
+		//
+		// You know your account has geodns enabled if this outputs: "1"
+		// curl -X POST https://api.cloudns.net/dns/is-geodns-available.json -d "auth-id=YOUR_ID" -d "auth-password=YOUR_PASSWORD" | jq .
+		//
+		// testgroup("CLOUDNS geodns tests",
+		// 	only("CLOUDNS"),
+		// 	tc("Add record with geodns code", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta("cloudns_geodns_code", "US"))),
+		// 	tc("Update record with default geodns code", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta("cloudns_geodns_code", "DEFAULT"))),
+		// 	tc("Update record with geodns code", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta("cloudns_geodns_code", "BR"))),
+		// 	tc("Delete metadata from record", tr("@", dnsv2.TypeA, "1.2.3.4")),
+		// 	tc("Update a record with the value DEFAULT after removing the metadata should do nothing", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta("cloudns_geodns_code", "DEFAULT"))).ExpectNoChanges(),
+		// ),
+
+		// PORKBUN features
+
+		testgroup("PORKBUN url forwarding tests",
+			only("PORKBUN"),
+			tc("Add a urlfwd", tr("urlfwd1", "PORKBUN_URLFWD", `"http://example.com"`)),
+			tc("Update a urlfwd with metadata", tr("urlfwd1", "PORKBUN_URLFWD", `"http://example.com"`, withMeta(
+				"type", "permanent",
+				"includePath", "yes",
+				"wildcard", "no",
+			))),
+			tc("Add a url", tr("urlfwd2", "URL", `"http://example.com"`)),
+			tc("Update a url with metadata", tr("urlfwd2", "URL", `"http://example.com"`, withMeta(
+				"includePath", "yes",
+				"wildcard", "no",
+			))),
+			tc("Add a url301", tr("urlfwd3", "URL301", `"http://example.com"`)),
+			tc("Update a url with metadata", tr("urlfwd3", "URL301", `"http://example.com"`, withMeta(
+				"includePath", "yes",
+				"wildcard", "no",
+			))),
+		),
+
+		// GCORE features
+
+		testgroup("GCORE metadata tests",
+			only("GCORE"),
+			tc("Add record with metadata", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta(
+				"gcore_filters", "geodistance,false;first_n,false,2",
+				"gcore_asn", "1234,2345",
+				"gcore_continents", "as,na,an,sa,oc,eu,af",
+				"gcore_countries", "cn,us",
+				"gcore_latitude", "12.34",
+				"gcore_longitude", "67.89",
+				"gcore_notes", "test",
+				"gcore_weight", "12",
+				"gcore_ip", "1.2.3.4",
+			))),
+			tc("Update record with metadata", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta(
+				"gcore_filters", "healthcheck,false;geodns,false;first_n,false,3",
+				"gcore_failover_protocol", "HTTP",
+				"gcore_failover_port", "443",
+				"gcore_failover_frequency", "300",
+				"gcore_failover_timeout", "10",
+				"gcore_failover_method", "POST",
+				"gcore_failover_url", "/test",
+				"gcore_failover_tls", "false",
+				"gcore_failover_regexp", "",
+				"gcore_failover_host", "example.com",
+				"gcore_asn", "2345,3456",
+				"gcore_continents", "as,na",
+				"gcore_countries", "gb,fr",
+				"gcore_latitude", "12.89",
+				"gcore_longitude", "34.56",
+				"gcore_notes", "test2",
+				"gcore_weight", "34",
+				"gcore_ip", "4.3.2.1",
+			))),
+			tc("Delete metadata from record", tr("@", dnsv2.TypeA, "1.2.3.4")),
+		),
+
+		// NAMECHEAP features
+
+		testgroup("NAMECHEAP url redirect records",
+			only("NAMECHEAP"),
+			tc("Create the three types",
+				tr("unmasked", "URL", `"https://example.com"`),
+				tr("permanent", "URL301", `"https://example.com"`),
+				tr("masked", "FRAME", `"https://example.com"`),
+			),
+			tc("VERIFY PREVIOUS",
+				tr("unmasked", "URL", `"https://example.com"`),
+				tr("permanent", "URL301", `"https://example.com"`),
+				tr("masked", "FRAME", `"https://example.com"`),
+			).ExpectNoChanges(),
+		),
+
+		testgroup("OPENPGPKEY",
+			tc("OPENPGPKEY records",
+				tr("bb7d0cf1ee44aca0bcc0f739b77b935f13aec2fd537f5c29dedd883d._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAO2uf8a0MUkNWUHzey8FhYJP2SS+061pF+GFK23egV9K0JEV4YW1wbGUgMSA8ZXhhbXBsZS0xQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEwP53wg/jSbhjzamYC/4c89luNM4FAgAAAAECGwECHgUCF4AACgkQC/4c89luNM4/LgEA8ARj4iJ0fVrpRRnhrTtlGwos170TDhTuZfPoGMqweS0A/1GWtg6/ywR4EPtRu+p9WogsQmO1HOk3ag3I5d7iP18C"),
+				tr("6c9b19cb967b563d9d96b341ad4a89a74444c6f18e9530f4623817fe._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAxCQnAKBDmA75+73+3lYVXDwrMUbaR61fNZgGeOHwmDq0JEV4YW1wbGUgMiA8ZXhhbXBsZS0yQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEYZ3PIZnaOWQrPxj6VX+9VdC3r4wFAgAAAAECGwECHgUCF4AACgkQVX+9VdC3r4xq6wEAl2ujFSqWwc2wQuHedpFrSTN9Gh7cIziKCZ3f8BGSRTgBAIvjKlWLLLBu0FPpCVlcfkpsZMV5YRrg90k+D+O4zZ4M"),
+			),
+			tc("OPENPGPKEY record change same format",
+				tr("bb7d0cf1ee44aca0bcc0f739b77b935f13aec2fd537f5c29dedd883d._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAFHHsHVzE1rvYcCmX7Sn5X3p71eF5qo02mO/IuULrCPW0JEV4YW1wbGUgMSA8ZXhhbXBsZS0xQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEkwXxX/eDCW05Qn5tBI42Nn4+OuIFAgAAAAECGwECHgUCF4AACgkQBI42Nn4+OuL/qgD/S2rZm2Lafp11mr5q4jIBZ4DCS/Xl+Gm4ADvoPGpzkzwBALZqxlCToP4KQ0RI2ZlqtGQSy+fHDVxat0q7pFZsRo0K"),
+				tr("6c9b19cb967b563d9d96b341ad4a89a74444c6f18e9530f4623817fe._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAQWiJ4gXP6wC2wQ7h7odcLpZU+mQD2rHiqtTgj+1e6ou0JEV4YW1wbGUgMiA8ZXhhbXBsZS0yQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEE/tuN1tP/jpKko/EvTN4yJT7efAsFAgAAAAECGwECHgUCF4AACgkQTN4yJT7efAuxPQD/aEhrJaCX9FD1IkjA/8UmK0nokjtJNy46It3IWTGT4EQBAJI6goeRQBJqu/UnHmjv0OfqBQQCt87f9zXqZxLjiIQN"),
+			),
+			tc("OPENPGPKEY record change different formats",
+				tr("bb7d0cf1ee44aca0bcc0f739b77b935f13aec2fd537f5c29dedd883d._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAFHHsHVzE1rvYcCmX7Sn5X3p71eF5qo02mO/IuULrCPW0JEV4YW1wbGUgMSA8ZXhhbXBsZS0xQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEkwXxX/eDCW05Qn5tBI42Nn4+OuIFAgAAAAECGwECHgUCF4AACgkQBI42Nn4+OuL/qgD/S2rZm2Lafp11mr5q4jIBZ4DCS/Xl+Gm4ADvoPGpzkzwBALZqxlCToP4KQ0RI2ZlqtGQSy+fHDVxat0q7pFZsRo0K"),
+				tr("6c9b19cb967b563d9d96b341ad4a89a74444c6f18e9530f4623817fe._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAQWiJ4gXP6wC2wQ7h7odcLpZU+mQD2rHiqtTgj+1e6ou0JEV4YW1wbGUgMiA8ZXhhbXBsZS0yQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEE/tuN1tP/jpKko/EvTN4yJT7efAsFAgAAAAECGwECHgUCF4AACgkQTN4yJT7efAuxPQD/aEhrJaCX9FD1IkjA/8UmK0nokjtJNy46It3IWTGT4EQBAJI6goeRQBJqu/UnHmjv0OfqBQQCt87f9zXqZxLjiIQN"),
+			).ExpectNoChanges(),
+		),
+
+		testgroup("SMIMEA",
+			tc("SMIMEA record", tr("_443._tcp", dnsv2.TypeSMIMEA, "3 1 1 "+sha256hash)),
+			tc("SMIMEA change usage", tr("_443._tcp", dnsv2.TypeSMIMEA, "2 1 1 "+sha256hash)),
+			tc("SMIMEA change selector", tr("_443._tcp", dnsv2.TypeSMIMEA, "2 0 1 "+sha256hash)),
+			tc("SMIMEA change matchingtype", tr("_443._tcp", dnsv2.TypeSMIMEA, "2 0 2 "+sha512hash)),
+			tc("SMIMEA change certificate", tr("_443._tcp", dnsv2.TypeSMIMEA, "2 0 2 "+reversedSha512)),
+		),
+
+		testgroup("Bunny DNS smart routing",
+			only("BUNNY_DNS"),
+			tc("Create geographic A", tr("smart", dnsv2.TypeA, "1.2.3.4", withMeta(
+				"bunny_smart_routing_type", "geographic",
+				"bunny_geolocation_latitude", "40.7128",
+				"bunny_geolocation_longitude", "-74.006",
+			))),
+			tc("Ignore unrelated metadata", tr("smart", dnsv2.TypeA, "1.2.3.4", withMeta(
+				"bunny_smart_routing_type", "geographic",
+				"bunny_geolocation_latitude", "40.7128",
+				"bunny_geolocation_longitude", "-74.006",
+				"unrelated", "ignored",
+			))).ExpectNoChanges(),
+			tc("Change geographic coordinates", tr("smart", dnsv2.TypeA, "1.2.3.4", withMeta(
+				"bunny_smart_routing_type", "geographic",
+				"bunny_geolocation_latitude", "48.8566",
+				"bunny_geolocation_longitude", "2.3522",
+			))),
+			tc("Switch to latency routing", tr("smart", dnsv2.TypeA, "1.2.3.4", withMeta(
+				"bunny_smart_routing_type", "latency",
+				"bunny_latency_zone", "NY",
+			))),
+			tc("Disable smart routing", tr("smart", dnsv2.TypeA, "1.2.3.4")),
+			tc("Create latency AAAA", tr("smartv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2006", withMeta(
+				"bunny_smart_routing_type", "latency",
+				"bunny_latency_zone", "NY",
+			))),
+		),
+
+		testgroup("Bunny DNS health monitoring",
+			only("BUNNY_DNS"),
+			tc("Create monitored A", tr("monitor", dnsv2.TypeA, "1.2.3.4", withMeta("bunny_monitor_type", "ping"))),
+			tc("Ignore unrelated metadata", tr("monitor", dnsv2.TypeA, "1.2.3.4", withMeta(
+				"bunny_monitor_type", "ping",
+				"unrelated", "ignored",
+			))).ExpectNoChanges(),
+			tc("Change monitor type", tr("monitor", dnsv2.TypeA, "1.2.3.4", withMeta("bunny_monitor_type", "http"))),
+			tc("Disable monitoring", tr("monitor", dnsv2.TypeA, "1.2.3.4")),
+			tc("Create monitored AAAA", tr("monitorv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2006", withMeta("bunny_monitor_type", "ping"))),
+			tc("Create monitored CNAME", tr("monitorc", dnsv2.TypeCNAME, "www.google.com.", withMeta("bunny_monitor_type", "http"))),
+			tc("Disable CNAME monitoring", tr("monitorc", dnsv2.TypeCNAME, "www.google.com.")),
+		),
+
+		testgroup("Bunny DNS Pull Zone",
+			only("BUNNY_DNS"),
+			tc("Create PZ", tr("@", "BUNNY_DNS_PZ", "6214614", withTTL(1))),
+			tc("Change PZ", tr("@", "BUNNY_DNS_PZ", "6214615", withTTL(1))),
+		),
+
+		testgroup("Bunny DNS Script",
+			only("BUNNY_DNS"),
+			tc("Create Script", bunnyScriptCode("fn", "export default { async fetch() { return new Response('hello'); } };", 1)),
+			tc("Change Script", bunnyScriptCode("fn", "export default { async fetch() { return new Response('world'); } };", 2)),
+			tc("Delete Script"),
+		),
+
+		// HEDNS: Dynamic DNS
+
+		testgroup("HEDNS_DYNAMIC A lifecycle",
+			only("HEDNS"),
+			// Create a dynamic A record and verify target changes preserve the flag.
+			tc("Create dynamic A", tr("hdyn", dnsv2.TypeA, "1.2.3.4", withMeta("hedns_dynamic", "on"))),
+			tc("Change target preserves dynamic", tr("hdyn", dnsv2.TypeA, "5.6.7.8", withMeta("hedns_dynamic", "on"))),
+			// Toggle dynamic off, then back on.
+			tc("Turn off dynamic", tr("hdyn", dnsv2.TypeA, "5.6.7.8", withMeta("hedns_dynamic", "off"))),
+			tc("Turn on dynamic", tr("hdyn", dnsv2.TypeA, "5.6.7.8", withMeta("hedns_dynamic", "on"))),
+			// Change target without specifying hedns_dynamic — it should stay dynamic.
+			tc("Inherit dynamic on modify", tr("hdyn", dnsv2.TypeA, "10.0.0.1")),
+			// Create a non-dynamic record alongside.
+			tc("Add static record", tr("hdyn", dnsv2.TypeA, "10.0.0.1"), tr("hstatic", dnsv2.TypeA, "2.2.2.2")),
+		),
+
+		testgroup("HEDNS_DYNAMIC AAAA+TXT",
+			only("HEDNS"),
+			tc("Create dynamic AAAA", tr("hdynv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2006", withMeta("hedns_dynamic", "on"))),
+			tc("Change dynamic AAAA target", tr("hdynv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2013", withMeta("hedns_dynamic", "on"))),
+			tc("Create dynamic TXT", tr("hdyntxt", dnsv2.TypeTXT, `"dynamic-value"`, withMeta("hedns_dynamic", "on"))),
+			tc("Turn off dynamic TXT", tr("hdyntxt", dnsv2.TypeTXT, `"dynamic-value"`, withMeta("hedns_dynamic", "off"))),
+		),
+
+		testgroup("HEDNS_DDNS_KEY",
+			only("HEDNS"),
+			// Setting a DDNS key implicitly enables dynamic.
+			tc("Create A with DDNS key (implicit dynamic)", tr("hkey", dnsv2.TypeA, "1.2.3.4", withMeta("hedns_dynamic", "on", "hedns_ddns_key", "key1"))),
+			// Change target and key together.
+			tc("Change target + key", tr("hkey", dnsv2.TypeA, "5.6.7.8", withMeta("hedns_dynamic", "on", "hedns_ddns_key", "key2"))),
+			// AAAA with DDNS key.
+			tc("Create AAAA with DDNS key", tr("hkeyv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2006", withMeta("hedns_dynamic", "on", "hedns_ddns_key", "v6key"))),
+			tc("Change AAAA target + key", tr("hkeyv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2013", withMeta("hedns_dynamic", "on", "hedns_ddns_key", "newv6key"))),
+		),
+
+		testgroup("HEDNS_DYNAMIC mixed records",
+			only("HEDNS"),
+			tc("Create mix of dynamic and static",
+				tr("hdmix-dyn", dnsv2.TypeA, "1.1.1.1", withMeta("hedns_dynamic", "on")),
+				tr("hdmix-static", dnsv2.TypeA, "2.2.2.2"),
+			),
+			tc("Modify only the static record",
+				tr("hdmix-dyn", dnsv2.TypeA, "1.1.1.1", withMeta("hedns_dynamic", "on")),
+				tr("hdmix-static", dnsv2.TypeA, "3.3.3.3"),
+			),
+		),
+
+		testgroup("CSYNC",
+			tc("Create", tr("lab", dnsv2.TypeCSYNC, `66 3 A NS AAAA`)),
+			tc("mod serial", tr("lab", dnsv2.TypeCSYNC, `67 3 A NS AAAA`)),
+			tc("mod flags", tr("lab", dnsv2.TypeCSYNC, `67 1 A NS AAAA`)),
+			tc("mod bitmap", tr("lab", dnsv2.TypeCSYNC, `67 1 NS AAAA`)),
+		),
+
 		//// IGNORE* features
 
 		// Narrative: You're basically done now. These remaining tests
@@ -2166,258 +2313,109 @@ func makeTests() []*TestGroup {
 			).ExpectNoChanges(),
 		),
 
-		// OVH features
-
-		testgroup("structured TXT",
-			only("OVH"),
-			tc("Create TXT",
-				tr("spf", dnsv2.TypeTXT, `"v=spf1 ip4:99.99.99.99 -all"`),
-				tr("dkim._domainkey", dnsv2.TypeTXT, `"v=DKIM1;t=s;p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCzwOUgwGWVIwQG8PBl89O37BdaoqEd/rT6r/Iot4PidtPJkPbVxWRi0mUgduAnsO8zHCz2QKAd5wPe9+l+Stwy6e0h27nAOkI/Edx3qwwWqWSUfwfIBWZG+lrFrhWgSIWCj2/TMkMMzBZJdhVszCzdGQiNPkGvKgjfqW5T0TZt0QIDAQAB"`),
-				tr("_dmarc", dnsv2.TypeTXT, `"v=DMARC1; p=none; rua=mailto:dmarc@yourdomain.com"`)),
-			tc("Update TXT",
-				tr("spf", dnsv2.TypeTXT, `"v=spf1 a mx -all"`),
-				tr("dkim._domainkey", dnsv2.TypeTXT, `"v=DKIM1;t=s;p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDk72yk6UML8LGIXFobhvx6UDUntqGzmyie2FLMyrOYk1C7CVYR139VMbO9X1rFvZ8TaPnMCkMbuEGWGgWNc27MLYKfI+wP/SYGjRS98TNl9wXxP8tPfr6id5gks95sEMMaYTu8sctnN6sBOvr4hQ2oipVcBn/oxkrfhqvlcat5gQIDAQAB"`),
-				tr("_dmarc", dnsv2.TypeTXT, `"v=DMARC1; p=none; rua=mailto:dmarc@example.com"`)),
-		),
-
-		testgroup("structured TXT as native records",
-			only("OVH"),
-			tc("Create native OVH records",
-				tr("spf", dnsv2.TypeTXT, `"v=spf1 ip4:99.99.99.99 -all"`, withMeta("create_ovh_native_record", "SPF")),
-				tr("dkim._domainkey", dnsv2.TypeTXT, `"v=DKIM1;t=s;p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCzwOUgwGWVIwQG8PBl89O37BdaoqEd/rT6r/Iot4PidtPJkPbVxWRi0mUgduAnsO8zHCz2QKAd5wPe9+l+Stwy6e0h27nAOkI/Edx3qwwWqWSUfwfIBWZG+lrFrhWgSIWCj2/TMkMMzBZJdhVszCzdGQiNPkGvKgjfqW5T0TZt0QIDAQAB"`, withMeta("create_ovh_native_record", "DKIM")),
-				tr("_dmarc", dnsv2.TypeTXT, `"v=DMARC1; p=none; rua=mailto:dmarc@yourdomain.com"`, withMeta("create_ovh_native_record", "DMARC"))),
-			tc("Update native OVH records",
-				tr("spf", dnsv2.TypeTXT, `"v=spf1 a mx -all"`, withMeta("create_ovh_native_record", "SPF")),
-				tr("dkim._domainkey", dnsv2.TypeTXT, `"v=DKIM1;t=s;p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDk72yk6UML8LGIXFobhvx6UDUntqGzmyie2FLMyrOYk1C7CVYR139VMbO9X1rFvZ8TaPnMCkMbuEGWGgWNc27MLYKfI+wP/SYGjRS98TNl9wXxP8tPfr6id5gks95sEMMaYTu8sctnN6sBOvr4hQ2oipVcBn/oxkrfhqvlcat5gQIDAQAB"`, withMeta("create_ovh_native_record", "DKIM")),
-				tr("_dmarc", dnsv2.TypeTXT, `"v=DMARC1; p=none; rua=mailto:dmarc@example.com"`, withMeta("create_ovh_native_record", "DMARC"))),
-			tc("Create native OVH DKIM record longer than 255 bytes",
-				tr("dkimbig._domainkey", dnsv2.TypeTXT, `"v=DKIM1; t=s; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtNHHaHjrlPU5hvNyp5LKkhINqUNo3rwvHP3RMYvBMdxs0W34SLMc52QSn+O8QN5P2rU9Hs3qiD5kaIjGfU77EwMnrUh0MhRgWPKED5R66/BXYh9tIv9aLBeGgrO8Tj1zvW2CO9HI9V5TcuEe8OKgY4EvtuBtlgG7DbM2fwm2VL9nbvM15hxQjAkDxfDNBLMXozs" "k86Fp9EzOwtUykRH1VoCusC0qYqmOMpPknDoJ2vJKZMm1Cpx0ICnsdWbmLVKPpgdBdj28jCXU/bm4jvXcSL9oGb3rBxVmpsgA+JHEZH2XMbDDzHjLnH7DsavP/Xth19KA/opQ4h6vFxAQOX+yzQIDAQAB"`, withMeta("create_ovh_native_record", "DKIM"))),
-		),
-
-		// CLOUDNS features
-
-		// NB(tlim): This is disabled because we don't have access to an account
-		// with this feature. Neither Free nor Premium include it.
+		// Narrative: Some providers send the list of DNS records one
+		// "page" at a time. The data you get includes a flag that
+		// indicates you to the request is incomplete and you need to
+		// request the next page of data.  They don't realize that
+		// computers have gigabytes of RAM and the largest DNS zone might
+		// have kilobytes of records.  Unneeded complexity... sigh.
 		//
-		// You know your account has geodns enabled if this outputs: "1"
-		// curl -X POST https://api.cloudns.net/dns/is-geodns-available.json -d "auth-id=YOUR_ID" -d "auth-password=YOUR_PASSWORD" | jq .
+		// Let's test to make sure we got the paging right. I always fear
+		// off-by-one errors when I write this kind of code. Like... if a
+		// get tells you it has returned a page that starts at record 0
+		// and includes 100 records, should the next "get" request records
+		// starting at 99 or 100 or 101?
 		//
-		// testgroup("CLOUDNS geodns tests",
-		// 	only("CLOUDNS"),
-		// 	tc("Add record with geodns code", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta("cloudns_geodns_code", "US"))),
-		// 	tc("Update record with default geodns code", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta("cloudns_geodns_code", "DEFAULT"))),
-		// 	tc("Update record with geodns code", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta("cloudns_geodns_code", "BR"))),
-		// 	tc("Delete metadata from record", tr("@", dnsv2.TypeA, "1.2.3.4")),
-		// 	tc("Update a record with the value DEFAULT after removing the metadata should do nothing", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta("cloudns_geodns_code", "DEFAULT"))).ExpectNoChanges(),
-		// ),
+		// These tests can be VERY slow. That's why we use not() and
+		// only() to skip these tests for providers that doesn't use
+		// paging.
 
-		// PORKBUN features
-
-		testgroup("PORKBUN url forwarding tests",
-			only("PORKBUN"),
-			tc("Add a urlfwd", tr("urlfwd1", "PORKBUN_URLFWD", `"http://example.com"`)),
-			tc("Update a urlfwd with metadata", tr("urlfwd1", "PORKBUN_URLFWD", `"http://example.com"`, withMeta(
-				"type", "permanent",
-				"includePath", "yes",
-				"wildcard", "no",
-			))),
-			tc("Add a url", tr("urlfwd2", "URL", `"http://example.com"`)),
-			tc("Update a url with metadata", tr("urlfwd2", "URL", `"http://example.com"`, withMeta(
-				"includePath", "yes",
-				"wildcard", "no",
-			))),
-			tc("Add a url301", tr("urlfwd3", "URL301", `"http://example.com"`)),
-			tc("Update a url with metadata", tr("urlfwd3", "URL301", `"http://example.com"`, withMeta(
-				"includePath", "yes",
-				"wildcard", "no",
-			))),
-		),
-
-		// GCORE features
-
-		testgroup("GCORE metadata tests",
-			only("GCORE"),
-			tc("Add record with metadata", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta(
-				"gcore_filters", "geodistance,false;first_n,false,2",
-				"gcore_asn", "1234,2345",
-				"gcore_continents", "as,na,an,sa,oc,eu,af",
-				"gcore_countries", "cn,us",
-				"gcore_latitude", "12.34",
-				"gcore_longitude", "67.89",
-				"gcore_notes", "test",
-				"gcore_weight", "12",
-				"gcore_ip", "1.2.3.4",
-			))),
-			tc("Update record with metadata", tr("@", dnsv2.TypeA, "1.2.3.4", withMeta(
-				"gcore_filters", "healthcheck,false;geodns,false;first_n,false,3",
-				"gcore_failover_protocol", "HTTP",
-				"gcore_failover_port", "443",
-				"gcore_failover_frequency", "300",
-				"gcore_failover_timeout", "10",
-				"gcore_failover_method", "POST",
-				"gcore_failover_url", "/test",
-				"gcore_failover_tls", "false",
-				"gcore_failover_regexp", "",
-				"gcore_failover_host", "example.com",
-				"gcore_asn", "2345,3456",
-				"gcore_continents", "as,na",
-				"gcore_countries", "gb,fr",
-				"gcore_latitude", "12.89",
-				"gcore_longitude", "34.56",
-				"gcore_notes", "test2",
-				"gcore_weight", "34",
-				"gcore_ip", "4.3.2.1",
-			))),
-			tc("Delete metadata from record", tr("@", dnsv2.TypeA, "1.2.3.4")),
-		),
-
-		// NAMECHEAP features
-
-		testgroup("NAMECHEAP url redirect records",
-			only("NAMECHEAP"),
-			tc("Create the three types",
-				tr("unmasked", "URL", `"https://example.com"`),
-				tr("permanent", "URL301", `"https://example.com"`),
-				tr("masked", "FRAME", `"https://example.com"`),
+		testgroup("pager101",
+			// Tests the paging code of providers.  Many providers page at 100.
+			// Notes:
+			//  - Gandi: page size is 100, therefore we test here but not other pager tests.
+			//  - DIGITALOCEAN: page size is 100 (default: 20)
+			//  - VERCEL: up to 100 per pages
+			not(
+				"AZURE_DNS",         // Removed because it is too slow
+				"AZURE_PRIVATE_DNS", // Removed because it is too slow
+				"BUNNY_DNS",         // Believed to not page.
+				"CLOUDFLAREAPI",     // Infinite pagesize but due to slow speed, skipping.
+				"CLOUDNS",           // Removed because it is too slow
+				"CNR",               // Test breaks limits.
+				"CSCGLOBAL",         // Doesn't page. Works fine.  Due to the slow API we skip.
+				"DESEC",             // Skip due to daily update limits.
+				"DIGITALOCEAN",      // No paging. Why bother?
+				"DNSIMPLE",          // Daily update quota.
+				"FORTIGATE",         // No paging
+				"GANDI_V5",          // Their API is so damn slow. We'll add it back as needed.
+				"HEDNS",             // Doesn't page. Works fine.  Due to the slow API we skip.
+				"LINODE",            // Believed to not page.
+				"LOOPIA",            // Their API is so damn slow. Plus, no paging.
+				"MISAKA",            // Believed to not page.
+				"NAMEDOTCOM",        // Their API is so damn slow. We'll add it back as needed.
+				"NETLIFY",           // Belived to not page.
+				"NEXDNS",            // Belived to not page.
+				"NS1",               // Free acct only allows 50 records, therefore we skip
+				"OPENPROVIDER",      // Bulk cleanup intermittently fails with API gateway timeouts.
+				"OVH",               // Believed to not page.
+				"TRANSIP",           // Doesn't page. Works fine.  Due to the slow API we skip.
+				"VERCEL",            // Rate limit 100 creation per hour, 101 needs an hour, too much
+				"VULTR",             // Historically excluded from this test (previously via -end 34).
 			),
-			tc("VERIFY PREVIOUS",
-				tr("unmasked", "URL", `"https://example.com"`),
-				tr("permanent", "URL301", `"https://example.com"`),
-				tr("masked", "FRAME", `"https://example.com"`),
-			).ExpectNoChanges(),
+			/*
+				FYI:
+				Known pagers: (should run this test)
+				AXFRDDNS, AXFRDDNS_DNSSEC, BIND, GCLOUD, LUADNS,
+				MYTHICBEASTS, NAMEOCEAN, NETNOD, POWERDNS, ROUTE53,
+				SAKURACLOUD
+				Known non-pagers: (should NOT run this test)
+				ALIDNS, BUNNY_DNS, LINODE, MISAKA, NETLIFY, NEXDNS, OVH
+			*/
+			tc("99 records", manyA("pager101-rec%04d", "1.2.3.4", 99)...),
+			tc("100 records", manyA("pager101-rec%04d", "1.2.3.4", 100)...),
+			tc("101 records", manyA("pager101-rec%04d", "1.2.3.4", 101)...),
 		),
 
-		testgroup("OPENPGPKEY",
-			tc("OPENPGPKEY records",
-				tr("bb7d0cf1ee44aca0bcc0f739b77b935f13aec2fd537f5c29dedd883d._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAO2uf8a0MUkNWUHzey8FhYJP2SS+061pF+GFK23egV9K0JEV4YW1wbGUgMSA8ZXhhbXBsZS0xQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEwP53wg/jSbhjzamYC/4c89luNM4FAgAAAAECGwECHgUCF4AACgkQC/4c89luNM4/LgEA8ARj4iJ0fVrpRRnhrTtlGwos170TDhTuZfPoGMqweS0A/1GWtg6/ywR4EPtRu+p9WogsQmO1HOk3ag3I5d7iP18C"),
-				tr("6c9b19cb967b563d9d96b341ad4a89a74444c6f18e9530f4623817fe._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAxCQnAKBDmA75+73+3lYVXDwrMUbaR61fNZgGeOHwmDq0JEV4YW1wbGUgMiA8ZXhhbXBsZS0yQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEYZ3PIZnaOWQrPxj6VX+9VdC3r4wFAgAAAAECGwECHgUCF4AACgkQVX+9VdC3r4xq6wEAl2ujFSqWwc2wQuHedpFrSTN9Gh7cIziKCZ3f8BGSRTgBAIvjKlWLLLBu0FPpCVlcfkpsZMV5YRrg90k+D+O4zZ4M"),
+		testgroup("pager601",
+			only(
+				// Only list providers that definitely need this test and can run it quickly.
+				"ORACLE",
+				"ROUTE53", // Fancy batching code needs testing.
 			),
-			tc("OPENPGPKEY record change same format",
-				tr("bb7d0cf1ee44aca0bcc0f739b77b935f13aec2fd537f5c29dedd883d._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAFHHsHVzE1rvYcCmX7Sn5X3p71eF5qo02mO/IuULrCPW0JEV4YW1wbGUgMSA8ZXhhbXBsZS0xQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEkwXxX/eDCW05Qn5tBI42Nn4+OuIFAgAAAAECGwECHgUCF4AACgkQBI42Nn4+OuL/qgD/S2rZm2Lafp11mr5q4jIBZ4DCS/Xl+Gm4ADvoPGpzkzwBALZqxlCToP4KQ0RI2ZlqtGQSy+fHDVxat0q7pFZsRo0K"),
-				tr("6c9b19cb967b563d9d96b341ad4a89a74444c6f18e9530f4623817fe._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAQWiJ4gXP6wC2wQ7h7odcLpZU+mQD2rHiqtTgj+1e6ou0JEV4YW1wbGUgMiA8ZXhhbXBsZS0yQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEE/tuN1tP/jpKko/EvTN4yJT7efAsFAgAAAAECGwECHgUCF4AACgkQTN4yJT7efAuxPQD/aEhrJaCX9FD1IkjA/8UmK0nokjtJNy46It3IWTGT4EQBAJI6goeRQBJqu/UnHmjv0OfqBQQCt87f9zXqZxLjiIQN"),
+			tc("601 records", manyA("pager601-rec%04d", "1.2.3.4", 600)...),
+			tc("Update 601 records", manyA("pager601-rec%04d", "1.2.3.5", 600)...),
+		),
+
+		testgroup("pager1201",
+			only(
+				// Only list providers that definitely need this test and can run it quickly.
+				"GCLOUD",
+				"HOSTINGDE",
+				"ORACLE",
+				"ROUTE53", // Fancy batching code needs testing.
 			),
-			tc("OPENPGPKEY record change different formats",
-				tr("bb7d0cf1ee44aca0bcc0f739b77b935f13aec2fd537f5c29dedd883d._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAFHHsHVzE1rvYcCmX7Sn5X3p71eF5qo02mO/IuULrCPW0JEV4YW1wbGUgMSA8ZXhhbXBsZS0xQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEkwXxX/eDCW05Qn5tBI42Nn4+OuIFAgAAAAECGwECHgUCF4AACgkQBI42Nn4+OuL/qgD/S2rZm2Lafp11mr5q4jIBZ4DCS/Xl+Gm4ADvoPGpzkzwBALZqxlCToP4KQ0RI2ZlqtGQSy+fHDVxat0q7pFZsRo0K"),
-				tr("6c9b19cb967b563d9d96b341ad4a89a74444c6f18e9530f4623817fe._openpgpkey", dnsv2.TypeOPENPGPKEY, "mDMEAAAAARYJKwYBBAHaRw8BAQdAQWiJ4gXP6wC2wQ7h7odcLpZU+mQD2rHiqtTgj+1e6ou0JEV4YW1wbGUgMiA8ZXhhbXBsZS0yQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEE/tuN1tP/jpKko/EvTN4yJT7efAsFAgAAAAECGwECHgUCF4AACgkQTN4yJT7efAuxPQD/aEhrJaCX9FD1IkjA/8UmK0nokjtJNy46It3IWTGT4EQBAJI6goeRQBJqu/UnHmjv0OfqBQQCt87f9zXqZxLjiIQN"),
-			).ExpectNoChanges(),
+			tc("1200 records", manyA("pager1201-rec%04d", "1.2.3.4", 1200)...),
+			tc("Update 1200 records", manyA("pager1201-rec%04d", "1.2.3.5", 1200)...),
 		),
 
-		testgroup("SMIMEA",
-			tc("SMIMEA record", tr("_443._tcp", dnsv2.TypeSMIMEA, "3 1 1 "+sha256hash)),
-			tc("SMIMEA change usage", tr("_443._tcp", dnsv2.TypeSMIMEA, "2 1 1 "+sha256hash)),
-			tc("SMIMEA change selector", tr("_443._tcp", dnsv2.TypeSMIMEA, "2 0 1 "+sha256hash)),
-			tc("SMIMEA change matchingtype", tr("_443._tcp", dnsv2.TypeSMIMEA, "2 0 2 "+sha512hash)),
-			tc("SMIMEA change certificate", tr("_443._tcp", dnsv2.TypeSMIMEA, "2 0 2 "+reversedSha512)),
-		),
-
-		testgroup("Bunny DNS smart routing",
-			only("BUNNY_DNS"),
-			tc("Create geographic A", tr("smart", dnsv2.TypeA, "1.2.3.4", withMeta(
-				"bunny_smart_routing_type", "geographic",
-				"bunny_geolocation_latitude", "40.7128",
-				"bunny_geolocation_longitude", "-74.006",
-			))),
-			tc("Ignore unrelated metadata", tr("smart", dnsv2.TypeA, "1.2.3.4", withMeta(
-				"bunny_smart_routing_type", "geographic",
-				"bunny_geolocation_latitude", "40.7128",
-				"bunny_geolocation_longitude", "-74.006",
-				"unrelated", "ignored",
-			))).ExpectNoChanges(),
-			tc("Change geographic coordinates", tr("smart", dnsv2.TypeA, "1.2.3.4", withMeta(
-				"bunny_smart_routing_type", "geographic",
-				"bunny_geolocation_latitude", "48.8566",
-				"bunny_geolocation_longitude", "2.3522",
-			))),
-			tc("Switch to latency routing", tr("smart", dnsv2.TypeA, "1.2.3.4", withMeta(
-				"bunny_smart_routing_type", "latency",
-				"bunny_latency_zone", "NY",
-			))),
-			tc("Disable smart routing", tr("smart", dnsv2.TypeA, "1.2.3.4")),
-			tc("Create latency AAAA", tr("smartv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2006", withMeta(
-				"bunny_smart_routing_type", "latency",
-				"bunny_latency_zone", "NY",
-			))),
-		),
-
-		testgroup("Bunny DNS health monitoring",
-			only("BUNNY_DNS"),
-			tc("Create monitored A", tr("monitor", dnsv2.TypeA, "1.2.3.4", withMeta("bunny_monitor_type", "ping"))),
-			tc("Ignore unrelated metadata", tr("monitor", dnsv2.TypeA, "1.2.3.4", withMeta(
-				"bunny_monitor_type", "ping",
-				"unrelated", "ignored",
-			))).ExpectNoChanges(),
-			tc("Change monitor type", tr("monitor", dnsv2.TypeA, "1.2.3.4", withMeta("bunny_monitor_type", "http"))),
-			tc("Disable monitoring", tr("monitor", dnsv2.TypeA, "1.2.3.4")),
-			tc("Create monitored AAAA", tr("monitorv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2006", withMeta("bunny_monitor_type", "ping"))),
-			tc("Create monitored CNAME", tr("monitorc", dnsv2.TypeCNAME, "www.google.com.", withMeta("bunny_monitor_type", "http"))),
-			tc("Disable CNAME monitoring", tr("monitorc", dnsv2.TypeCNAME, "www.google.com.")),
-		),
-
-		testgroup("Bunny DNS Pull Zone",
-			only("BUNNY_DNS"),
-			tc("Create PZ", tr("@", "BUNNY_DNS_PZ", "6214614", withTTL(1))),
-			tc("Change PZ", tr("@", "BUNNY_DNS_PZ", "6214615", withTTL(1))),
-		),
-
-		testgroup("Bunny DNS Script",
-			only("BUNNY_DNS"),
-			tc("Create Script", bunnyScriptCode("fn", "export default { async fetch() { return new Response('hello'); } };", 1)),
-			tc("Change Script", bunnyScriptCode("fn", "export default { async fetch() { return new Response('world'); } };", 2)),
-			tc("Delete Script"),
-		),
-
-		// HEDNS: Dynamic DNS
-
-		testgroup("HEDNS_DYNAMIC A lifecycle",
-			only("HEDNS"),
-			// Create a dynamic A record and verify target changes preserve the flag.
-			tc("Create dynamic A", tr("hdyn", dnsv2.TypeA, "1.2.3.4", withMeta("hedns_dynamic", "on"))),
-			tc("Change target preserves dynamic", tr("hdyn", dnsv2.TypeA, "5.6.7.8", withMeta("hedns_dynamic", "on"))),
-			// Toggle dynamic off, then back on.
-			tc("Turn off dynamic", tr("hdyn", dnsv2.TypeA, "5.6.7.8", withMeta("hedns_dynamic", "off"))),
-			tc("Turn on dynamic", tr("hdyn", dnsv2.TypeA, "5.6.7.8", withMeta("hedns_dynamic", "on"))),
-			// Change target without specifying hedns_dynamic — it should stay dynamic.
-			tc("Inherit dynamic on modify", tr("hdyn", dnsv2.TypeA, "10.0.0.1")),
-			// Create a non-dynamic record alongside.
-			tc("Add static record", tr("hdyn", dnsv2.TypeA, "10.0.0.1"), tr("hstatic", dnsv2.TypeA, "2.2.2.2")),
-		),
-
-		testgroup("HEDNS_DYNAMIC AAAA+TXT",
-			only("HEDNS"),
-			tc("Create dynamic AAAA", tr("hdynv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2006", withMeta("hedns_dynamic", "on"))),
-			tc("Change dynamic AAAA target", tr("hdynv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2013", withMeta("hedns_dynamic", "on"))),
-			tc("Create dynamic TXT", tr("hdyntxt", dnsv2.TypeTXT, `"dynamic-value"`, withMeta("hedns_dynamic", "on"))),
-			tc("Turn off dynamic TXT", tr("hdyntxt", dnsv2.TypeTXT, `"dynamic-value"`, withMeta("hedns_dynamic", "off"))),
-		),
-
-		testgroup("HEDNS_DDNS_KEY",
-			only("HEDNS"),
-			// Setting a DDNS key implicitly enables dynamic.
-			tc("Create A with DDNS key (implicit dynamic)", tr("hkey", dnsv2.TypeA, "1.2.3.4", withMeta("hedns_dynamic", "on", "hedns_ddns_key", "key1"))),
-			// Change target and key together.
-			tc("Change target + key", tr("hkey", dnsv2.TypeA, "5.6.7.8", withMeta("hedns_dynamic", "on", "hedns_ddns_key", "key2"))),
-			// AAAA with DDNS key.
-			tc("Create AAAA with DDNS key", tr("hkeyv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2006", withMeta("hedns_dynamic", "on", "hedns_ddns_key", "v6key"))),
-			tc("Change AAAA target + key", tr("hkeyv6", dnsv2.TypeAAAA, "2607:f8b0:4006:820::2013", withMeta("hedns_dynamic", "on", "hedns_ddns_key", "newv6key"))),
-		),
-
-		testgroup("HEDNS_DYNAMIC mixed records",
-			only("HEDNS"),
-			tc("Create mix of dynamic and static",
-				tr("hdmix-dyn", dnsv2.TypeA, "1.1.1.1", withMeta("hedns_dynamic", "on")),
-				tr("hdmix-static", dnsv2.TypeA, "2.2.2.2"),
+		// Test the boundaries of Google' batch system.
+		// 1200 is used because it is larger than batchMax.
+		// https://github.com/DNSControl/dnscontrol/pull/2762#issuecomment-1877825559
+		testgroup("batchRecordswithOthers",
+			only(
+				//"GCLOUD",
+				"HOSTINGDE", // Pages.
+				"ORACLE",
 			),
-			tc("Modify only the static record",
-				tr("hdmix-dyn", dnsv2.TypeA, "1.1.1.1", withMeta("hedns_dynamic", "on")),
-				tr("hdmix-static", dnsv2.TypeA, "3.3.3.3"),
-			),
-		),
-
-		testgroup("CSYNC",
-			tc("Create", tr("lab", dnsv2.TypeCSYNC, `66 3 A NS AAAA`)),
-			tc("mod serial", tr("lab", dnsv2.TypeCSYNC, `67 3 A NS AAAA`)),
-			tc("mod flags", tr("lab", dnsv2.TypeCSYNC, `67 1 A NS AAAA`)),
-			tc("mod bitmap", tr("lab", dnsv2.TypeCSYNC, `67 1 NS AAAA`)),
+			tc("1200 records",
+				manyA("batch-rec%04d", "1.2.3.4", 1200)...),
+			tc("Update 1200 records and Create others", append(
+				manyA("batch-arec%04d", "1.2.3.4", 1200),
+				manyA("batch-rec%04d", "1.2.3.5", 1200)...)...),
+			tc("Update 1200 records and Create and Delete others", append(
+				manyA("batch-rec%04d", "1.2.3.4", 1200),
+				manyA("batch-zrec%04d", "1.2.3.4", 1200)...)...),
 		),
 
 		// Clear everything out.
@@ -2440,13 +2438,6 @@ func makeTests() []*TestGroup {
 		// 3. Thing change: Once your PR is accepted, re-run these tests
 		//    every quarter. There may be library updates, API changes,
 		//    etc.
-
-		// This SHOULD be the last test. We do this so that we always
-		// leave zones with a single TXT record exclaming our success.
-		// Nothing depends on this record existing or should depend on it.
-		testgroup("final",
-			tc("final", tr("final", dnsv2.TypeTXT, `"TestDNSProviders was successful!"`)),
-		),
 	}
 
 	return tests

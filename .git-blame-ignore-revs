@@ -1,2 +1,5 @@
 # 2025-01-03: Reformat parse_tests .js and .json
 a85c498477a9998360a86ec11966ad548cc4022e
+
+# 2026-12-09: Reorder integration test groups (#5201)
+77d644aefb8378ccc62182242c78b876ff8f3f94
