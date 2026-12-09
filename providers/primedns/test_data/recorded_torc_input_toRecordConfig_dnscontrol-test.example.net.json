@@ -1,0 +1,4346 @@
+[
+  {
+    "index": 1,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "final.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"TestDNSProviders was successful!\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 2,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testa.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.1.1.1",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 3,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testa.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "3.3.3.3",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 4,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.2.2.2",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 5,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "4.4.4.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 6,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "*.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "3.3.3.3",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 7,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "5.4.5.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 8,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testaaaa.dnscontrol-test.example.net",
+      "type": "AAAA",
+      "content": "2607:f8b0:4006:820::2006",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 9,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testaaaa.dnscontrol-test.example.net",
+      "type": "AAAA",
+      "content": "2607:f8b0:4006:820::2013",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 10,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testcname.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "www.google.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 11,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testcname.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "www.yahoo.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 12,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 13,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testcname.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "foo.dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 14,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "foo.com",
+      "ttl": 300,
+      "prio": 5
+    }
+  },
+  {
+    "index": 15,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "bar.com",
+      "ttl": 300,
+      "prio": 5
+    }
+  },
+  {
+    "index": 16,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "foo.com",
+      "ttl": 300,
+      "prio": 5
+    }
+  },
+  {
+    "index": 17,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "bar.com",
+      "ttl": 300,
+      "prio": 5
+    }
+  },
+  {
+    "index": 18,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "foo.com",
+      "ttl": 300,
+      "prio": 50
+    }
+  },
+  {
+    "index": 19,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "foo.com",
+      "ttl": 300,
+      "prio": 5
+    }
+  },
+  {
+    "index": 20,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testtxt.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"simple\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 21,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testtxt.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"changed\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 22,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.1.1.1",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 23,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.2.2.2",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 24,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "3.3.3.3",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 25,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.1.1.1",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 26,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.2.2.2",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 27,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "3.3.3.3",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 28,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "foo.com",
+      "ttl": 300,
+      "prio": 5
+    }
+  },
+  {
+    "index": 29,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "bar.com",
+      "ttl": 300,
+      "prio": 50
+    }
+  },
+  {
+    "index": 30,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.1.1.1",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 31,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.1.1.1",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 32,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "foo.com",
+      "ttl": 300,
+      "prio": 5
+    }
+  },
+  {
+    "index": 33,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "bar.com",
+      "ttl": 300,
+      "prio": 50
+    }
+  },
+  {
+    "index": 34,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testa.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.1.1.1",
+      "ttl": 333,
+      "prio": null
+    }
+  },
+  {
+    "index": 35,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testa.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.1.1.1",
+      "ttl": 999,
+      "prio": null
+    }
+  },
+  {
+    "index": 36,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "8.8.8.8",
+      "ttl": 1000,
+      "prio": null
+    }
+  },
+  {
+    "index": 37,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "8.8.8.8",
+      "ttl": 500,
+      "prio": null
+    }
+  },
+  {
+    "index": 38,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "8.8.8.8",
+      "ttl": 666,
+      "prio": null
+    }
+  },
+  {
+    "index": 39,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 40,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "5.6.7.8",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 41,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "5.6.7.8",
+      "ttl": 400,
+      "prio": null
+    }
+  },
+  {
+    "index": 42,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.2.2.2",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 43,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.2.2.2",
+      "ttl": 400,
+      "prio": null
+    }
+  },
+  {
+    "index": 44,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "5.6.7.8",
+      "ttl": 400,
+      "prio": null
+    }
+  },
+  {
+    "index": 45,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "5.6.7.8",
+      "ttl": 700,
+      "prio": null
+    }
+  },
+  {
+    "index": 46,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 700,
+      "prio": null
+    }
+  },
+  {
+    "index": 47,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 48,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "mx.google.com",
+      "ttl": 300,
+      "prio": 5
+    }
+  },
+  {
+    "index": 49,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "4.5.6.7",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 50,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "google.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 51,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 52,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "google2.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 53,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "HTTPS",
+      "content": "0 test.com.",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 54,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "HTTPS",
+      "content": "1 test.com. port=80",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 55,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "HTTPS",
+      "content": "1 test.com. port=99",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 56,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "HTTPS",
+      "content": "1 test.com. alpn=h2 port=99",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 57,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "HTTPS",
+      "content": "3 example.com. alpn=h2,h3 port=999",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 58,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "HTTPS",
+      "content": "3 example.com. alpn=h2,h3 port=999",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 59,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "HTTPS",
+      "content": "3 example.com. alpn=h2,h3 port=999 ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 60,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "HTTPS",
+      "content": "3 example.com. alpn=h2 port=80 ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 61,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "HTTPS",
+      "content": "3 example.com. alpn=h2 port=80 ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 62,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "HTTPS",
+      "content": "3 yetanother.com. alpn=h2 port=80 ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 63,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SVCB",
+      "content": "0 test.com.",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 64,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SVCB",
+      "content": "1 test.com. port=80",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 65,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SVCB",
+      "content": "1 test.com. port=99",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 66,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SVCB",
+      "content": "1 test.com. alpn=h2 port=99",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 67,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SVCB",
+      "content": "3 example.com. alpn=h2,h3 port=999",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 68,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SVCB",
+      "content": "3 example.com. alpn=h2,h3 port=999",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 69,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SVCB",
+      "content": "3 example.com. alpn=h2,h3 port=999 ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 70,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SVCB",
+      "content": "3 example.com. alpn=h2 port=80 ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 71,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SVCB",
+      "content": "3 example.com. alpn=h2 port=80 ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 72,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SVCB",
+      "content": "3 yetanother.com. alpn=h2 port=80 ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 73,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 74,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 75,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 76,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": 8
+    }
+  },
+  {
+    "index": 77,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "nmx.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.3",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 78,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "nmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": ".",
+      "ttl": 300,
+      "prio": 0
+    }
+  },
+  {
+    "index": 79,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.9",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 80,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "nmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "nmx.dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": 3
+    }
+  },
+  {
+    "index": 81,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "nmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "www.dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": 9
+    }
+  },
+  {
+    "index": 82,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "nmx.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": ".",
+      "ttl": 300,
+      "prio": 0
+    }
+  },
+  {
+    "index": 83,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.2",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 84,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "MX",
+      "content": ".",
+      "ttl": 300,
+      "prio": 0
+    }
+  },
+  {
+    "index": 85,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "www.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.8",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 86,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": 2
+    }
+  },
+  {
+    "index": 87,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "www.dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": 8
+    }
+  },
+  {
+    "index": 88,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "MX",
+      "content": ".",
+      "ttl": 300,
+      "prio": 0
+    }
+  },
+  {
+    "index": 89,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "xyz.dnscontrol-test.example.net",
+      "type": "NS",
+      "content": "ns2.foo.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 90,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "xyz.dnscontrol-test.example.net",
+      "type": "NS",
+      "content": "ns1.foo.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 91,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 92,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "NS",
+      "content": "dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 93,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "NS",
+      "content": "ns1.foo.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 94,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "NS",
+      "content": "ns2.foo.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 95,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo0.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 96,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo254.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 97,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo255.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 98,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo256.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\" \"C\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 99,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo509.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\" \"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 100,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo510.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE\" \"EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 101,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo511.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\" \"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\" \"F\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 102,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo764.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG\" \"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG\" \"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 103,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo765.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH\" \"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH\" \"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 104,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo766.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ\" \"JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ\" \"JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ\" \"J\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 105,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foosq.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"quo'te\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 106,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foobt.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"blah`blah\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 107,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foodq.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"in\\\"side\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 108,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foodqs.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"in\\\"ter\\\"ior\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 109,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foodqs.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"\\\"left\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 110,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foodqs.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"right\\\"\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 111,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foosc1.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"semi;colon\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 112,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foosc2.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"wssemi ; colon\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 113,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foosp.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"with spaces\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 114,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foows1.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"trailingws \"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 115,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"v=spf1 ip4:99.99.99.99 -all\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 116,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "fooosbs1.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"1back\\\\slash\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 117,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "fooosbs2.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"2back\\\\\\\\slash\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 118,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "fooosbs3.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"3back\\\\\\\\\\\\slash\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 119,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "fooosbs4.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"4back\\\\\\\\\\\\\\\\slash\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 120,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "bar.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "bar.com",
+      "ttl": 300,
+      "prio": 5
+    }
+  },
+  {
+    "index": 121,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "decoy.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.1.1.1",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 122,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "decoy.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.2.2.2",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 123,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "decoy.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "3.3.3.3",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 124,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 125,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.3.4.5",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 126,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "3.4.5.6",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 127,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "3.4.5.6",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 128,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "bar.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 129,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.3.4.5",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 130,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "3.4.5.6",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 131,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "foo.dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": 10
+    }
+  },
+  {
+    "index": 132,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "bar.dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": 20
+    }
+  },
+  {
+    "index": 133,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "8.8.8.8",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 134,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "8.8.8.8",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 135,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "xn--ndaaa.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 136,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "xn--ndaaa.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.2.2.2",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 137,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "xn--fiq228c.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 138,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "a.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "xn--ndaaa.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 139,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "xn--o-0gab.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "xn--ndaaa.xn--vhquv",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 140,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0000.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 141,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0001.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 142,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0002.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 143,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0003.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 144,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0004.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 145,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0005.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 146,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0006.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 147,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0007.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 148,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0008.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 149,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0009.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 150,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0010.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 151,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0011.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 152,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0012.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 153,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0013.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 154,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0014.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 155,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0015.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 156,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0016.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 157,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0017.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 158,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0018.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 159,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0019.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 160,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0020.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 161,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0021.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 162,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0022.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 163,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0023.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 164,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0024.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 165,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0025.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 166,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0026.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 167,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0027.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 168,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0028.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 169,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0029.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 170,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0030.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 171,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0031.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 172,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0032.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 173,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0033.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 174,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0034.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 175,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0035.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 176,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0036.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 177,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0037.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 178,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0038.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 179,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0039.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 180,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0040.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 181,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0041.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 182,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0042.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 183,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0043.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 184,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0044.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 185,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0045.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 186,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0046.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 187,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0047.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 188,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0048.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 189,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0049.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 190,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0050.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 191,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0051.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 192,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0052.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 193,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0053.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 194,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0054.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 195,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0055.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 196,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0056.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 197,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0057.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 198,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0058.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 199,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0059.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 200,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0060.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 201,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0061.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 202,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0062.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 203,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0063.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 204,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0064.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 205,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0065.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 206,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0066.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 207,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0067.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 208,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0068.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 209,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0069.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 210,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0070.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 211,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0071.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 212,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0072.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 213,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0073.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 214,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0074.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 215,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0075.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 216,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0076.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 217,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0077.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 218,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0078.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 219,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0079.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 220,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0080.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 221,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0081.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 222,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0082.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 223,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0083.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 224,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0084.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 225,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0085.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 226,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0086.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 227,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0087.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 228,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0088.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 229,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0089.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 230,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0090.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 231,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0091.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 232,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0092.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 233,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0093.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 234,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0094.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 235,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0095.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 236,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0096.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 237,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0097.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 238,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0098.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 239,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0099.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 240,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "pager101-rec0100.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 241,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "CAA",
+      "content": "0 issue \"letsencrypt.org\"",
+      "ttl": 300,
+      "prio": 10
+    }
+  },
+  {
+    "index": 242,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "CAA",
+      "content": "0 issuewild \"letsencrypt.org\"",
+      "ttl": 300,
+      "prio": 10
+    }
+  },
+  {
+    "index": 243,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "CAA",
+      "content": "0 issuewild \"example.com\"",
+      "ttl": 300,
+      "prio": 10
+    }
+  },
+  {
+    "index": 244,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "CAA",
+      "content": "0 issuewild \";\"",
+      "ttl": 300,
+      "prio": 10
+    }
+  },
+  {
+    "index": 245,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "CAA",
+      "content": "0 issue \"letsencrypt.org; validationmethods=dns-01; accounturi=https://acme-v02.api.letsencrypt.org/acme/acct/1234\"",
+      "ttl": 300,
+      "prio": 10
+    }
+  },
+  {
+    "index": 246,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "CAA",
+      "content": "0 issue \"letsencrypt.org\"",
+      "ttl": 300,
+      "prio": 10
+    }
+  },
+  {
+    "index": 247,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "CAA",
+      "content": "128 issue \"letsencrypt.org\"",
+      "ttl": 300,
+      "prio": 10
+    }
+  },
+  {
+    "index": 248,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "LOC",
+      "content": "42 21 54.000 N 71 06 18.000 W -24.05m 30m 0.00m 0.00m",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 249,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "LOC",
+      "content": "42 21 54.000 N 71 06 18.000 W -24.06m 30m 10m 0.00m",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 250,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "LOC",
+      "content": "42 21 54.000 N 71 06 18.000 W -24m 30m 0.00m 0.00m",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 251,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "a.dnscontrol-test.example.net",
+      "type": "LOC",
+      "content": "42 21 43.950 N 71 05 6.340 W -24.33m 1m 200m 10m",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 252,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "b.dnscontrol-test.example.net",
+      "type": "LOC",
+      "content": "52 14 5.000 N 00 08 50.000 E 10.22m 0.00m 0.00m 0.00m",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 253,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "c.dnscontrol-test.example.net",
+      "type": "LOC",
+      "content": "32 07 19.000 S 116 02 25.000 E 10m 0.00m 0.00m 0.00m",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 254,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "d.dnscontrol-test.example.net",
+      "type": "LOC",
+      "content": "42 21 28.760 N 71 00 51.620 W -44m 2000m 0.00m 0.00m",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 255,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "NAPTR",
+      "content": "100 10 \"U\" \"E2U+sip\" \"!^.*$!sip:customer-service@example.com!\" .",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 256,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "NAPTR",
+      "content": "102 10 \"U\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" .",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 257,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "NAPTR",
+      "content": "103 10 \"U\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" .",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 258,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "NAPTR",
+      "content": "103 20 \"U\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" .",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 259,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "NAPTR",
+      "content": "103 20 \"A\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" .",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 260,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "NAPTR",
+      "content": "103 20 \"A\" \"E2U+sip\" \"!^.*$!mailto:information@example.com!\" .",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 261,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "NAPTR",
+      "content": "103 20 \"A\" \"E2U+sip\" \"!^.*$!sip:customer-service@example.com!\" .",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 262,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "NAPTR",
+      "content": "103 20 \"A\" \"E2U+sip\" \"\" example.foo.com.",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 263,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "NAPTR",
+      "content": "103 20 \"A\" \"E2U+sip\" \"\" example2.foo.com.",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 264,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "4.dnscontrol-test.example.net",
+      "type": "PTR",
+      "content": "foo.com.",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 265,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "4.dnscontrol-test.example.net",
+      "type": "PTR",
+      "content": "bar.com.",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 266,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_sip._tcp.dnscontrol-test.example.net",
+      "type": "SRV",
+      "content": "6 7 foo.com",
+      "ttl": 300,
+      "prio": 52
+    }
+  },
+  {
+    "index": 267,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_sip._tcp.dnscontrol-test.example.net",
+      "type": "SRV",
+      "content": "6 7 foo.com",
+      "ttl": 300,
+      "prio": 5
+    }
+  },
+  {
+    "index": 268,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_sip._tcp.dnscontrol-test.example.net",
+      "type": "SRV",
+      "content": "60 70 foo2.com",
+      "ttl": 300,
+      "prio": 5
+    }
+  },
+  {
+    "index": 269,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_sip._tcp.dnscontrol-test.example.net",
+      "type": "SRV",
+      "content": "65 75 foo3.com",
+      "ttl": 300,
+      "prio": 15
+    }
+  },
+  {
+    "index": 270,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_sip._tcp.dnscontrol-test.example.net",
+      "type": "SRV",
+      "content": "65 75 foo4.com",
+      "ttl": 300,
+      "prio": 15
+    }
+  },
+  {
+    "index": 271,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_sip._tcp.dnscontrol-test.example.net",
+      "type": "SRV",
+      "content": "62 7 foo.com",
+      "ttl": 300,
+      "prio": 52
+    }
+  },
+  {
+    "index": 272,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_sip._tcp.dnscontrol-test.example.net",
+      "type": "SRV",
+      "content": "62 72 foo.com",
+      "ttl": 300,
+      "prio": 52
+    }
+  },
+  {
+    "index": 273,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_sip._tcp.dnscontrol-test.example.net",
+      "type": "SRV",
+      "content": "65 75 .",
+      "ttl": 300,
+      "prio": 15
+    }
+  },
+  {
+    "index": 274,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_sip._tcp.dnscontrol-test.example.net",
+      "type": "SRV",
+      "content": "6 7 foo.com",
+      "ttl": 333,
+      "prio": 5
+    }
+  },
+  {
+    "index": 275,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_sip._tcp.dnscontrol-test.example.net",
+      "type": "SRV",
+      "content": "6 7 foo.com",
+      "ttl": 4400,
+      "prio": 5
+    }
+  },
+  {
+    "index": 276,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SSHFP",
+      "content": "1 1 66C7D5540B7D75A1FB4C84FEBFA178AD99BDD67C",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 277,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SSHFP",
+      "content": "2 1 66C7D5540B7D75A1FB4C84FEBFA178AD99BDD67C",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 278,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "SSHFP",
+      "content": "2 2 745A635BC46A397A5C4F21D437483005BCC40D7511FF15FBFAFE913A081559BC",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 279,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_443._tcp.dnscontrol-test.example.net",
+      "type": "TLSA",
+      "content": "3 1 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 280,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_443._tcp.dnscontrol-test.example.net",
+      "type": "TLSA",
+      "content": "2 1 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 281,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_443._tcp.dnscontrol-test.example.net",
+      "type": "TLSA",
+      "content": "2 0 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 282,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_443._tcp.dnscontrol-test.example.net",
+      "type": "TLSA",
+      "content": "2 0 2 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 283,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "_443._tcp.dnscontrol-test.example.net",
+      "type": "TLSA",
+      "content": "2 0 2 fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 284,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "1 13 1 DA39A3EE5E6B4B0D3255BFEF95601890AFD80709",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 285,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "8857 8 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 286,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "3 8 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 287,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "3 13 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 288,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "3 13 1 DA39A3EE5E6B4B0D3255BFEF95601890AFD80709",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 289,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "another-child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "44 13 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 290,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "another-child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "1501 13 1 EE02C885B5B4ED64899F2D43EB2B8E6619BDB50C",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 291,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "another-child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "1502 8 2 2FA14F53E6B15CAC9AC77846C7BE87862C2A7E9EC0C6CEA319DB939317F126ED",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 292,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "another-child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "65535 13 2 2FA14F53E6B15CAC9AC77846C7BE87862C2A7E9EC0C6CEA319DB939317F126ED",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 293,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "1 13 1 DA39A3EE5E6B4B0D3255BFEF95601890AFD80709",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 294,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "8857 8 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 295,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "3 8 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 296,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "3 13 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 297,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "3 13 1 DA39A3EE5E6B4B0D3255BFEF95601890AFD80709",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 298,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "another-child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "44 13 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 299,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "1 14 4 417212FD1C8BC5896FEFD8DB58AF824545E85B0D0546409366A30AEF7269FAE258173BD185FB262C86F3BB86FBA04368",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 300,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "8857 8 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 301,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "3 8 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 302,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "3 13 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 303,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "3 14 4 3115238F89E0BF5252D9718113B1B9FFF854608D84BE94EEFB9210DC1CC0B4F3557342A27465CFACC42EF137AE9A5489",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 304,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "another-child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "44 13 2 4B9B6B073EDD97FEB5BC12DC4E1B32D2C6AF7AE23A293936CEB87BB10494EC44",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 305,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "another-child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "1501 14 4 109BB6B5B6D5547C1CE03C7A8BD7D8F80C1CB0957F50C4F7FDA04692079917E4F9CAD52B878F3D8234E1A170B154B72D",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 306,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "another-child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "1502 8 2 2FA14F53E6B15CAC9AC77846C7BE87862C2A7E9EC0C6CEA319DB939317F126ED",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 307,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "another-child.dnscontrol-test.example.net",
+      "type": "DS",
+      "content": "65535 13 2 2FA14F53E6B15CAC9AC77846C7BE87862C2A7E9EC0C6CEA319DB939317F126ED",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 308,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "DNAME",
+      "content": "example.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 309,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "DNAME",
+      "content": "example.net",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 310,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "a.dnscontrol-test.example.net",
+      "type": "DNAME",
+      "content": "b.dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 311,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "ALIAS",
+      "content": "foo.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 312,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "ALIAS",
+      "content": "foo2.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 313,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 314,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "ALIAS",
+      "content": "foo.dnscontrol-test.example.net",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 315,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "ALIAS",
+      "content": "foo.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 316,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "test.dnscontrol-test.example.net",
+      "type": "ALIAS",
+      "content": "foo2.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 317,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "bar.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "5.4.5.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 318,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 319,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.3.4.5",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 320,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"simple\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 321,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "mail.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "ghs.googlehosted.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 322,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 323,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.3.4.5",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 324,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"simple\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 325,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "bar.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "5.4.5.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 326,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "mail.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "ghs.googlehosted.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 327,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.2.2.2",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 328,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"asimple\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 329,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 330,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"simple\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 331,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "bar.bat.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "5.4.5.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 332,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.bat.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.2.3.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 333,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.bat.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.3.4.5",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 334,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.bat.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"simple\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 335,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "mail.bat.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "ghs.googlehosted.com",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 336,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "1.1.1.1",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 337,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "9.9.9.9",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 338,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "AAAA",
+      "content": "2003:dd:d7ff::fe71:aaaa",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 339,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "aspmx.l.google.com",
+      "ttl": 300,
+      "prio": 10
+    }
+  },
+  {
+    "index": 340,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "MX",
+      "content": "alt1.aspmx.l.google.com",
+      "ttl": 300,
+      "prio": 20
+    }
+  },
+  {
+    "index": 341,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "zzz.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "3.3.3.3",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 342,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "zzz.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "4.4.4.4",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 343,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "zzz.dnscontrol-test.example.net",
+      "type": "AAAA",
+      "content": "2003:dd:d7ff::fe71:cccc",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 344,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "11.11.11.11",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 345,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "12.12.12.12",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 346,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "13.13.13.13",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 347,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "14.14.14.14",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 348,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "bar.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "redact2.acm-validations.aws",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 349,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "foo.dnscontrol-test.example.net",
+      "type": "CNAME",
+      "content": "redact1.acm-validations.aws",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 350,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dyndns-city1.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "91.42.1.1",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 351,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dyndns-city1.dnscontrol-test.example.net",
+      "type": "AAAA",
+      "content": "2003:dd:d7ff::fe71:ce77",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 352,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dyndns-city2.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "91.42.1.2",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 353,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "dyndns-city2.dnscontrol-test.example.net",
+      "type": "AAAA",
+      "content": "2003:dd:d7ff::fe71:ce78",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 354,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testdefined.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "9.9.9.9",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 355,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testignore.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "8.8.8.8",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 356,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "testdefined.dnscontrol-test.example.net",
+      "type": "A",
+      "content": "2.2.2.2",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 357,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "6c9b19cb967b563d9d96b341ad4a89a74444c6f18e9530f4623817fe._openpgpkey.dnscontrol-test.example.net",
+      "type": "OPENPGPKEY",
+      "content": "mDMEAAAAARYJKwYBBAHaRw8BAQdAxCQnAKBDmA75+73+3lYVXDwrMUbaR61fNZgGeOHwmDq0JEV4YW1wbGUgMiA8ZXhhbXBsZS0yQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEYZ3PIZnaOWQrPxj6VX+9VdC3r4wFAgAAAAECGwECHgUCF4AACgkQVX+9VdC3r4xq6wEAl2ujFSqWwc2wQuHedpFrSTN9Gh7cIziKCZ3f8BGSRTgBAIvjKlWLLLBu0FPpCVlcfkpsZMV5YRrg90k+D+O4zZ4M",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 358,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "bb7d0cf1ee44aca0bcc0f739b77b935f13aec2fd537f5c29dedd883d._openpgpkey.dnscontrol-test.example.net",
+      "type": "OPENPGPKEY",
+      "content": "mDMEAAAAARYJKwYBBAHaRw8BAQdAO2uf8a0MUkNWUHzey8FhYJP2SS+061pF+GFK23egV9K0JEV4YW1wbGUgMSA8ZXhhbXBsZS0xQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEwP53wg/jSbhjzamYC/4c89luNM4FAgAAAAECGwECHgUCF4AACgkQC/4c89luNM4/LgEA8ARj4iJ0fVrpRRnhrTtlGwos170TDhTuZfPoGMqweS0A/1GWtg6/ywR4EPtRu+p9WogsQmO1HOk3ag3I5d7iP18C",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 359,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "6c9b19cb967b563d9d96b341ad4a89a74444c6f18e9530f4623817fe._openpgpkey.dnscontrol-test.example.net",
+      "type": "OPENPGPKEY",
+      "content": "mDMEAAAAARYJKwYBBAHaRw8BAQdAQWiJ4gXP6wC2wQ7h7odcLpZU+mQD2rHiqtTgj+1e6ou0JEV4YW1wbGUgMiA8ZXhhbXBsZS0yQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEE/tuN1tP/jpKko/EvTN4yJT7efAsFAgAAAAECGwECHgUCF4AACgkQTN4yJT7efAuxPQD/aEhrJaCX9FD1IkjA/8UmK0nokjtJNy46It3IWTGT4EQBAJI6goeRQBJqu/UnHmjv0OfqBQQCt87f9zXqZxLjiIQN",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 360,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "bb7d0cf1ee44aca0bcc0f739b77b935f13aec2fd537f5c29dedd883d._openpgpkey.dnscontrol-test.example.net",
+      "type": "OPENPGPKEY",
+      "content": "mDMEAAAAARYJKwYBBAHaRw8BAQdAFHHsHVzE1rvYcCmX7Sn5X3p71eF5qo02mO/IuULrCPW0JEV4YW1wbGUgMSA8ZXhhbXBsZS0xQGRuc2NvbnRyb2wub3JnPoh+BBMWCgAmFiEEkwXxX/eDCW05Qn5tBI42Nn4+OuIFAgAAAAECGwECHgUCF4AACgkQBI42Nn4+OuL/qgD/S2rZm2Lafp11mr5q4jIBZ4DCS/Xl+Gm4ADvoPGpzkzwBALZqxlCToP4KQ0RI2ZlqtGQSy+fHDVxat0q7pFZsRo0K",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 361,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "final.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"TestDNSProviders was successful!\"",
+      "ttl": 300,
+      "prio": null
+    }
+  },
+  {
+    "index": 362,
+    "value": {
+      "id": 0,
+      "domain_id": 0,
+      "name": "final.dnscontrol-test.example.net",
+      "type": "TXT",
+      "content": "\"TestDNSProviders was successful!\"",
+      "ttl": 300,
+      "prio": null
+    }
+  }
+]

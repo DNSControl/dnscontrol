@@ -416,6 +416,12 @@
     "domain": "$POWERDNS_DOMAIN",
     "serverName": "$POWERDNS_SERVERNAME"
   },
+  "PRIMEDNS": {
+    "TYPE": "PRIMEDNS",
+    "api_key": "$PRIMEDNS_API_KEY",
+    "api_url": "$PRIMEDNS_API_URL",
+    "domain": "$PRIMEDNS_DOMAIN"
+  },
   "QUESTELDOMAINS": {
     "TYPE": "QUESTELDOMAINS",
     "api_token": "$QUESTELDOMAINS_API_TOKEN",

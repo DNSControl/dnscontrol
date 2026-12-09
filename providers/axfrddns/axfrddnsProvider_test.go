@@ -103,8 +103,7 @@ func newAXFRServer(t *testing.T, messages [][]string, signer dnsv2.TSIGSigner, c
 				} else {
 					// A bad request TSIG is answered with NOTAUTH, as real
 					// servers do (RFC 8945 section 5.2).
-					reply := new(dnsv2.Msg)
-					dnsutil.SetReply(reply, r)
+					reply := dnsutil.SetReply(r.Copy())
 					reply.Rcode = dnsv2.RcodeNotAuth
 					if _, err := io.Copy(w, reply); err != nil {
 						t.Errorf("server: write NOTAUTH reply: %v", err)
@@ -161,8 +160,7 @@ func serveUpdate(t *testing.T, rcode uint16, requestKey, replyKey dnsv2.TSIGSign
 		}
 		received <- r
 
-		reply := new(dnsv2.Msg)
-		dnsutil.SetReply(reply, r)
+		reply := dnsutil.SetReply(r.Copy())
 		reply.Rcode = rcode
 		if replyKey != nil {
 			reply.Pseudo = []dnsv2.RR{stub}
@@ -360,8 +358,7 @@ func TestFetchZoneRecordsReportsRefusedTransfer(t *testing.T) {
 			t.Errorf("server: unpack request: %v", err)
 			return
 		}
-		reply := new(dnsv2.Msg)
-		dnsutil.SetReply(reply, r)
+		reply := dnsutil.SetReply(r.Copy())
 		reply.Rcode = dnsv2.RcodeNotAuth
 		if _, err := io.Copy(w, reply); err != nil {
 			t.Errorf("server: write reply: %v", err)
