@@ -62,7 +62,7 @@ func init() {
 			},
 		},
 		PortalURL:       "https://dns.kitchen/countertop",
-		VendorAPIDocURL: "https://dns.kitchen/docs/api",
+		VendorAPIDocURL: "https://dns.kitchen/api",
 	})
 }
 
