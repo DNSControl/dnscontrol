@@ -729,6 +729,7 @@ func makeTests() []*TestGroup {
 				// "ROUTE53",       // Batches up changes in pages.
 				"TRANSIP", // Doesn't page. Works fine.  Due to the slow API we skip.
 				"VERCEL",  // Rate limit 100 creation per hour, 101 needs an hour, too much
+				"VULTR",   // Historically excluded from this test (previously via -end 34).
 			),
 			tc("99 records", manyA("pager101-rec%04d", "1.2.3.4", 99)...),
 			tc("100 records", manyA("pager101-rec%04d", "1.2.3.4", 100)...),

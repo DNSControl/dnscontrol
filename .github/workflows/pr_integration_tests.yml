@@ -496,10 +496,11 @@ jobs:
             ${{ needs.warm-gomod-cache.outputs.buildcache }}
           key: ${{ needs.warm-gomod-cache.outputs.cache-key }}
       - run: mkdir -p "$TEST_RESULTS"
-      - name: Set END value for PRs
-        # For PRs we only run a smoke test (the first 3 tests) to save time.
-        # For pushes to main or if the PR has the 'longtest' label, we run all tests.
-        id: set_end
+      - name: Set test budget
+        # Short (smoke) runs stop starting new testgroups after ~4.5 minutes.
+        # Long runs (daily, release, 'longtest' label) get up to 30 minutes.
+        # See -budget in integrationTest/helpers_integration_test.go.
+        id: set_budget
         shell: bash
         env:
           # Converts label names into a single string for easier grep/matching
@@ -526,18 +527,35 @@ jobs:
           elif [[ "${{ github.ref_name }}" == "main" ]]; then
             TEST_TYPE=long
             echo "TEST_TYPE: LONG (because this is the daily run)"
-          else
+          fi
+          if [[ "$TEST_TYPE" == "short" ]]; then
             echo "TEST_TYPE: SHORT"
           fi
-          END=$(bin/calculate_end.sh "$TEST_TYPE" "${{ matrix.provider }}")
-          echo "TEST_END:  $END"
+
+          # BUDGET: once this much time has elapsed, no new testgroups are
+          # started. The testgroup in progress is allowed to finish.
+          BUDGET=4m30s
+          if [[ "$TEST_TYPE" == "long" ]]; then
+            BUDGET=30m
+          fi
+
+          # END: the last testgroup to run. -1 means "all of them".
+          # Only used for limits that are not about time.
+          END=-1
+          case "${{ matrix.provider }}" in
+            VERCEL) END=3 ;; # Limited to 100 updates per hour.
+          esac
+
+          echo "TEST_BUDGET: $BUDGET"
+          echo "TEST_END:    $END"
+          echo "BUDGET=$BUDGET" >> "$GITHUB_ENV"
           echo "END=$END" >> "$GITHUB_ENV"
 
       - name: Run integration tests for ${{ matrix.provider }} provider
         shell: bash -eo pipefail {0}
         run: |-
           #
-          echo "END: Running tests 0 to $END"
+          echo "Running tests with budget $BUDGET (end: $END)"
           go install gotest.tools/gotestsum@v1.13.0
           if [ -n "$${{ matrix.provider }}_DOMAIN" ] ; then
             # NB(tlim): THe output of gotestsum is written to two places
@@ -555,7 +573,8 @@ jobs:
               -cfredirect=true                                          \
               -cfflatten=false                                          \
               -cftags=false                                             \
-              -end "$END"
+              -end "$END"                                               \
+              -budget "$BUDGET"
           else
             echo "Skip test for ${{ matrix.provider }} provider"
           fi
