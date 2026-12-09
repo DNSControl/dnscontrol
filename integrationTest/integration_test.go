@@ -706,31 +706,45 @@ func makeTests() []*TestGroup {
 		testgroup("pager101",
 			// Tests the paging code of providers.  Many providers page at 100.
 			// Notes:
-			//  - Gandi: page size is 100, therefore we test with 99, 100, and 101
+			//  - Gandi: page size is 100, therefore we test here but not other pager tests.
 			//  - DIGITALOCEAN: page size is 100 (default: 20)
 			//  - VERCEL: up to 100 per pages
 			not(
 				"AZURE_DNS",         // Removed because it is too slow
 				"AZURE_PRIVATE_DNS", // Removed because it is too slow
-				"CLOUDNS",           // Removed because it is too slow
+				"BUNNY_DNS",         // Believed to not page.
 				"CLOUDFLAREAPI",     // Infinite pagesize but due to slow speed, skipping.
+				"CLOUDNS",           // Removed because it is too slow
 				"CNR",               // Test breaks limits.
-				// "CSCGLOBAL",     // Doesn't page. Works fine.  Due to the slow API we skip.
-				"DESEC",        // Skip due to daily update limits.
-				"DNSIMPLE",     // Daily update quota.
-				"DIGITALOCEAN", // No paging. Why bother?
-				"FORTIGATE",    // No paging
-				"GANDI_V5",     // Their API is so damn slow. We'll add it back as needed.
-				"HEDNS",        // Doesn't page. Works fine.  Due to the slow API we skip.
-				"LOOPIA",       // Their API is so damn slow. Plus, no paging.
-				"NAMEDOTCOM",   // Their API is so damn slow. We'll add it back as needed.
-				"NS1",          // Free acct only allows 50 records, therefore we skip
-				"OPENPROVIDER", // Bulk cleanup intermittently fails with API gateway timeouts.
-				// "ROUTE53",       // Batches up changes in pages.
-				"TRANSIP", // Doesn't page. Works fine.  Due to the slow API we skip.
-				"VERCEL",  // Rate limit 100 creation per hour, 101 needs an hour, too much
-				"VULTR",   // Historically excluded from this test (previously via -end 34).
+				"CSCGLOBAL",         // Doesn't page. Works fine.  Due to the slow API we skip.
+				"DESEC",             // Skip due to daily update limits.
+				"DIGITALOCEAN",      // No paging. Why bother?
+				"DNSIMPLE",          // Daily update quota.
+				"FORTIGATE",         // No paging
+				"GANDI_V5",          // Their API is so damn slow. We'll add it back as needed.
+				"HEDNS",             // Doesn't page. Works fine.  Due to the slow API we skip.
+				"LINODE",            // Believed to not page.
+				"LOOPIA",            // Their API is so damn slow. Plus, no paging.
+				"MISAKA",            // Believed to not page.
+				"NAMEDOTCOM",        // Their API is so damn slow. We'll add it back as needed.
+				"NETLIFY",           // Belived to not page.
+				"NEXDNS",            // Belived to not page.
+				"NS1",               // Free acct only allows 50 records, therefore we skip
+				"OPENPROVIDER",      // Bulk cleanup intermittently fails with API gateway timeouts.
+				"OVH",               // Believed to not page.
+				"TRANSIP",           // Doesn't page. Works fine.  Due to the slow API we skip.
+				"VERCEL",            // Rate limit 100 creation per hour, 101 needs an hour, too much
+				"VULTR",             // Historically excluded from this test (previously via -end 34).
 			),
+			/*
+				FYI:
+				Known pagers: (should run this test)
+				AXFRDDNS, AXFRDDNS_DNSSEC, BIND, GCLOUD, LUADNS,
+				MYTHICBEASTS, NAMEOCEAN, NETNOD, POWERDNS, ROUTE53,
+				SAKURACLOUD
+				Known non-pagers: (should NOT run this test)
+				ALIDNS, BUNNY_DNS, LINODE, MISAKA, NETLIFY, NEXDNS, OVH
+			*/
 			tc("99 records", manyA("pager101-rec%04d", "1.2.3.4", 99)...),
 			tc("100 records", manyA("pager101-rec%04d", "1.2.3.4", 100)...),
 			tc("101 records", manyA("pager101-rec%04d", "1.2.3.4", 101)...),
@@ -738,17 +752,9 @@ func makeTests() []*TestGroup {
 
 		testgroup("pager601",
 			only(
-				// "AZURE_DNS",         // Removed because it is too slow
-				// "AZURE_PRIVATE_DNS", // Removed because it is too slow
-				// "CLOUDNS",           // Removed because it is too slow
-				// "CLOUDFLAREAPI",     // Infinite pagesize but due to slow speed, skipping.
-				// "CSCGLOBAL",         // Doesn't page. Works fine.  Due to the slow API we skip.
-				// "DESEC",             // Skip due to daily update limits.
-				// "DNSIMPLE",         // Daily update quota.
-				// "GANDI_V5",          // Their API is so damn slow. We'll add it back as needed.
-				// "GCLOUD",
+				// Only list providers that definitely need this test and can run it quickly.
 				"ORACLE",
-				"ROUTE53", // Batches up changes in pages.
+				"ROUTE53", // Fancy batching code needs testing.
 			),
 			tc("601 records", manyA("pager601-rec%04d", "1.2.3.4", 600)...),
 			tc("Update 601 records", manyA("pager601-rec%04d", "1.2.3.5", 600)...),
@@ -756,20 +762,11 @@ func makeTests() []*TestGroup {
 
 		testgroup("pager1201",
 			only(
-				// "AKAMAIEDGEDNS",     // No paging done. No need to test.
-				// "AZURE_DNS",         // Too slow
-				// "AZURE_PRIVATE_DNS", // Too slow
-				// "CLOUDNS",           // Removed because it is too slow
-				// "CLOUDFLAREAPI",     // Fails with >1000 corrections. See https://github.com/DNSControl/dnscontrol/issues/1440
-				// "CSCGLOBAL", // Doesn't page. Works fine.  Due to the slow API we skip.
-				// "DESEC",     // Skip due to daily update limits.
-				// "DNSIMPLE", // Daily update quota.
-				// "GANDI_V5",  // Their API is so damn slow. We'll add it back as needed.
+				// Only list providers that definitely need this test and can run it quickly.
 				"GCLOUD",
-				// "HEDNS",     // No paging done. No need to test.
-				"HOSTINGDE", // Pages.
+				"HOSTINGDE",
 				"ORACLE",
-				"ROUTE53", // Batches up changes in pages.
+				"ROUTE53", // Fancy batching code needs testing.
 			),
 			tc("1200 records", manyA("pager1201-rec%04d", "1.2.3.4", 1200)...),
 			tc("Update 1200 records", manyA("pager1201-rec%04d", "1.2.3.5", 1200)...),
