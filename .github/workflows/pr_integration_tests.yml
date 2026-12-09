@@ -74,13 +74,31 @@ jobs:
         # that would copy every org/repo secret onto the runner (CodeQL
         # "actions/excessive-secrets-exposure"), and no *_DOMAIN is stored as a
         # secret anyway.
+        #
+        # Order matters for wall-clock time: there are more providers than
+        # concurrent runners, so the slowest providers should start first and
+        # the fastest should fill in at the end ("longest job first").
+        # SLOW_FIRST and FAST_LAST are rough rankings based on observed job
+        # durations; any enabled provider not listed runs in between, in
+        # profiles.json order. A stale or misspelled entry is harmless (it is
+        # simply ignored). GitHub treats matrix order as a hint, not a
+        # guarantee.
         run: |
           set -euo pipefail
           providers="$(
             jq -c \
               --argjson env "$ENV_CONTEXT" \
               --argjson vars "$VARS_CONTEXT" \
-              '[ keys_unsorted[] | select( ($env[. + "_DOMAIN"] // $vars[. + "_DOMAIN"]) != null ) ]' \
+              --arg slow "$SLOW_FIRST" \
+              --arg fast "$FAST_LAST" \
+              '
+                [ keys_unsorted[] | select( ($env[. + "_DOMAIN"] // $vars[. + "_DOMAIN"]) != null ) ] as $enabled
+                | ($slow | split(" ") | map(select(. != ""))) as $s
+                | ($fast | split(" ") | map(select(. != ""))) as $f
+                | [ $s[] | select(IN($enabled[])) ]
+                  + ($enabled - $s - $f)
+                  + [ $f[] | select(IN($enabled[])) ]
+              ' \
               integrationTest/profiles.json
           )"
           echo "Integration test providers: $providers"
@@ -88,6 +106,14 @@ jobs:
         env:
           ENV_CONTEXT: ${{ toJson(env) }}
           VARS_CONTEXT: ${{ toJson(vars) }}
+          # Slowest first:
+          SLOW_FIRST: >-
+            QUESTELDOMAINS HEDNS ALIDNS OVH NETLIFY DNSIMPLE CNR MYTHICBEASTS
+            NAMEOCEAN CLOUDFLAREAPI BUNNY_DNS AZURE_PRIVATE_DNS GANDI_V5
+            VULTR AZURE_DNS TRANSIP
+          # Fastest last:
+          FAST_LAST: >-
+            NETNOD GCLOUD AXFRDDNS_DNSSEC AXFRDDNS VERCEL BIND
 
   # warm-gomod-cache: Downloads and compiles the module graph exactly once
   # (instead of once per matrix job).
