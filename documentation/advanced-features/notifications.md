@@ -47,6 +47,10 @@ There are two ways to enable notifications:
 1. **On-demand**: Add the `--notify` flag to `dnscontrol preview` or `dnscontrol push` commands
 2. **Automatic**: Enable `notify_on_push` or `notify_on_preview` in your `creds.json`
 
+{% hint style="info" %}
+DNSControl sends one notification per correction, not one per run. A large change, such as moving a domain to a new DNS provider, can send many messages, so we advise against using `shoutrrr_url` with SMTP: every correction becomes a separate email. Sending one message per correction is deliberate: during a `push`, people watching the notifications can spot a bad run and stop it before it finishes.
+{% endhint %}
+
 ### Automatic notifications
 
 To automatically send notifications without using the `--notify` flag, configure these options in your `creds.json`:
