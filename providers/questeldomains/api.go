@@ -314,21 +314,18 @@ func (c *apiClient) cancelChangeRequest(id int, comment string) error {
 	return err
 }
 
-// runningJobs counts the DNS jobs of a zone that are queued or running.
+// runningJobs counts the DNS jobs of a zone that are queued or running. The status filter takes
+// both statuses at once, so each check costs one call against the token's read limit.
 func (c *apiClient) runningJobs(zoneName string) (int, error) {
-	count := 0
-	for _, status := range []string{"queued", "processing"} {
-		env, err := c.request(http.MethodGet, "/dns-jobs", url.Values{"zone": {zoneName}, "status": {status}, "per_page": {"100"}}, nil, "")
-		if err != nil {
-			return 0, err
-		}
-		var list []json.RawMessage
-		if err := json.Unmarshal(env.Data, &list); err != nil {
-			return 0, fmt.Errorf("questeldomains.com API: unexpected DNS job list: %w", err)
-		}
-		count += len(list)
+	env, err := c.request(http.MethodGet, "/dns-jobs", url.Values{"zone": {zoneName}, "status": {"queued,processing"}, "per_page": {"100"}}, nil, "")
+	if err != nil {
+		return 0, err
 	}
-	return count, nil
+	var list []json.RawMessage
+	if err := json.Unmarshal(env.Data, &list); err != nil {
+		return 0, fmt.Errorf("questeldomains.com API: unexpected DNS job list: %w", err)
+	}
+	return len(list), nil
 }
 
 func (c *apiClient) getJob(id string) (*job, error) {
@@ -343,10 +340,29 @@ func (c *apiClient) getJob(id string) (*job, error) {
 	return j, nil
 }
 
+// jobPollDelays is how long to wait between checks of a DNS job. Jobs usually finish within
+// a few seconds, so the first checks come quickly instead of always paying a full 3s; after
+// that it settles at 3s so a slow job does not hammer the API.
+var jobPollDelays = []time.Duration{
+	500 * time.Millisecond,
+	500 * time.Millisecond,
+	1 * time.Second,
+	2 * time.Second,
+	3 * time.Second,
+}
+
+// jobPollDelay returns the delay before poll number attempt+1 (attempt counts from 0).
+func jobPollDelay(attempt int) time.Duration {
+	if attempt < len(jobPollDelays) {
+		return jobPollDelays[attempt]
+	}
+	return jobPollDelays[len(jobPollDelays)-1]
+}
+
 // waitForJob polls a job until it is final. The nameservers have the change once it succeeded.
 func (c *apiClient) waitForJob(id string, timeout time.Duration) error {
 	deadline := c.now().Add(timeout)
-	for {
+	for attempt := 0; ; attempt++ {
 		j, err := c.getJob(id)
 		if err != nil {
 			return err
@@ -364,7 +380,7 @@ func (c *apiClient) waitForJob(id string, timeout time.Duration) error {
 		if c.now().After(deadline) {
 			return fmt.Errorf("questeldomains.com: job %s is still %s after %s; check it with the job id in the portal", id, j.Status, timeout)
 		}
-		c.sleep(3 * time.Second)
+		c.sleep(jobPollDelay(attempt))
 	}
 }
 
@@ -372,7 +388,7 @@ func (c *apiClient) waitForJob(id string, timeout time.Duration) error {
 // afterwards are the ones the nameservers will keep.
 func (c *apiClient) waitForQuietZone(zoneName string, timeout time.Duration) error {
 	deadline := c.now().Add(timeout)
-	for {
+	for attempt := 0; ; attempt++ {
 		n, err := c.runningJobs(zoneName)
 		if err != nil {
 			return err
@@ -383,7 +399,7 @@ func (c *apiClient) waitForQuietZone(zoneName string, timeout time.Duration) err
 		if c.now().After(deadline) {
 			return fmt.Errorf("questeldomains.com: %d DNS job(s) of %s are still queued or running after %s; try again later", n, zoneName, timeout)
 		}
-		c.sleep(3 * time.Second)
+		c.sleep(jobPollDelay(attempt))
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -25,6 +26,7 @@ type fakeAPI struct {
 	submitStatus   string
 	jobStatuses    []string
 	runningJobs    int
+	jobListQueries []string
 	approvalStates []string
 }
 
@@ -51,8 +53,9 @@ func (f *fakeAPI) handler(t *testing.T) http.Handler {
 			last := 1
 			write(f.rrsets, map[string]any{"pagination": map[string]any{"page": 1, "last_page": last}})
 		case r.Method == http.MethodGet && path == "/dns-jobs":
+			f.jobListQueries = append(f.jobListQueries, r.URL.Query().Get("status"))
 			n := 0
-			if r.URL.Query().Get("status") == "queued" && f.runningJobs > 0 {
+			if slices.Contains(strings.Split(r.URL.Query().Get("status"), ","), "queued") && f.runningJobs > 0 {
 				n = 1
 				f.runningJobs--
 			}
@@ -249,6 +252,20 @@ func TestPushSendsOneChangeRequestAndWaitsForTheJob(t *testing.T) {
 	}
 }
 
+func TestJobPollingStartsFastThenBacksOff(t *testing.T) {
+	f := &fakeAPI{rrsets: exampleZone(), jobStatuses: []string{"queued", "processing", "processing", "processing", "processing", "processing", "succeeded"}}
+	p := newTestProvider(t, f, nil)
+	var slept []time.Duration
+	p.api.sleep = func(d time.Duration) { slept = append(slept, d) }
+	if err := p.api.waitForJob("dns_5", time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	want := []time.Duration{500 * time.Millisecond, 500 * time.Millisecond, time.Second, 2 * time.Second, 3 * time.Second, 3 * time.Second}
+	if !slices.Equal(slept, want) {
+		t.Errorf("poll delays = %v, want %v", slept, want)
+	}
+}
+
 func TestPendingApprovalFailsThePushWithoutWaiting(t *testing.T) {
 	f := &fakeAPI{rrsets: exampleZone(), submitStatus: "pending_approval"}
 	p := newTestProvider(t, f, nil)
@@ -326,6 +343,11 @@ func TestWaitsForRunningJobsBeforeReading(t *testing.T) {
 	}
 	if f.runningJobs != 0 {
 		t.Errorf("records were read while jobs were still running")
+	}
+	// One list call per check, asking for queued and processing jobs together.
+	want := []string{"queued,processing", "queued,processing", "queued,processing"}
+	if !slices.Equal(f.jobListQueries, want) {
+		t.Errorf("job list queries = %q, want %q", f.jobListQueries, want)
 	}
 }
 
