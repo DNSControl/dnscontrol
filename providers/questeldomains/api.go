@@ -314,21 +314,18 @@ func (c *apiClient) cancelChangeRequest(id int, comment string) error {
 	return err
 }
 
-// runningJobs counts the DNS jobs of a zone that are queued or running.
+// runningJobs counts the DNS jobs of a zone that are queued or running. The status filter takes
+// both statuses at once, so each check costs one call against the token's read limit.
 func (c *apiClient) runningJobs(zoneName string) (int, error) {
-	count := 0
-	for _, status := range []string{"queued", "processing"} {
-		env, err := c.request(http.MethodGet, "/dns-jobs", url.Values{"zone": {zoneName}, "status": {status}, "per_page": {"100"}}, nil, "")
-		if err != nil {
-			return 0, err
-		}
-		var list []json.RawMessage
-		if err := json.Unmarshal(env.Data, &list); err != nil {
-			return 0, fmt.Errorf("questeldomains.com API: unexpected DNS job list: %w", err)
-		}
-		count += len(list)
+	env, err := c.request(http.MethodGet, "/dns-jobs", url.Values{"zone": {zoneName}, "status": {"queued,processing"}, "per_page": {"100"}}, nil, "")
+	if err != nil {
+		return 0, err
 	}
-	return count, nil
+	var list []json.RawMessage
+	if err := json.Unmarshal(env.Data, &list); err != nil {
+		return 0, fmt.Errorf("questeldomains.com API: unexpected DNS job list: %w", err)
+	}
+	return len(list), nil
 }
 
 func (c *apiClient) getJob(id string) (*job, error) {
