@@ -64,6 +64,7 @@ providers/ovh @masterzen
 providers/porkbun @imlonghao
 providers/powerdns @jpbede
 providers/primedns @voyo
+providers/questeldomains @andreassollnet
 providers/realtimeregister @PJEilers
 providers/route53 @tresni
 providers/rwth @mistererwin
