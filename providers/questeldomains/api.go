@@ -343,10 +343,29 @@ func (c *apiClient) getJob(id string) (*job, error) {
 	return j, nil
 }
 
+// jobPollDelays is how long to wait between checks of a DNS job. Jobs usually finish within
+// a few seconds, so the first checks come quickly instead of always paying a full 3s; after
+// that it settles at 3s so a slow job does not hammer the API.
+var jobPollDelays = []time.Duration{
+	500 * time.Millisecond,
+	500 * time.Millisecond,
+	1 * time.Second,
+	2 * time.Second,
+	3 * time.Second,
+}
+
+// jobPollDelay returns the delay before poll number attempt+1 (attempt counts from 0).
+func jobPollDelay(attempt int) time.Duration {
+	if attempt < len(jobPollDelays) {
+		return jobPollDelays[attempt]
+	}
+	return jobPollDelays[len(jobPollDelays)-1]
+}
+
 // waitForJob polls a job until it is final. The nameservers have the change once it succeeded.
 func (c *apiClient) waitForJob(id string, timeout time.Duration) error {
 	deadline := c.now().Add(timeout)
-	for {
+	for attempt := 0; ; attempt++ {
 		j, err := c.getJob(id)
 		if err != nil {
 			return err
@@ -364,7 +383,7 @@ func (c *apiClient) waitForJob(id string, timeout time.Duration) error {
 		if c.now().After(deadline) {
 			return fmt.Errorf("questeldomains.com: job %s is still %s after %s; check it with the job id in the portal", id, j.Status, timeout)
 		}
-		c.sleep(3 * time.Second)
+		c.sleep(jobPollDelay(attempt))
 	}
 }
 
@@ -372,7 +391,7 @@ func (c *apiClient) waitForJob(id string, timeout time.Duration) error {
 // afterwards are the ones the nameservers will keep.
 func (c *apiClient) waitForQuietZone(zoneName string, timeout time.Duration) error {
 	deadline := c.now().Add(timeout)
-	for {
+	for attempt := 0; ; attempt++ {
 		n, err := c.runningJobs(zoneName)
 		if err != nil {
 			return err
@@ -383,7 +402,7 @@ func (c *apiClient) waitForQuietZone(zoneName string, timeout time.Duration) err
 		if c.now().After(deadline) {
 			return fmt.Errorf("questeldomains.com: %d DNS job(s) of %s are still queued or running after %s; try again later", n, zoneName, timeout)
 		}
-		c.sleep(3 * time.Second)
+		c.sleep(jobPollDelay(attempt))
 	}
 }
 
