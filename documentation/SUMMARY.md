@@ -200,6 +200,7 @@
 * [Porkbun](provider/porkbun.md)
 * [PowerDNS](provider/powerdns.md)
 * [PrimeDNS](provider/primedns.md)
+* [questeldomains.com](provider/questeldomains.md)
 * [Realtime Register](provider/realtimeregister.md)
 * [RWTH DNS-Admin](provider/rwth.md)
 * [Sakura Cloud](provider/sakuracloud.md)

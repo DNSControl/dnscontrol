@@ -428,6 +428,12 @@
     "api_url": "$PRIMEDNS_API_URL",
     "domain": "$PRIMEDNS_DOMAIN"
   },
+  "QUESTELDOMAINS": {
+    "TYPE": "QUESTELDOMAINS",
+    "api_token": "$QUESTELDOMAINS_API_TOKEN",
+    "api_url": "$QUESTELDOMAINS_API_URL",
+    "domain": "$QUESTELDOMAINS_DOMAIN"
+  },
   "REALTIMEREGISTER": {
     "TYPE": "REALTIMEREGISTER",
     "apikey": "$REALTIMEREGISTER_APIKEY",
