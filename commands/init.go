@@ -69,7 +69,7 @@ func (args *InitArgs) flags() []cli.Flag {
 
 // Init runs the interactive onboarding flow described by InitArgs.
 func Init(args InitArgs) error {
-	return runInit(args, surveyAsker{})
+	return runInit(args, bubbleAsker{})
 }
 
 // runInit is the test friendly entry point. It takes an Asker so tests

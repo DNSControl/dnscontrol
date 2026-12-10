@@ -1,6 +1,7 @@
 package bunnydns
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -43,7 +44,7 @@ func TestToRecordConfigRedirect(t *testing.T) {
 	}
 
 	dc := models.MustNewDomainConfig("example.com")
-	rc, err := toRecordConfig(dc, rec)
+	rc, err := (&bunnydnsProvider{}).toRecordConfig(dc, rec)
 	if err != nil {
 		t.Fatalf("toRecordConfig returned error: %v", err)
 	}
@@ -61,7 +62,7 @@ func TestToRecordConfigPullZoneLinkName(t *testing.T) {
 	}
 
 	dc := models.MustNewDomainConfig("example.com")
-	rc, err := toRecordConfig(dc, rec)
+	rc, err := (&bunnydnsProvider{}).toRecordConfig(dc, rec)
 	if err != nil {
 		t.Fatalf("toRecordConfig returned error: %v", err)
 	}
@@ -85,9 +86,192 @@ func TestToRecordConfigPullZoneMissingID(t *testing.T) {
 	}
 
 	dc := models.MustNewDomainConfig("example.com")
-	_, err := toRecordConfig(dc, rec)
+	_, err := (&bunnydnsProvider{}).toRecordConfig(dc, rec)
 	if err == nil {
 		t.Fatalf("expected error for missing Pull Zone LinkName")
+	}
+}
+
+func TestFromRecordConfigScript(t *testing.T) {
+	// Scripts are referenced by name and code only; the script ID is resolved
+	// during deployment (see recordForDeployment), not during conversion.
+	dc := models.MustNewDomainConfig("example.com")
+	rc := dc.MustNewRecordConfig("cdn", 300, "BUNNY_DNS_SCRIPT", "export default { async fetch() { return new Response('hello'); } };")
+
+	rec, err := fromRecordConfig(rc)
+	if err != nil {
+		t.Fatalf("fromRecordConfig returned error: %v", err)
+	}
+	if rec.ScriptID != 0 {
+		t.Fatalf("expected ScriptId=0 (resolved during deployment); got=%d", rec.ScriptID)
+	}
+	if rec.Value != "" {
+		t.Fatalf("expected empty Value; got=%q", rec.Value)
+	}
+}
+
+func TestToRecordConfigScript(t *testing.T) {
+	b := &bunnydnsProvider{
+		scripts: map[int64]*script{
+			5: {ID: 5, Name: "dnscontrol-cdn.example.com"},
+		},
+		codes: map[int64]string{
+			5: "export default { async fetch() { return new Response('hello'); } };",
+		},
+	}
+	rec := &record{
+		Type:     recordTypeScript,
+		Name:     "cdn",
+		TTL:      300,
+		LinkName: "5",
+	}
+
+	rc, err := b.toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+	if err != nil {
+		t.Fatalf("toRecordConfig returned error: %v", err)
+	}
+	if rc.Type != "BUNNY_DNS_SCRIPT" {
+		t.Fatalf("expected type BUNNY_DNS_SCRIPT; got=%s", rc.Type)
+	}
+	if rc.GetTargetField() != "export default { async fetch() { return new Response('hello'); } };" {
+		t.Fatalf("expected script code as target; got=%s", rc.GetTargetField())
+	}
+	if rc.GetLabel() != "cdn" {
+		t.Fatalf("expected label cdn; got=%s", rc.GetLabel())
+	}
+}
+
+func TestToRecordConfigScriptByName(t *testing.T) {
+	// Fallback: LinkName may be the script name instead of the ID.
+	b := &bunnydnsProvider{
+		scripts: map[int64]*script{
+			5: {ID: 5, Name: "dnscontrol-cdn.example.com"},
+		},
+		codes: map[int64]string{
+			5: "export default { async fetch() { return new Response('hello'); } };",
+		},
+	}
+	rec := &record{
+		Type:     recordTypeScript,
+		Name:     "cdn",
+		TTL:      300,
+		LinkName: "dnscontrol-cdn.example.com",
+	}
+
+	rc, err := b.toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+	if err != nil {
+		t.Fatalf("toRecordConfig returned error: %v", err)
+	}
+	if rc.Type != "BUNNY_DNS_SCRIPT" {
+		t.Fatalf("expected type BUNNY_DNS_SCRIPT; got=%s", rc.Type)
+	}
+	if rc.GetTargetField() != "export default { async fetch() { return new Response('hello'); } };" {
+		t.Fatalf("expected script code as target; got=%s", rc.GetTargetField())
+	}
+}
+
+func TestToRecordConfigScriptMissingID(t *testing.T) {
+	rec := &record{
+		Type: recordTypeScript,
+		Name: "cdn",
+		TTL:  300,
+	}
+
+	_, err := (&bunnydnsProvider{}).toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+	if err == nil {
+		t.Fatalf("expected error for missing Script LinkName")
+	}
+}
+
+// TestToRecordConfigScriptUnexpectedName verifies that a script record backed
+// by a script DNSControl did not create is reported as an error rather than
+// silently repointed to a DNSControl-managed script on the next deploy.
+func TestToRecordConfigScriptUnexpectedName(t *testing.T) {
+	tests := []struct {
+		name       string
+		linkName   string
+		label      string
+		scriptName string
+	}{
+		{"unmanaged name", "5", "cdn", "someone-elses-script"},
+		{"managed name of another label", "5", "cdn", "dnscontrol-www.example.com"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := &bunnydnsProvider{
+				scripts: map[int64]*script{
+					5: {ID: 5, Name: tt.scriptName},
+				},
+				codes: map[int64]string{
+					5: "export default { async fetch() { return new Response('hello'); } };",
+				},
+			}
+			rec := &record{
+				Type:     recordTypeScript,
+				Name:     tt.label,
+				TTL:      300,
+				LinkName: tt.linkName,
+			}
+
+			_, err := b.toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+			if err == nil {
+				t.Fatalf("expected error for script %q on %q.example.com", tt.scriptName, tt.label)
+			}
+			for _, want := range []string{tt.scriptName, "dnscontrol-" + tt.label + ".example.com"} {
+				if !strings.Contains(err.Error(), want) {
+					t.Errorf("expected error to mention %q; got=%q", want, err)
+				}
+			}
+		})
+	}
+}
+
+// TestToRecordConfigScriptUnexpectedNameIgnored verifies that an IGNORE() rule
+// covering the offending record suppresses the naming error: DNSControl will not
+// touch an ignored script, so the naming scheme does not apply to it.
+func TestToRecordConfigScriptUnexpectedNameIgnored(t *testing.T) {
+	tests := []struct {
+		name      string
+		unmanaged []*models.UnmanagedConfig
+		wantErr   bool
+	}{
+		{"ignored by label and type", []*models.UnmanagedConfig{{LabelPattern: "api", RTypePattern: "BUNNY_DNS_SCRIPT", TargetPattern: "*"}}, false},
+		{"ignored by wildcard", []*models.UnmanagedConfig{{LabelPattern: "*", RTypePattern: "*", TargetPattern: "*"}}, false},
+		{"ignore for another label", []*models.UnmanagedConfig{{LabelPattern: "other", RTypePattern: "BUNNY_DNS_SCRIPT", TargetPattern: "*"}}, true},
+		{"ignore for another type", []*models.UnmanagedConfig{{LabelPattern: "api", RTypePattern: "A", TargetPattern: "*"}}, true},
+		// The target of a BUNNY_DNS_SCRIPT record is the script's code, so a
+		// target pattern matches against the JavaScript source.
+		{"ignored by target matching the code", []*models.UnmanagedConfig{{LabelPattern: "api", RTypePattern: "BUNNY_DNS_SCRIPT", TargetPattern: "export default*"}}, false},
+		{"ignore for a target that does not match the code", []*models.UnmanagedConfig{{LabelPattern: "api", RTypePattern: "BUNNY_DNS_SCRIPT", TargetPattern: "no-such-target*"}}, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := &bunnydnsProvider{
+				scripts: map[int64]*script{
+					5: {ID: 5, Name: "my-own-script"},
+				},
+				codes: map[int64]string{5: "export default {};"},
+			}
+			dc := models.MustNewDomainConfig("example.com")
+			dc.Unmanaged = tt.unmanaged
+			rec := &record{Type: recordTypeScript, Name: "api", TTL: 300, LinkName: "5"}
+
+			rc, err := b.toRecordConfig(dc, rec)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("expected an error for the non-matching IGNORE() rule")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("toRecordConfig returned error: %v", err)
+			}
+			if rc.Type != "BUNNY_DNS_SCRIPT" {
+				t.Fatalf("expected type BUNNY_DNS_SCRIPT; got=%q", rc.Type)
+			}
+		})
 	}
 }
 
@@ -199,7 +383,7 @@ func TestToRecordConfigGeographicRouting(t *testing.T) {
 		GeolocationLongitude: &lon,
 	}
 
-	rc, err := toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+	rc, err := (&bunnydnsProvider{}).toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
 	if err != nil {
 		t.Fatalf("toRecordConfig returned error: %v", err)
 	}
@@ -227,7 +411,7 @@ func TestToRecordConfigLatencyRouting(t *testing.T) {
 		LatencyZone:      "NY",
 	}
 
-	rc, err := toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+	rc, err := (&bunnydnsProvider{}).toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
 	if err != nil {
 		t.Fatalf("toRecordConfig returned error: %v", err)
 	}
@@ -250,7 +434,7 @@ func TestToRecordConfigNoSmartRouting(t *testing.T) {
 		TTL:   300,
 	}
 
-	rc, err := toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+	rc, err := (&bunnydnsProvider{}).toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
 	if err != nil {
 		t.Fatalf("toRecordConfig returned error: %v", err)
 	}
@@ -368,7 +552,7 @@ func TestToRecordConfigMonitorPing(t *testing.T) {
 		MonitorType: monitorPing,
 	}
 
-	rc, err := toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+	rc, err := (&bunnydnsProvider{}).toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
 	if err != nil {
 		t.Fatalf("toRecordConfig returned error: %v", err)
 	}
@@ -386,7 +570,7 @@ func TestToRecordConfigMonitorHTTP(t *testing.T) {
 		MonitorType: monitorHTTP,
 	}
 
-	rc, err := toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+	rc, err := (&bunnydnsProvider{}).toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
 	if err != nil {
 		t.Fatalf("toRecordConfig returned error: %v", err)
 	}
@@ -404,7 +588,7 @@ func TestToRecordConfigMonitorCNAME(t *testing.T) {
 		MonitorType: monitorPing,
 	}
 
-	rc, err := toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+	rc, err := (&bunnydnsProvider{}).toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
 	if err != nil {
 		t.Fatalf("toRecordConfig returned error: %v", err)
 	}
@@ -421,7 +605,7 @@ func TestToRecordConfigNoMonitor(t *testing.T) {
 		TTL:   300,
 	}
 
-	rc, err := toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
+	rc, err := (&bunnydnsProvider{}).toRecordConfig(models.MustNewDomainConfig("example.com"), rec)
 	if err != nil {
 		t.Fatalf("toRecordConfig returned error: %v", err)
 	}

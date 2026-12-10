@@ -28,6 +28,7 @@ var (
 	endIdx       = flag.Int("end", -1, "Test index to stop after")
 	verbose      = flag.Bool("verbose", false, "Print corrections as you run them")
 	printElapsed = flag.Bool("elapsed", false, "Print elapsed time for each testgroup")
+	budget       = flag.Duration("budget", 0, "Stop starting new testgroups once this much time has elapsed (e.g. 4m30s). 0 means no limit. The testgroup running when the budget expires is allowed to finish.")
 )
 
 // Global variable to hold the current DomainConfig for use in NewRecordConfig calls.
@@ -285,6 +286,7 @@ func replaceIntegrationTargetTokens(rc *models.RecordConfig, subscriptionID, res
 }
 
 func runTests(t *testing.T, prv providers.DNSServiceProvider, domainName string, origConfig map[string]string) {
+	runStart := time.Now()
 	dc := getDomainConfigWithNameservers(t, prv, domainName)
 	globalDC = dc
 	globalCfg = origConfig
@@ -305,6 +307,16 @@ func runTests(t *testing.T, prv providers.DNSServiceProvider, domainName string,
 		// Abide by -start -end flags
 		curGroup++
 		if curGroup < firstGroup || curGroup > lastGroup {
+			continue
+		}
+
+		// Abide by -budget: once the time budget is spent, don't start any
+		// more testgroups. Report each one as skipped so the log shows where
+		// the run stopped.
+		if *budget > 0 && time.Since(runStart) >= *budget {
+			t.Run(fmt.Sprintf("%02d:%s ***SKIPPED(budget %v exhausted)***:Empty", gIdx, group.Desc, *budget), func(t *testing.T) {
+				t.SkipNow()
+			})
 			continue
 		}
 
@@ -393,6 +405,14 @@ func cfSingleRedirectEnabled() bool {
 // when/then expressions instead of retaining the escape backslashes.
 func cfSingleRedirect(name string, code any, when, then string) *models.RecordConfig {
 	r, err := globalDC.NewRecordConfig("@", 1, privatetypes.TypeCLOUDFLAREAPISINGLEREDIRECT, name, code, when, then)
+	panicOnErr(err)
+	return r
+}
+
+// Keep the typed constructor: the code is JavaScript, which would need RFC1035
+// quoting at every call site to survive tr's zone parser.
+func bunnyScriptCode(name, code string, ttl uint32) *models.RecordConfig {
+	r, err := globalDC.NewRecordConfig(name, ttl, privatetypes.TypeBUNNYDNSSCRIPT, code)
 	panicOnErr(err)
 	return r
 }
