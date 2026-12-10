@@ -209,6 +209,7 @@ jobs:
       NETLIFY_DOMAIN: ${{ vars.NETLIFY_DOMAIN }}
       NETNOD_DOMAIN: ${{ vars.NETNOD_DOMAIN }}
       NEXDNS_DOMAIN: ${{ vars.NEXDNS_DOMAIN }}
+      NODERINGS_DOMAIN: ${{ vars.NODERINGS_DOMAIN }}
       NS1_DOMAIN: ${{ vars.NS1_DOMAIN }}
       OPENPROVIDER_DOMAIN: ${{ vars.OPENPROVIDER_DOMAIN }}
       ORACLE_DOMAIN: ${{ vars.ORACLE_DOMAIN }}
@@ -397,6 +398,10 @@ jobs:
       NETNOD_APIURL: ${{ secrets.NETNOD_APIURL }}
       #
       NEXDNS_API_TOKEN: ${{ secrets.NEXDNS_API_TOKEN }}
+      #
+      NODERINGS_API_TOKEN: ${{ secrets.NODERINGS_API_TOKEN }}
+      NODERINGS_API_URL: ${{ secrets.NODERINGS_API_URL }}
+      NODERINGS_ORGANIZATION_ID: ${{ secrets.NODERINGS_ORGANIZATION_ID }}
       #
       NS1_TOKEN: ${{ secrets.NS1_TOKEN }}
       #

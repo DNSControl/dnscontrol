@@ -189,6 +189,7 @@
 * [Netlify](provider/netlify.md)
 * [Netnod](provider/netnod.md)
 * [NexDNS](provider/nexdns.md)
+* [NodeRings](provider/noderings.md)
 * [NS1](provider/ns1.md)
 * [Openprovider](provider/openprovider.md)
 * [OpenSRS](provider/opensrs.md)

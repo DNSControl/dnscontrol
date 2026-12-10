@@ -359,6 +359,13 @@
     "api_token": "$NEXDNS_API_TOKEN",
     "domain": "$NEXDNS_DOMAIN"
   },
+  "NODERINGS": {
+    "TYPE": "NODERINGS",
+    "api_token": "$NODERINGS_API_TOKEN",
+    "api_url": "$NODERINGS_API_URL",
+    "domain": "$NODERINGS_DOMAIN",
+    "organization_id": "$NODERINGS_ORGANIZATION_ID"
+  },
   "NS1": {
     "TYPE": "NS1",
     "api_token": "$NS1_TOKEN",

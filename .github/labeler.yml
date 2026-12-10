@@ -166,6 +166,9 @@ provider-NETNOD:
 provider-NEXDNS:
   - changed-files:
       - any-glob-to-any-file: providers/nexdns/**
+provider-NODERINGS:
+  - changed-files:
+      - any-glob-to-any-file: providers/noderings/**
 provider-NS1:
   - changed-files:
       - any-glob-to-any-file: providers/ns1/**
