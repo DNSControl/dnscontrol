@@ -51,7 +51,7 @@ func captureStdout(t *testing.T, fn func()) string {
 // newProvider returns a provider instance backed by a fakeProvider.
 func newProvider(name string, count int, fp *fakeProvider) *models.DNSProviderInstance {
 	return &models.DNSProviderInstance{
-		ProviderBase:        models.ProviderBase{Name: name},
+		Name:                name,
 		Driver:              fp,
 		NumberOfNameservers: count,
 	}
