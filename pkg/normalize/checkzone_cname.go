@@ -1,8 +1,6 @@
 package normalize
 
 import (
-	"fmt"
-
 	"github.com/DNSControl/dnscontrol/v5/models"
 )
 
@@ -20,7 +18,7 @@ func checkCNAMEs(dc *models.DomainConfig, extra func(*models.RecordConfig) strin
 				id += "|" + x
 			}
 			if seenIdentity[id] {
-				errs = append(errs, fmt.Errorf("%s: cannot have multiple CNAMEs with same name: %s", r.FilePos, r.GetLabelFQDN()))
+				errs = append(errs, recordErrorf(r, "cannot have multiple CNAMEs with same name: %s", r.GetLabelFQDN()))
 			}
 			seenIdentity[id] = true
 			cnames[r.GetLabel()] = true
@@ -41,7 +39,7 @@ func checkCNAMEs(dc *models.DomainConfig, extra func(*models.RecordConfig) strin
 			if proxiedCnames[r.GetLabel()] {
 				continue
 			}
-			errs = append(errs, fmt.Errorf("%s: cannot have CNAME and %s record with same name: %s", r.FilePos, r.Type, r.GetLabelFQDN()))
+			errs = append(errs, recordErrorf(r, "cannot have CNAME and %s record with same name: %s", r.Type, r.GetLabelFQDN()))
 		}
 	}
 	return
