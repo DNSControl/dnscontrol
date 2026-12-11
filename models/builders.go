@@ -25,11 +25,12 @@ func IsBuilder(name string) bool {
 
 func (dc *DomainConfig) runBuilder(typeName string, ttl uint32, args []any, subdomain string) (recs Records, err error) {
 	// The args come from dnsconfig.js, so they are user input and must not
-	// panic dnscontrol.  A builder that panics on user input is a bug;
-	// report it as an error instead of crashing.
+	// panic dnscontrol.  A value that mustbe.* cannot convert is invalid
+	// input.  Any other panic is a bug in the builder; report it as an
+	// error (with its stack trace) instead of crashing.
 	defer func() {
 		if r := recover(); r != nil {
-			recs, err = nil, fmt.Errorf("panic building %s record (args=%v): %v", typeName, args, r)
+			recs, err = nil, fmt.Errorf("building %s record (args=%v): %w", typeName, args, recoveredError(r))
 		}
 	}()
 	return mapBuilderNameToFn[typeName](dc, ttl, args, subdomain)

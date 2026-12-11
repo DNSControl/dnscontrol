@@ -16,11 +16,11 @@ func Bool(a any) bool {
 		}
 		b, err := strconv.ParseBool(v)
 		if err != nil {
-			panic(fmt.Sprintf("Bool: invalid boolean string: %s", a))
+			panic(conversionErrorf("Bool: invalid boolean string: %s", a))
 		}
 		return b
 	}
-	panic(fmt.Sprintf("Bool: unhandled type: %T", a))
+	panic(conversionErrorf("Bool: unhandled type: %T", a))
 }
 
 // BoolString converts to a string that is either `true` or `false`.
