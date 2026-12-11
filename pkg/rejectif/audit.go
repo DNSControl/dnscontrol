@@ -1,8 +1,25 @@
 package rejectif
 
 import (
+	"fmt"
+
 	"github.com/DNSControl/dnscontrol/v5/models"
 )
+
+// AuditError reports that a record failed a check, and why. Use errors.As
+// to find the record, and errors.Is to test for the check's own error.
+type AuditError struct {
+	Rec *models.RecordConfig
+	Err error
+}
+
+// Error returns the reason, prefixed by the record's type and name.
+func (e *AuditError) Error() string {
+	return fmt.Sprintf("%s %s: %s", e.Rec.Type, e.Rec.GetLabelFQDN(), e.Err)
+}
+
+// Unwrap returns the error returned by the check.
+func (e *AuditError) Unwrap() error { return e.Err }
 
 // Auditor stores a list of checks to be executed during Audit().
 type Auditor struct {
@@ -25,7 +42,8 @@ func (aud *Auditor) Add(rtype string, fn checker) {
 }
 
 // Audit performs the audit. For each record it calls each function in
-// the list of checks.
+// the list of checks. Each error returned is an *AuditError that identifies
+// the record that failed the check.
 func (aud *Auditor) Audit(records models.Records) (errs []error) {
 	// No checks? Exit early.
 	if aud.checksFor == nil {
@@ -38,14 +56,14 @@ func (aud *Auditor) Audit(records models.Records) (errs []error) {
 		for _, f := range aud.checksFor[rc.Type] {
 			e := f(rc)
 			if e != nil {
-				errs = append(errs, e)
+				errs = append(errs, &AuditError{Rec: rc, Err: e})
 			}
 		}
 		// Then, run wildcard checks that apply to all record types
 		for _, f := range aud.checksFor["*"] {
 			e := f(rc)
 			if e != nil {
-				errs = append(errs, e)
+				errs = append(errs, &AuditError{Rec: rc, Err: e})
 			}
 		}
 	}

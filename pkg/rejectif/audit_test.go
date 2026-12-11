@@ -95,3 +95,34 @@ func TestAuditorPassingChecks(t *testing.T) {
 		t.Errorf("Audit = %v, want nil", errs)
 	}
 }
+
+// Each error says which record failed, and still matches the check's error.
+func TestAuditErrorIdentifiesRecord(t *testing.T) {
+	dc := models.MustNewDomainConfig("example.com")
+	good := dc.MustNewRecordConfig("good", 300, dnsv2.TypeTXT, "hello")
+	bad := dc.MustNewRecordConfig("bad", 300, dnsv2.TypeTXT, "hello")
+	errRejected := errors.New("rejected")
+
+	var aud Auditor
+	aud.Add("TXT", func(rc *models.RecordConfig) error {
+		if rc == bad {
+			return errRejected
+		}
+		return nil
+	})
+
+	errs := aud.Audit(models.Records{good, bad})
+	if len(errs) != 1 {
+		t.Fatalf("Audit = %v, want exactly 1 error", errs)
+	}
+	var ae *AuditError
+	if !errors.As(errs[0], &ae) || ae.Rec != bad {
+		t.Fatalf("Audit error = %#v, want an *AuditError for the bad record", errs[0])
+	}
+	if !errors.Is(errs[0], errRejected) {
+		t.Errorf("errors.Is does not see the check's error through AuditError")
+	}
+	if got, want := errs[0].Error(), "TXT bad.example.com: rejected"; got != want {
+		t.Errorf("Error() = %q, want %q", got, want)
+	}
+}
