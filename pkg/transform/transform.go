@@ -3,6 +3,7 @@ package transform
 import (
 	"errors"
 	"fmt"
+	"math"
 	"net/netip"
 	"strings"
 )
@@ -128,13 +129,17 @@ func IPToList(address netip.Addr, transforms []IPConversion) ([]netip.Addr, erro
 			if len(conv.NewIPs) > 0 {
 				return conv.NewIPs, nil
 			}
+			offset := thisIP - minIP
 			list := []netip.Addr{}
 			for _, nb := range conv.NewBases {
 				newbase, err := ipToUint(nb)
 				if err != nil {
 					return nil, err
 				}
-				list = append(list, UintToIP(newbase+(thisIP-minIP)))
+				if offset > math.MaxUint32-newbase {
+					return nil, fmt.Errorf("transforming %s with base %s exceeds the IPv4 address range", address, nb)
+				}
+				list = append(list, UintToIP(newbase+offset))
 			}
 			return list, nil
 		}

@@ -172,6 +172,26 @@ func Test_IP(t *testing.T) {
 	}
 }
 
+func TestIPToListRejectsIPv4Overflow(t *testing.T) {
+	transforms, err := DecodeTransformTable("192.0.2.0 ~ 192.0.2.2 ~ 255.255.255.254 ~")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := IPToList(netip.MustParseAddr("192.0.2.1"), transforms)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0] != netip.MustParseAddr("255.255.255.255") {
+		t.Fatalf("expected [255.255.255.255], got %v", got)
+	}
+
+	got, err = IPToList(netip.MustParseAddr("192.0.2.2"), transforms)
+	if err == nil || got != nil {
+		t.Fatalf("expected an IPv4 overflow error with no addresses, got %v, %v", got, err)
+	}
+}
+
 func Test_IP_NewIP(t *testing.T) {
 	transforms1 := []IPConversion{
 		{
