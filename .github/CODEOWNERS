@@ -54,6 +54,7 @@ providers/netcup @kordianbruck
 providers/netlify @SphericalKat
 providers/netnod @Netnod @vilhelmprytz
 providers/nexdns @nexdns
+providers/noderings @shaygun
 providers/ns1 @costasd
 providers/openprovider @nvanlaerebeke
 # providers/opensrs NEEDS VOLUNTEER

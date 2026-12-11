@@ -76,6 +76,7 @@ Jump to a section:
 | [NETLIFY](netlify.md) | ❌ | ✅ | ❌ |
 | [NETNOD](netnod.md) | ❌ | ✅ | ❌ |
 | [NEXDNS](nexdns.md) | ❌ | ✅ | ❌ |
+| [NODERINGS](noderings.md) | ❌ | ✅ | ❌ |
 | [NS1](ns1.md) | ❌ | ✅ | ❌ |
 | [OPENPROVIDER](openprovider.md) | ❌ | ✅ | ❌ |
 | [OPENSRS](opensrs.md) | ❌ | ❌ | ✅ |
@@ -163,6 +164,7 @@ Jump to a section:
 | [NETLIFY](netlify.md) | ✅ | ❌ | ❌ | ✅ | ❌ |
 | [NETNOD](netnod.md) | ✅ | ✅ | ✅ | ✅ | ❌ |
 | [NEXDNS](nexdns.md) | ✅ | ❌ | ✅ | ✅ | ❔ |
+| [NODERINGS](noderings.md) | ✅ | ❌ | ✅ | ✅ | ❌ |
 | [NS1](ns1.md) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [OPENPROVIDER](openprovider.md) | ✅ | ❌ | ✅ | ✅ | ❔ |
 | [OPENSRS](opensrs.md) | ✅ | ✅ | ❌ | ❌ | ❌ |
@@ -298,6 +300,7 @@ NOTE: "Unimplemented" means that the provider's API supports this record type bu
 - [NEXDNS](nexdns.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [DNAME](../language-reference/domain-modifiers/DNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
   - Not supported: [DS](../language-reference/domain-modifiers/DS.md) (DS at the zone apex belongs in the parent zone)
   - Not supported: [SOA](../language-reference/domain-modifiers/SOA.md) (The SOA record is maintained by the platform)
+- [NODERINGS](noderings.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [DNAME](../language-reference/domain-modifiers/DNAME.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [LOC](../language-reference/domain-modifiers/LOC.md) [MX](../language-reference/domain-modifiers/MX.md) [NAPTR](../language-reference/domain-modifiers/NAPTR.md) [NS](../language-reference/domain-modifiers/NS.md) [OPENPGPKEY](../language-reference/domain-modifiers/OPENPGPKEY.md) [PTR](../language-reference/domain-modifiers/PTR.md) [RP](../language-reference/domain-modifiers/RP.md) [SMIMEA](../language-reference/domain-modifiers/SMIMEA.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SSHFP](../language-reference/domain-modifiers/SSHFP.md) [SVCB](../language-reference/domain-modifiers/SVCB.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [NS1](ns1.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [DHCID](../language-reference/domain-modifiers/DHCID.md) [DNAME](../language-reference/domain-modifiers/DNAME.md) [DS](../language-reference/domain-modifiers/DS.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [MX](../language-reference/domain-modifiers/MX.md) [NAPTR](../language-reference/domain-modifiers/NAPTR.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SVCB](../language-reference/domain-modifiers/SVCB.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [OPENPROVIDER](openprovider.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
   - Not supported: [DNSKEY](../language-reference/domain-modifiers/DNSKEY.md) (DNSSEC keys are managed by Openprovider)
@@ -415,6 +418,7 @@ Providers in this category and their maintainers are:
 |[`NETCUP`](netcup.md)|@kordianbruck|
 |[`NETLIFY`](netlify.md)|@SphericalKat|
 |[`NETNOD`](netnod.md)|@Netnod @vilhelmprytz|
+|[`NODERINGS`](noderings.md)|@shaygun|
 |[`NS1`](ns1.md)|@costasd|
 |[`OPENPROVIDER`](openprovider.md)|@nvanlaerebeke|
 |[`OPENSRS`](opensrs.md)|@philhug|
