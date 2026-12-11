@@ -55,7 +55,7 @@
         },
         {
           "comparablev3": "ns1.example.com.",
-          "filepos": "[line:20:5]",
+          "filepos": "[line:21:5]",
           "name": "more.lego",
           "name_unicode": "more.lego",
           "rdata": "ns1.example.com.",
@@ -65,8 +65,19 @@
           "typenum": 2
         },
         {
+          "comparablev3": "192.0.2.2",
+          "filepos": "[line:23:5]",
+          "name": "ns1.lego",
+          "name_unicode": "ns1.lego",
+          "rdata": "192.0.2.2",
+          "subdomain": "lego",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
           "comparablev3": "ns1.lego.example.com.",
-          "filepos": "[line:21:5]",
+          "filepos": "[line:22:5]",
           "name": "short.lego",
           "name_unicode": "short.lego",
           "rdata": "ns1.lego.example.com.",
@@ -74,6 +85,16 @@
           "ttl": 300,
           "type": "NS",
           "typenum": 2
+        },
+        {
+          "comparablev3": "192.0.2.1",
+          "filepos": "[line:18:5]",
+          "name": "ns1",
+          "name_unicode": "ns1",
+          "rdata": "192.0.2.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
       ],
       "registrar": "none",
