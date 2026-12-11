@@ -34,12 +34,10 @@ func TestInvalidInputIsNotPanicError(t *testing.T) {
 	if got := err.Error(); got != want {
 		t.Errorf("Error() = %q, want %q", got, want)
 	}
-	var ce *mustbe.ConversionError
-	if !errors.As(err, &ce) {
+	if _, ok := errors.AsType[*mustbe.ConversionError](err); !ok {
 		t.Errorf("error does not wrap a *mustbe.ConversionError: %#v", err)
 	}
-	var pe *PanicError
-	if errors.As(err, &pe) {
+	if _, ok := errors.AsType[*PanicError](err); ok {
 		t.Errorf("invalid input was reported as a bug: %v", err)
 	}
 }
@@ -55,8 +53,7 @@ func TestRunBuilderInvalidInput(t *testing.T) {
 	if got := err.Error(); got != want {
 		t.Errorf("Error() = %q, want %q", got, want)
 	}
-	var pe *PanicError
-	if errors.As(err, &pe) {
+	if _, ok := errors.AsType[*PanicError](err); ok {
 		t.Errorf("invalid input was reported as a bug: %v", err)
 	}
 }
