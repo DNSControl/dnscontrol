@@ -2,7 +2,6 @@ package normalize
 
 import (
 	"errors"
-	"fmt"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/nameutil"
@@ -15,11 +14,7 @@ func checkTargets(rec *models.RecordConfig, domain string) (errs []error) {
 	label := rec.GetLabel()
 	check := func(e error) {
 		if e != nil {
-			err := fmt.Errorf("%s: %s %s: %s", rec.FilePos, rec.Type, rec.GetLabelFQDN(), e.Error())
-			if _, ok := e.(Warning); ok {
-				err = Warning{err}
-			}
-			errs = append(errs, err)
+			errs = append(errs, recordErrorf(rec, "%s %s: %w", rec.Type, rec.GetLabelFQDN(), e))
 		}
 	}
 	switch rec.Type { // #rtype_variations
