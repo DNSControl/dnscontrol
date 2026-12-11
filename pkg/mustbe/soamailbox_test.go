@@ -15,6 +15,9 @@ func TestSoaMailbox(t *testing.T) {
 		{"a", "tal.example.com.", "tal.example.com."},
 		{"a", "DEFAULT_NOT_SET.", "default_not_set."},
 		{"b", "tal@example.com", "tal.example.com."},
+		{"c", "first.last@example.com", `first\.last.example.com.`},
+		{"c", "First.Last@Example.com", `first\.last.example.com.`},
+		{"d", `first\.last.example.com.`, `first\.last.example.com.`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
