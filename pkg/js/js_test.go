@@ -270,6 +270,36 @@ func TestLOCBuilderDDCoordinates(t *testing.T) {
 	}
 }
 
+// TestLOCBuilderSTRCoordinates checks that a DMS string is not read as
+// decimal degrees, and that a string no builder can parse is an error.
+func TestLOCBuilderSTRCoordinates(t *testing.T) {
+	tests := []struct{ desc, builder, str, want, wantErr string }{
+		{"DMS with spaces", "LOC_BUILDER_STR", `41 24 12.5 N 2 10 26.5 E`, "41 24 12.500 N 02 10 26.500 E 3m 0.00m 0.00m 0.00m", ""},
+		{"DMS without a seconds mark", "LOC_BUILDER_STR", `41°24'12.5N 2°10'26.5E`, "41 24 12.500 N 02 10 26.500 E 3m 0.00m 0.00m 0.00m", ""},
+		{"DMS with symbols", "LOC_BUILDER_STR", `33°51′31″S 151°12′51″E`, "33 51 31.000 S 151 12 51.000 E 3m 0.00m 0.00m 0.00m", ""},
+		{"decimal degrees", "LOC_BUILDER_STR", `25.24°S 153.15°E`, "25 14 24.000 S 153 09 0.000 E 3m 0.00m 0.00m 0.00m", ""},
+		{"decimal degrees builder", "LOC_BUILDER_DMM_STR", `25.24°S 153.15°E`, "25 14 24.000 S 153 09 0.000 E 3m 0.00m 0.00m 0.00m", ""},
+		{"decimal degrees builder given DMS", "LOC_BUILDER_DMM_STR", `41 24 12.5 N 2 10 26.5 E`, "", "could not parse"},
+		{"no coordinates", "LOC_BUILDER_STR", `nowhere`, "", "could not parse"},
+	}
+	for _, tst := range tests {
+		t.Run(tst.desc, func(t *testing.T) {
+			script := `D("example.com","none",` + tst.builder + `({label:"site",str:"` + tst.str + `",alt:3}))`
+			conf, err := ExecuteJavascriptString([]byte(script), true, nil)
+			switch {
+			case tst.wantErr == "" && err != nil:
+				t.Fatalf("Expected no error but found: %v", err)
+			case tst.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tst.wantErr)):
+				t.Fatalf("Expected error %q but found: %v", tst.wantErr, err)
+			case tst.wantErr == "":
+				if got := conf.Domains[0].Records[0].ComparableV3; got != tst.want {
+					t.Fatalf("Expected %q but found %q", tst.want, got)
+				}
+			}
+		})
+	}
+}
+
 // TestDKIMBuilderNote checks that a non-ASCII note is written as UTF-8 octets.
 func TestDKIMBuilderNote(t *testing.T) {
 	tests := []struct{ desc, note, want string }{
