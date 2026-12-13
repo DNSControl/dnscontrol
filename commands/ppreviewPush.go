@@ -155,7 +155,7 @@ func (args *PPreviewArgs) flags() []cli.Flag {
 			return nil
 		},
 	})
-	flags = append(flags, &cli.Int64Flag{
+	flags = append(flags, &cli.Uint32Flag{
 		Name:        "bindserial",
 		Destination: &bindserial.ForcedValue,
 		Usage:       `Force BIND serial numbers to this value (for reproducibility)`,
