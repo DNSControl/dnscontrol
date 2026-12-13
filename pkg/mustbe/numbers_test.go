@@ -26,6 +26,22 @@ func TestUint32RejectsNegative(t *testing.T) {
 	Uint32(int(-1))
 }
 
+// Uint16
+
+func TestUint16FromInt16(t *testing.T) {
+	for _, v := range []int16{0, 443, 32767} {
+		if got := Uint16(v); got != uint16(v) {
+			t.Errorf("Uint16(int16(%d)) = %d, want %d", v, got, v)
+		}
+	}
+}
+
+func TestUint16RejectsNegativeInt16(t *testing.T) {
+	if _, ok := recovered(func() { Uint16(int16(-1)) }).(*ConversionError); !ok {
+		t.Error("Uint16(int16(-1)) did not panic with a *ConversionError")
+	}
+}
+
 // Int64
 
 func TestInt64FromFloat64(t *testing.T) {
