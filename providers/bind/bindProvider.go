@@ -296,7 +296,7 @@ func (c *bindProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, foundR
 
 	// We know there are changes. Update the SOA record's serial number,
 	// basing it on the serial already published in the existing zone.
-	serial := updateSerialNumber(result.DesiredPlus, foundRecords, uint32(bindserial.ForcedValue&0xFFFF))
+	serial := updateSerialNumber(result.DesiredPlus, foundRecords, bindserial.ForcedValue)
 
 	corrections = append(corrections,
 		&models.Correction{
