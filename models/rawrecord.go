@@ -14,4 +14,7 @@ type RawRecordConfig struct {
 	// declared under. It is used to rewrite the label and is stored in the
 	// resulting RecordConfig.SubDomain. See ImportRawRecords.
 	SubDomain string `json:"subdomain,omitempty"`
+	// EnsureAbsent is set by ENSURE_ABSENT_REC(). The resulting RecordConfig is
+	// stored in DomainConfig.EnsureAbsent instead of DomainConfig.Records.
+	EnsureAbsent bool `json:"ensure_absent,omitempty"`
 }
