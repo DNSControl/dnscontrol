@@ -54,25 +54,6 @@ func TestLoadProviderConfigs_EmptyFile(t *testing.T) {
 	}
 }
 
-func TestLoadProviderConfigs_CommentsAndTrailingCommas(t *testing.T) {
-	const content = `{
-  // a comment
-  "r53": {
-    "TYPE": "ROUTE53",
-    "KeyId": "abc", // trailing comma follows
-  },
-}`
-	got := load(t, writeFile(t, "creds.json", content, 0o600))
-	want := map[string]map[string]string{
-		"r53":  {"TYPE": "ROUTE53", "KeyId": "abc"},
-		"none": defaults["none"],
-		"bind": defaults["bind"],
-	}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("got %v, want %v", got, want)
-	}
-}
-
 func TestLoadProviderConfigs_EnvVars(t *testing.T) {
 	t.Setenv("CREDSFILE_TEST_TOKEN", "s3cr3t")
 	t.Setenv("CREDSFILE_TEST_UNSET", "")

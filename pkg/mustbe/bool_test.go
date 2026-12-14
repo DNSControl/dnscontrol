@@ -12,10 +12,11 @@ func TestBool(t *testing.T) {
 		{false, false},
 		{"true", true},
 		{"TRUE", true},
+		{1, true},
 		{"1", true},
 		{"false", false},
+		{0, false},
 		{"0", false},
-		{"", false}, // an empty string means false
 	}
 	for _, tt := range good {
 		if got := Bool(tt.in); got != tt.want {
@@ -31,7 +32,9 @@ func TestBool(t *testing.T) {
 	}
 	for name, in := range map[string]any{
 		"bad string":       "maybe",
-		"unsupported type": 1,
+		"empty string":     "",
+		"int out of range": 2,
+		"unsupported type": 1.0,
 	} {
 		t.Run(name, func(t *testing.T) {
 			requireConversionPanic(t, func() { Bool(in) })
