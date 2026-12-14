@@ -57,7 +57,6 @@ func TestGenerateWorkflowUsesProfileReferences(t *testing.T) {
 		"CLOUDPRESS_BASE_URL: ${{ secrets.CLOUDPRESS_BASE_URL }}",
 		"CLOUDPRESS_API_TOKEN: ${{ secrets.CLOUDPRESS_API_TOKEN }}",
 		"GHA_PROFILES: '[\"CLOUDPRESS\"]'",
-		"CLOUDPRESS_DOMAIN: ${{ vars.CLOUDPRESS_DOMAIN }}\n      #",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("workflow lacks %q", want)
@@ -65,6 +64,9 @@ func TestGenerateWorkflowUsesProfileReferences(t *testing.T) {
 	}
 	if strings.Contains(got, "UNIFI_DOMAIN") || strings.Contains(got, "UNIFI_API_KEY") {
 		t.Fatal("UnableToGHA provider appeared in workflow")
+	}
+	if strings.Contains(got, "CLOUDPRESS_DOMAIN: ${{ vars.CLOUDPRESS_DOMAIN }}\n      #\n") {
+		t.Fatal("domain list contains a separator comment")
 	}
 	if again, err := generateWorkflow(got, profiles); err != nil || again != got {
 		t.Errorf("generation is not stable: error = %v", err)

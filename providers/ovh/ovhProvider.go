@@ -54,10 +54,10 @@ func init() {
 	providers.Register[*ovhProvider]("OVH", providers.Definition{
 		FriendlyName: "OVHcloud",
 		CredFields: []providers.CredsField{
-			{Key: "app-key", HideFromInit: true},
-			{Key: "app-secret-key", HideFromInit: true},
-			{Key: "consumer-key", HideFromInit: true},
-			{Key: "endpoint", HideFromInit: true},
+			{Key: "app-key", Secret: true},
+			{Key: "app-secret-key", Secret: true},
+			{Key: "consumer-key", Secret: true},
+			{Key: "endpoint"},
 		},
 		Maintainer: "@masterzen",
 		SupportedTypes: []string{

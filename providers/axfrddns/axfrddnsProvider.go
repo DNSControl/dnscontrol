@@ -154,12 +154,12 @@ func init() {
 	providers.Register[*axfrddnsProvider]("AXFRDDNS", providers.Definition{
 		FriendlyName: "AXFR + DDNS",
 		CredFields: []providers.CredsField{
-			{Key: "master", HideFromInit: true},
-			{Key: "nameservers", HideFromInit: true},
-			{Key: "transfer-key", HideFromInit: true},
-			{Key: "transfer-mode", HideFromInit: true},
-			{Key: "update-key", HideFromInit: true},
-			{Key: "update-mode", HideFromInit: true},
+			{Key: "master"},
+			{Key: "nameservers"},
+			{Key: "transfer-key", Secret: true},
+			{Key: "transfer-mode"},
+			{Key: "update-key", Secret: true},
+			{Key: "update-mode"},
 		},
 		Maintainer: "@hnrgrgr",
 		SupportedTypes: []string{

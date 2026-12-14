@@ -22,12 +22,12 @@ func init() {
 	providers.Register[*oracleProvider]("ORACLE", providers.Definition{
 		FriendlyName: "Oracle Cloud Infrastructure",
 		CredFields: []providers.CredsField{
-			{Key: "compartment", HideFromInit: true},
-			{Key: "fingerprint", HideFromInit: true},
-			{Key: "private_key", HideFromInit: true},
-			{Key: "region", HideFromInit: true},
-			{Key: "tenancy_ocid", HideFromInit: true},
-			{Key: "user_ocid", HideFromInit: true},
+			{Key: "compartment"},
+			{Key: "fingerprint"},
+			{Key: "private_key", Multiline: true, Secret: true},
+			{Key: "region"},
+			{Key: "tenancy_ocid"},
+			{Key: "user_ocid"},
 		},
 		Maintainer: "@kallsyms",
 		SupportedTypes: []string{

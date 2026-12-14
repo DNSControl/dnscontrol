@@ -30,9 +30,9 @@ func init() {
 	providers.Register[*realtimeregisterAPI]("REALTIMEREGISTER", providers.Definition{
 		FriendlyName: "Realtime Register",
 		CredFields: []providers.CredsField{
-			{Key: "apikey", HideFromInit: true},
-			{Key: "premium", HideFromInit: true},
-			{Key: "sandbox", HideFromInit: true},
+			{Key: "apikey", Secret: true},
+			{Key: "premium"},
+			{Key: "sandbox"},
 		},
 		Maintainer: "@PJEilers",
 		SupportedTypes: []string{

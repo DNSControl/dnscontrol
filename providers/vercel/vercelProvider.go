@@ -44,8 +44,8 @@ func init() {
 	providers.Register[*vercelProvider]("VERCEL", providers.Definition{
 		FriendlyName: "Vercel",
 		CredFields: []providers.CredsField{
-			{Key: "api_token", HideFromInit: true},
-			{Key: "team_id", HideFromInit: true},
+			{Key: "api_token", Secret: true},
+			{Key: "team_id"},
 		},
 		Maintainer: "@SukkaW",
 		SupportedTypes: []string{

@@ -15,9 +15,9 @@ func init() {
 	providers.Register[*netcupProvider]("NETCUP", providers.Definition{
 		FriendlyName: "netcup",
 		CredFields: []providers.CredsField{
-			{Key: "api-key", HideFromInit: true},
-			{Key: "api-password", HideFromInit: true},
-			{Key: "customer-number", HideFromInit: true},
+			{Key: "api-key", Secret: true},
+			{Key: "api-password", Secret: true},
+			{Key: "customer-number"},
 		},
 		Maintainer: "@kordianbruck",
 		SupportedTypes: []string{

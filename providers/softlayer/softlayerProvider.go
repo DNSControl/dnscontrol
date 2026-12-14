@@ -27,8 +27,8 @@ func init() {
 	providers.Register[*softlayerProvider]("SOFTLAYER", providers.Definition{
 		FriendlyName: "SoftLayer",
 		CredFields: []providers.CredsField{
-			{Key: "api_key", HideFromInit: true},
-			{Key: "username", HideFromInit: true},
+			{Key: "api_key", Secret: true},
+			{Key: "username"},
 		},
 		Maintainer: "NEEDS VOLUNTEER",
 		SupportedTypes: []string{

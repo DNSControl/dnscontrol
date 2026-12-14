@@ -14,9 +14,9 @@ func init() {
 	providers.Register[*powerdnsProvider]("POWERDNS", providers.Definition{
 		FriendlyName: "PowerDNS",
 		CredFields: []providers.CredsField{
-			{Key: "apiKey", HideFromInit: true},
-			{Key: "apiUrl", HideFromInit: true},
-			{Key: "serverName", HideFromInit: true},
+			{Key: "apiKey", Secret: true},
+			{Key: "apiUrl"},
+			{Key: "serverName"},
 		},
 		Maintainer: "@jpbede",
 		SupportedTypes: []string{

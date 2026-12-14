@@ -57,10 +57,10 @@ func init() {
 	providers.Register[*exoscaleProvider]("EXOSCALE", providers.Definition{
 		FriendlyName: "Exoscale",
 		CredFields: []providers.CredsField{
-			{Key: "apikey", HideFromInit: true},
-			{Key: "apizone", HideFromInit: true},
-			{Key: "dns-endpoint", HideFromInit: true},
-			{Key: "secretkey", HideFromInit: true},
+			{Key: "apikey", Secret: true},
+			{Key: "apizone"},
+			{Key: "dns-endpoint"},
+			{Key: "secretkey", Secret: true},
 		},
 		Maintainer: "@Giza",
 		SupportedTypes: []string{

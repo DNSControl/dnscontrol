@@ -30,7 +30,7 @@ func init() {
 	providers.Register[*vultrProvider]("VULTR", providers.Definition{
 		FriendlyName: "Vultr",
 		CredFields: []providers.CredsField{
-			{Key: "token", HideFromInit: true},
+			{Key: "token", Secret: true},
 		},
 		Maintainer: "@pgaskin",
 		SupportedTypes: []string{

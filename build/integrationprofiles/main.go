@@ -156,7 +156,7 @@ func generateWorkflow(workflow string, profiles map[string]map[string]string) (s
 		}
 		seenDomains[value] = true
 		name := value[1:]
-		fmt.Fprintf(&domainLines, "      %s: ${{ vars.%s }}\n      #\n", name, name)
+		fmt.Fprintf(&domainLines, "      %s: ${{ vars.%s }}\n", name, name)
 	}
 	domainLines.WriteString(domainEnd)
 	workflow = replaceBlock(workflow, domainStart, domainEnd, domainLines.String())

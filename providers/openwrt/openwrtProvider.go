@@ -46,9 +46,9 @@ func init() {
 		FriendlyName: "OpenWrt",
 		UnableToGHA:  true,
 		CredFields: []providers.CredsField{
-			{Key: "host", HideFromInit: true},
-			{Key: "password", HideFromInit: true},
-			{Key: "username", HideFromInit: true},
+			{Key: "host"},
+			{Key: "password", Secret: true},
+			{Key: "username"},
 		},
 		Maintainer: "@huskyistaken",
 		SupportedTypes: []string{

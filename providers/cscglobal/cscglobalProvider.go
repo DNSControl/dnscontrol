@@ -45,9 +45,9 @@ func init() {
 	providers.Register[*providerClient]("CSCGLOBAL", providers.Definition{
 		FriendlyName: "CSC Global",
 		CredFields: []providers.CredsField{
-			{Key: "api-key", HideFromInit: true},
-			{Key: "notification_emails", HideFromInit: true},
-			{Key: "user-token", HideFromInit: true},
+			{Key: "api-key", Secret: true},
+			{Key: "notification_emails"},
+			{Key: "user-token", Secret: true},
 		},
 		Maintainer: "@mikenz",
 		SupportedTypes: []string{

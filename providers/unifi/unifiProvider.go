@@ -22,11 +22,11 @@ func init() {
 		FriendlyName: "UniFi",
 		UnableToGHA:  true,
 		CredFields: []providers.CredsField{
-			{Key: "api_key", HideFromInit: true},
-			{Key: "console_id", HideFromInit: true},
-			{Key: "host", HideFromInit: true},
-			{Key: "site", HideFromInit: true},
-			{Key: "skip_tls_verify", HideFromInit: true},
+			{Key: "api_key", Secret: true},
+			{Key: "console_id"},
+			{Key: "host"},
+			{Key: "site"},
+			{Key: "skip_tls_verify"},
 		},
 		Maintainer: "@zupolgec",
 		SupportedTypes: []string{

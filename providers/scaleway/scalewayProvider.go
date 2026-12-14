@@ -30,9 +30,9 @@ func init() {
 	providers.Register[*scalewayProvider]("SCALEWAY", providers.Definition{
 		FriendlyName: "Scaleway",
 		CredFields: []providers.CredsField{
-			{Key: "access_key", HideFromInit: true},
-			{Key: "project_id", HideFromInit: true},
-			{Key: "secret_key", HideFromInit: true},
+			{Key: "access_key", Secret: true},
+			{Key: "project_id"},
+			{Key: "secret_key", Secret: true},
 		},
 		Maintainer: "@alessiopcc",
 		SupportedTypes: []string{

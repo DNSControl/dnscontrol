@@ -49,7 +49,7 @@ func init() {
 	providers.Register[*packetframeProvider]("PACKETFRAME", providers.Definition{
 		FriendlyName: "Packetframe",
 		CredFields: []providers.CredsField{
-			{Key: "token", HideFromInit: true},
+			{Key: "token", Secret: true},
 		},
 		Maintainer: "NEEDS VOLUNTEER",
 		SupportedTypes: []string{
