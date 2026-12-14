@@ -82,6 +82,9 @@ type Definition struct {
 	// CredFields is the inventory of creds.json fields for this provider.
 	// It drives init prompts and integration profile validation/generation.
 	CredFields []CredsField
+	// UnableToGHA excludes this provider's integration profile from the
+	// GitHub Actions workflow. The profile remains usable for local tests.
+	UnableToGHA bool
 
 	// DocsURL optionally overrides https://docs.dnscontrol.org/provider/<lowercase name>
 	// for legacy documentation paths. An override matching the default is an error.

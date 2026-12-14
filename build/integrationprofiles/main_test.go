@@ -38,11 +38,14 @@ func TestValidateProfilesUsesCredFields(t *testing.T) {
 }
 
 func TestGenerateWorkflowUsesProfileReferences(t *testing.T) {
-	workflow := domainStart + domainEnd + secretStart + secretEnd
+	workflow := profilesStart + profilesEnd + domainStart + domainEnd + secretStart + secretEnd
 	profiles := map[string]map[string]string{
 		"CLOUDPRESS": {
 			"TYPE": "CLOUDPRESS", "domain": "$CLOUDPRESS_DOMAIN",
 			"base_url": "$CLOUDPRESS_BASE_URL", "api_token": "$CLOUDPRESS_API_TOKEN",
+		},
+		"UNIFI": {
+			"TYPE": "UNIFI", "domain": "$UNIFI_DOMAIN", "api_key": "$UNIFI_API_KEY",
 		},
 	}
 	got, err := generateWorkflow(workflow, profiles)
@@ -51,12 +54,17 @@ func TestGenerateWorkflowUsesProfileReferences(t *testing.T) {
 	}
 	for _, want := range []string{
 		"CLOUDPRESS_DOMAIN: ${{ vars.CLOUDPRESS_DOMAIN }}",
-		"CLOUDPRESS_BASE_URL: ${{ vars.CLOUDPRESS_BASE_URL }}",
+		"CLOUDPRESS_BASE_URL: ${{ secrets.CLOUDPRESS_BASE_URL }}",
 		"CLOUDPRESS_API_TOKEN: ${{ secrets.CLOUDPRESS_API_TOKEN }}",
+		"GHA_PROFILES: '[\"CLOUDPRESS\"]'",
+		"CLOUDPRESS_DOMAIN: ${{ vars.CLOUDPRESS_DOMAIN }}\n      #",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("workflow lacks %q", want)
 		}
+	}
+	if strings.Contains(got, "UNIFI_DOMAIN") || strings.Contains(got, "UNIFI_API_KEY") {
+		t.Fatal("UnableToGHA provider appeared in workflow")
 	}
 	if again, err := generateWorkflow(got, profiles); err != nil || again != got {
 		t.Errorf("generation is not stable: error = %v", err)

@@ -157,7 +157,6 @@ A field can carry any of the following flags:
 | `EnvVar` | When the environment variable is set, its value becomes the default. |
 | `Internal` | Marks a selector whose answer only drives `ShowIf` logic. The value is not written to `creds.json`. |
 | `HideFromInit` | A real provider parameter that the wizard does not prompt for. Keep it in `CredFields` so integration profile generation can validate and use it. |
-| `IntegrationPublic` | Read this field's integration environment variable from GitHub Actions Variables instead of Secrets. |
 | `ShowIf` | Only ask this field when earlier field answers match the given key/value map. Used to branch between auth methods. |
 | `Default` | Suggested value shown in the prompt. |
 | `Validator` | Custom function that rejects invalid values with an error message. |
@@ -467,9 +466,9 @@ Run `go generate ./` from the repository root. The generator validates every
 credential key in `integrationTest/profiles.json` against the provider's
 `CredFields`, then updates the domain and credential environment variable lists
 in `.github/workflows/pr_integration_tests.yml`. Domains use GitHub Actions
-Variables. Other values use Secrets unless their `CredsField` is marked
-`IntegrationPublic`. Run `go run ./build/integrationprofiles -check` to verify
-that the workflow is current.
+Variables. Provider parameters use Secrets. Providers marked `UnableToGHA` in
+their definition keep a local profile but are omitted from the workflow. Run
+`go run ./build/integrationprofiles -check` to verify that the workflow is current.
 
 ## Step 16: Check your work
 

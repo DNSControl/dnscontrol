@@ -54,8 +54,9 @@ credential environment lists in `.github/workflows/pr_integration_tests.yml`.
 
 Step 3. Add the secrets to the repo.
 
-The domain variable is stored as a GitHub Actions Variable. Other values are
-stored as Secrets unless the provider's `CredsField` has `IntegrationPublic`.
+The domain variable is stored as a GitHub Actions Variable. Provider parameters
+are stored as Secrets. Providers marked `UnableToGHA` are omitted from the
+workflow and can only use local integration profiles.
 
 1. Go to Settings -> Secrets and variables -> Actions.
 

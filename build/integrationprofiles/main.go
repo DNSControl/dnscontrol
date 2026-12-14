@@ -18,12 +18,14 @@ import (
 )
 
 const (
-	profilesPath = "integrationTest/profiles.json"
-	workflowPath = ".github/workflows/pr_integration_tests.yml"
-	domainStart  = "      # BEGIN GENERATED PROVIDER DOMAINS\n"
-	domainEnd    = "      # END GENERATED PROVIDER DOMAINS\n"
-	secretStart  = "      # BEGIN GENERATED PROVIDER CREDENTIALS\n"
-	secretEnd    = "      # END GENERATED PROVIDER CREDENTIALS\n"
+	profilesPath  = "integrationTest/profiles.json"
+	workflowPath  = ".github/workflows/pr_integration_tests.yml"
+	domainStart   = "      # BEGIN GENERATED PROVIDER DOMAINS\n"
+	domainEnd     = "      # END GENERATED PROVIDER DOMAINS\n"
+	secretStart   = "      # BEGIN GENERATED PROVIDER CREDENTIALS\n"
+	secretEnd     = "      # END GENERATED PROVIDER CREDENTIALS\n"
+	profilesStart = "          # BEGIN GENERATED GHA PROFILES\n"
+	profilesEnd   = "          # END GENERATED GHA PROFILES\n"
 )
 
 var envName = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
@@ -133,55 +135,66 @@ func generateWorkflow(workflow string, profiles map[string]map[string]string) (s
 		"      # PROVIDER DOMAIN LIST\n", "      # PROVIDER SECRET LIST\n")
 	workflow = stripOrReplace(workflow, secretStart, secretEnd,
 		"      # PROVIDER SECRET LIST\n", "    concurrency:\n")
-	if !strings.Contains(workflow, domainStart) || !strings.Contains(workflow, secretStart) {
+	if !strings.Contains(workflow, domainStart) || !strings.Contains(workflow, secretStart) || !strings.Contains(workflow, profilesStart) {
 		return "", errors.New("workflow provider-list markers are missing")
 	}
-	domains := map[string]bool{}
-	credentials := map[string]bool{}
-	for _, p := range profiles {
-		for key, value := range p {
-			if !strings.HasPrefix(value, "$") {
-				continue
-			}
-			name := value[1:]
-			if key == "domain" {
-				domains[name] = true
-				continue
-			}
-			def, _ := providers.GetDefinition(p["TYPE"])
-			public := false
-			for _, f := range def.CredFields {
-				if f.Key == key {
-					public = f.IntegrationPublic
-					break
-				}
-			}
-			if previous, ok := credentials[name]; ok && previous != public {
-				return "", fmt.Errorf("environment variable %s is both public and secret", name)
-			}
-			credentials[name] = public
-		}
+	eligible := eligibleProfiles(profiles)
+	listJSON, err := json.Marshal(eligible)
+	if err != nil {
+		return "", err
 	}
+	profileLines := profilesStart + "          GHA_PROFILES: '" + string(listJSON) + "'\n" + profilesEnd
+	workflow = replaceBlock(workflow, profilesStart, profilesEnd, profileLines)
 	var domainLines strings.Builder
 	domainLines.WriteString(domainStart)
 	domainLines.WriteString("      # Domains are GitHub Actions variables.\n")
-	for _, name := range sortedKeys(domains) {
-		fmt.Fprintf(&domainLines, "      %s: ${{ vars.%s }}\n", name, name)
+	seenDomains := map[string]bool{}
+	for _, profileName := range eligible {
+		value := profiles[profileName]["domain"]
+		if !strings.HasPrefix(value, "$") || seenDomains[value] {
+			continue
+		}
+		seenDomains[value] = true
+		name := value[1:]
+		fmt.Fprintf(&domainLines, "      %s: ${{ vars.%s }}\n      #\n", name, name)
 	}
 	domainLines.WriteString(domainEnd)
 	workflow = replaceBlock(workflow, domainStart, domainEnd, domainLines.String())
 	var credentialLines strings.Builder
 	credentialLines.WriteString(secretStart)
-	credentialLines.WriteString("      # Credentials use secrets unless CredFields marks them public.\n")
-	for _, name := range sortedKeys(credentials) {
-		context := "secrets"
-		if credentials[name] {
-			context = "vars"
+	credentialLines.WriteString("      # Provider parameters are GitHub Actions secrets.\n")
+	seenCredentials := map[string]bool{}
+	for _, profileName := range eligible {
+		p := profiles[profileName]
+		var names []string
+		for key, value := range p {
+			if key == "TYPE" || key == "domain" || !strings.HasPrefix(value, "$") || seenCredentials[value] {
+				continue
+			}
+			seenCredentials[value] = true
+			names = append(names, value[1:])
 		}
-		fmt.Fprintf(&credentialLines, "      %s: ${{ %s.%s }}\n", name, context, name)
+		slices.Sort(names)
+		for _, name := range names {
+			fmt.Fprintf(&credentialLines, "      %s: ${{ secrets.%s }}\n", name, name)
+		}
+		if len(names) > 0 {
+			credentialLines.WriteString("      #\n")
+		}
 	}
 	credentialLines.WriteString(secretEnd)
 	return replaceBlock(workflow, secretStart, secretEnd, credentialLines.String()), nil
+}
+
+func eligibleProfiles(profiles map[string]map[string]string) []string {
+	var eligible []string
+	for _, name := range sortedKeys(profiles) {
+		def, ok := providers.GetDefinition(profiles[name]["TYPE"])
+		if ok && !def.UnableToGHA {
+			eligible = append(eligible, name)
+		}
+	}
+	return eligible
 }
 
 func stripOrReplace(s, start, end, legacyStart, legacyEnd string) string {

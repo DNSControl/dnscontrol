@@ -40,11 +40,10 @@ func init() {
 		CanDualHost:   providers.Cannot(),
 		CredFields: []providers.CredsField{
 			{
-				Key:               "base_url",
-				IntegrationPublic: true,
-				Label:             "API base URL",
-				Help:              "Base URL of your CloudPress instance, e.g. https://app.cloudpress.com (CloudPress is brand/instance specific, so there is no single default host).",
-				Required:          true,
+				Key:      "base_url",
+				Label:    "API base URL",
+				Help:     "Base URL of your CloudPress instance, e.g. https://app.cloudpress.com (CloudPress is brand/instance specific, so there is no single default host).",
+				Required: true,
 			},
 			{
 				Key:      "api_token",
@@ -54,10 +53,9 @@ func init() {
 				Required: true,
 			},
 			{
-				Key:               "account_id",
-				IntegrationPublic: true,
-				Label:             "Account ID",
-				Help:              "Account ID sent as the X-Auth-Account header. Required when creating new zones with a user API key.",
+				Key:   "account_id",
+				Label: "Account ID",
+				Help:  "Account ID sent as the X-Auth-Account header. Required when creating new zones with a user API key.",
 			},
 			{
 				Key:   "retry_base_delay",

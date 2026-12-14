@@ -57,9 +57,6 @@ type CredsField struct {
 	// wizard. Unlike Internal, the key remains provider configuration metadata
 	// and can be used by integration profile generation.
 	HideFromInit bool
-	// IntegrationPublic stores this field's integration environment variable
-	// as a GitHub Actions variable instead of a secret.
-	IntegrationPublic bool
 	// ShowIf restricts when this field is shown. Each entry maps an
 	// earlier field's Key to the value that must be selected for this
 	// field to appear. An empty map means always show.
