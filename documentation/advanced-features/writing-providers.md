@@ -156,6 +156,8 @@ A field can carry any of the following flags:
 | `ConfirmValue` | Asks a yes/no question instead of free text. Yes writes this value to `creds.json`, no leaves the key out. Use it for on/off settings such as a sandbox flag. |
 | `EnvVar` | When the environment variable is set, its value becomes the default. |
 | `Internal` | Marks a selector whose answer only drives `ShowIf` logic. The value is not written to `creds.json`. |
+| `HideFromInit` | A real provider parameter that the wizard does not prompt for. Keep it in `CredFields` so integration profile generation can validate and use it. |
+| `IntegrationPublic` | Read this field's integration environment variable from GitHub Actions Variables instead of Secrets. |
 | `ShowIf` | Only ask this field when earlier field answers match the given key/value map. Used to branch between auth methods. |
 | `Default` | Suggested value shown in the prompt. |
 | `Validator` | Custom function that rejects invalid values with an error message. |
@@ -241,8 +243,14 @@ Integration testing is the most important kind of testing when adding a new prov
 All records will be deleted from the test domain!  Use a OTE domain or a real domain that isn't otherwise in use and can be destroyed.
 {% endhint %}
 
-- Edit [integrationTest/profiles.json](https://github.com/DNSControl/dnscontrol/blob/main/integrationTest/profiles.json):
-  - Add the `creds.json` info required for this provider in the form of environment variables.
+- List every provider configuration key in `CredFields`, including keys that
+  `dnscontrol init` should not prompt for (`HideFromInit: true`).
+- Run `go run ./build/integrationprofiles -add PROVIDER` from the repository
+  root, replacing `PROVIDER` with the registered provider name. This creates
+  the integration profile from `CredFields` and updates the workflow variables.
+- Review the new entry in [integrationTest/profiles.json](https://github.com/DNSControl/dnscontrol/blob/main/integrationTest/profiles.json).
+  Adjust environment variable names or literal values if the provider needs
+  them. Run `go generate ./` afterward to refresh the workflow.
 
 Now you can run the integration tests.
 
@@ -455,39 +463,13 @@ See [documentation/release-engineering.md](../release/release-engineering.md) fo
 
 ## Step 15: Update `pr_integration_tests.yml`
 
-Edit `.github/workflows/pr_integration_tests.yml`
-
-- Add your providers `_DOMAIN` env variable:
-  - Add it to the `env` section of `integration-tests`.
-  - Please keep this list sorted alphabetically.
-  - To find this section, search for `PROVIDER SECRET LIST`.
-
-For example, the entry for BIND looks like:
-
-{% code title=".github/workflows/pr_integration_tests.yml" %}
-
-```yaml
-        BIND_DOMAIN: ${{ vars.BIND_DOMAIN }}
-```
-
-{% endcode %}
-
-- Add your providers other ENV variables:
-  - Every provider requires different variables set to perform the integration tests.  The list of such variables is in `integrationTest/profiles.json`.
-  - You've already added `*_DOMAIN` to `pr_integration_tests.yml`. Now we're going to add the remaining ones.
-
-To find this section, search for `PROVIDER SECRET LIST`.
-
-For example, the entry for CLOUDFLAREAPI looks like this:
-
-{% code title=".github/workflows/pr_integration_tests.yml" %}
-
-```yaml
-        CLOUDFLAREAPI_ACCOUNTID: ${{ secrets.CLOUDFLAREAPI_ACCOUNTID }}
-        CLOUDFLAREAPI_TOKEN: ${{ secrets.CLOUDFLAREAPI_TOKEN }}
-```
-
-{% endcode %}
+Run `go generate ./` from the repository root. The generator validates every
+credential key in `integrationTest/profiles.json` against the provider's
+`CredFields`, then updates the domain and credential environment variable lists
+in `.github/workflows/pr_integration_tests.yml`. Domains use GitHub Actions
+Variables. Other values use Secrets unless their `CredsField` is marked
+`IntegrationPublic`. Run `go run ./build/integrationprofiles -check` to verify
+that the workflow is current.
 
 ## Step 16: Check your work
 

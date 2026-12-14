@@ -127,6 +127,19 @@ func TestCollectFieldsConfirmValueNo(t *testing.T) {
 	}
 }
 
+func TestCollectFieldsHideFromInit(t *testing.T) {
+	meta := &providers.Definition{CredFields: []providers.CredsField{
+		{Key: "integration-setting", Required: true, HideFromInit: true},
+	}}
+	got, err := collectFields(&stubAsker{t: t}, meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 0 {
+		t.Fatalf("hidden field appeared in init output: %v", got)
+	}
+}
+
 // runeKey builds a KeyPressMsg for a printable sequence like "y" or " ".
 func runeKey(s string) tea.KeyPressMsg {
 	key := tea.KeyPressMsg{Text: s}

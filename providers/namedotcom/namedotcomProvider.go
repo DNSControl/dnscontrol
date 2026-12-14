@@ -55,7 +55,12 @@ func (n *namedotcomProvider) Initialize(conf map[string]string, _ json.RawMessag
 func init() {
 	providers.Register[*namedotcomProvider]("NAMEDOTCOM", providers.Definition{
 		FriendlyName: "Name.com",
-		Maintainer:   "NEEDS VOLUNTEER",
+		CredFields: []providers.CredsField{
+			{Key: "apikey", HideFromInit: true},
+			{Key: "apiurl", HideFromInit: true},
+			{Key: "apiuser", HideFromInit: true},
+		},
+		Maintainer: "NEEDS VOLUNTEER",
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS",

@@ -53,7 +53,13 @@ func getOVHEndpoint(params map[string]string) string {
 func init() {
 	providers.Register[*ovhProvider]("OVH", providers.Definition{
 		FriendlyName: "OVHcloud",
-		Maintainer:   "@masterzen",
+		CredFields: []providers.CredsField{
+			{Key: "app-key", HideFromInit: true},
+			{Key: "app-secret-key", HideFromInit: true},
+			{Key: "consumer-key", HideFromInit: true},
+			{Key: "endpoint", HideFromInit: true},
+		},
+		Maintainer: "@masterzen",
 		SupportedTypes: []string{
 			"Basic8",
 			"SSHFP",

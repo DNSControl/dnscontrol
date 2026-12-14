@@ -43,7 +43,11 @@ func (c *vercelProvider) SetConversionObserver(observer providers.ConversionObse
 func init() {
 	providers.Register[*vercelProvider]("VERCEL", providers.Definition{
 		FriendlyName: "Vercel",
-		Maintainer:   "@SukkaW",
+		CredFields: []providers.CredsField{
+			{Key: "api_token", HideFromInit: true},
+			{Key: "team_id", HideFromInit: true},
+		},
+		Maintainer: "@SukkaW",
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS",

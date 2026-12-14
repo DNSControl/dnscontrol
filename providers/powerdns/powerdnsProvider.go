@@ -13,7 +13,12 @@ import (
 func init() {
 	providers.Register[*powerdnsProvider]("POWERDNS", providers.Definition{
 		FriendlyName: "PowerDNS",
-		Maintainer:   "@jpbede",
+		CredFields: []providers.CredsField{
+			{Key: "apiKey", HideFromInit: true},
+			{Key: "apiUrl", HideFromInit: true},
+			{Key: "serverName", HideFromInit: true},
+		},
+		Maintainer: "@jpbede",
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS:Can:Needs to be enabled in PowerDNS first: https://doc.powerdns.com/authoritative/guides/alias.html",

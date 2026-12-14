@@ -29,7 +29,10 @@ Info required in `creds.json`:
 func init() {
 	providers.Register[*vultrProvider]("VULTR", providers.Definition{
 		FriendlyName: "Vultr",
-		Maintainer:   "@pgaskin",
+		CredFields: []providers.CredsField{
+			{Key: "token", HideFromInit: true},
+		},
+		Maintainer: "@pgaskin",
 		SupportedTypes: []string{
 			"Basic8",
 			"SSHFP",

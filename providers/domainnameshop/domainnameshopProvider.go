@@ -25,7 +25,11 @@ type domainNameShopProvider struct {
 func init() {
 	providers.Register[*domainNameShopProvider]("DOMAINNAMESHOP", providers.Definition{
 		FriendlyName: "Domainnameshop",
-		Maintainer:   "@SimenBai",
+		CredFields: []providers.CredsField{
+			{Key: "secret", HideFromInit: true},
+			{Key: "token", HideFromInit: true},
+		},
+		Maintainer: "@SimenBai",
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS:Unimplemented:Needs custom implementation",

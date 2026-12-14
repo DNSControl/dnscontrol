@@ -29,7 +29,12 @@ type scalewayProvider struct {
 func init() {
 	providers.Register[*scalewayProvider]("SCALEWAY", providers.Definition{
 		FriendlyName: "Scaleway",
-		Maintainer:   "@alessiopcc",
+		CredFields: []providers.CredsField{
+			{Key: "access_key", HideFromInit: true},
+			{Key: "project_id", HideFromInit: true},
+			{Key: "secret_key", HideFromInit: true},
+		},
+		Maintainer: "@alessiopcc",
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS",

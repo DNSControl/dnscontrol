@@ -26,7 +26,11 @@ type softlayerProvider struct {
 func init() {
 	providers.Register[*softlayerProvider]("SOFTLAYER", providers.Definition{
 		FriendlyName: "SoftLayer",
-		Maintainer:   "NEEDS VOLUNTEER",
+		CredFields: []providers.CredsField{
+			{Key: "api_key", HideFromInit: true},
+			{Key: "username", HideFromInit: true},
+		},
+		Maintainer: "NEEDS VOLUNTEER",
 		SupportedTypes: []string{
 			"Basic8",
 			"CAA:Cannot",

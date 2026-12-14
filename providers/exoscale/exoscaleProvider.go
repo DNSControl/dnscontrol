@@ -56,7 +56,13 @@ func (provider *exoscaleProvider) Initialize(m map[string]string, _ json.RawMess
 func init() {
 	providers.Register[*exoscaleProvider]("EXOSCALE", providers.Definition{
 		FriendlyName: "Exoscale",
-		Maintainer:   "@Giza",
+		CredFields: []providers.CredsField{
+			{Key: "apikey", HideFromInit: true},
+			{Key: "apizone", HideFromInit: true},
+			{Key: "dns-endpoint", HideFromInit: true},
+			{Key: "secretkey", HideFromInit: true},
+		},
+		Maintainer: "@Giza",
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS",

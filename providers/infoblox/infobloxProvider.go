@@ -11,7 +11,14 @@ import (
 func init() {
 	providers.Register[*infobloxProvider]("INFOBLOX", providers.Definition{
 		FriendlyName: "Infoblox",
-		Maintainer:   "@matthewmgamble",
+		CredFields: []providers.CredsField{
+			{Key: "host", HideFromInit: true},
+			{Key: "password", HideFromInit: true},
+			{Key: "tls_skip_verify", HideFromInit: true},
+			{Key: "username", HideFromInit: true},
+			{Key: "view", HideFromInit: true},
+		},
+		Maintainer: "@matthewmgamble",
 		SupportedTypes: []string{
 			"Basic8",
 			"PTR",

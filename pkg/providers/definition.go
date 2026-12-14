@@ -79,7 +79,8 @@ type Definition struct {
 
 	// "init" fields:
 
-	// CredFields is a description of the creds.json fields for this provider. Used by "init".
+	// CredFields is the inventory of creds.json fields for this provider.
+	// It drives init prompts and integration profile validation/generation.
 	CredFields []CredsField
 
 	// DocsURL optionally overrides https://docs.dnscontrol.org/provider/<lowercase name>

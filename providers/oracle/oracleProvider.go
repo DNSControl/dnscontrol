@@ -21,7 +21,15 @@ import (
 func init() {
 	providers.Register[*oracleProvider]("ORACLE", providers.Definition{
 		FriendlyName: "Oracle Cloud Infrastructure",
-		Maintainer:   "@kallsyms",
+		CredFields: []providers.CredsField{
+			{Key: "compartment", HideFromInit: true},
+			{Key: "fingerprint", HideFromInit: true},
+			{Key: "private_key", HideFromInit: true},
+			{Key: "region", HideFromInit: true},
+			{Key: "tenancy_ocid", HideFromInit: true},
+			{Key: "user_ocid", HideFromInit: true},
+		},
+		Maintainer: "@kallsyms",
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS",

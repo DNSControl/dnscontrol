@@ -359,9 +359,9 @@ GHA is configured to run an integration test for any provider listed in the "pro
 
 ### How do I add a single new integration test?
 
-1. Ensure the provider has an entry in `integrationTest/profiles.json`.
+1. Ensure the provider has an entry in `integrationTest/profiles.json`. Create one with `go run ./build/integrationprofiles -add PROVIDER` when needed.
 2. Set the `FOO_DOMAIN` variables in GHA via https://github.com/DNSControl/dnscontrol/settings/variables/actions
-3. All other variables should be stored as secrets (for consistency).  Add them to the `integration-tests` section of `.github/workflows/pr_integration_tests.yml`. Set them in GHA via https://github.com/DNSControl/dnscontrol/settings/secrets/actions
+3. All other variables should be stored as secrets (for consistency), unless their `CredsField` has `IntegrationPublic`. Run `go generate ./` to update the `integration-tests` workflow environment list. Set secret values in GHA via https://github.com/DNSControl/dnscontrol/settings/secrets/actions
 
 ### How do I add a "bring your own keys" integration test?
 
