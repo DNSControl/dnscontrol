@@ -249,7 +249,8 @@ All records will be deleted from the test domain!  Use a OTE domain or a real do
   the integration profile from `CredFields` and updates the workflow variables.
 - Review the new entry in [integrationTest/profiles.json](https://github.com/DNSControl/dnscontrol/blob/main/integrationTest/profiles.json).
   Adjust environment variable names or literal values if the provider needs
-  them. Run `go generate ./` afterward to refresh the workflow.
+  them. Profile names must start with A-Z and contain only A-Z, 0-9, or `_`.
+  Run `go generate ./` afterward to refresh the workflow.
 
 Now you can run the integration tests.
 

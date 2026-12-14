@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
+	"gopkg.in/yaml.v3"
 )
 
 func TestNewProfileIncludesHiddenButNotInternal(t *testing.T) {
@@ -34,6 +35,23 @@ func TestValidateProfilesUsesCredFields(t *testing.T) {
 	profiles["AXFRDDNS"]["unknown"] = "$AXFRDDNS_UNKNOWN"
 	if err := validateProfiles(profiles); err == nil || !strings.Contains(err.Error(), "absent from AXFRDDNS CredFields") {
 		t.Fatalf("unknown key error = %v", err)
+	}
+}
+
+func TestValidateProfilesRejectsUnsafeNames(t *testing.T) {
+	for _, name := range []string{"BAD'NAME", "bad", "1BAD", ""} {
+		t.Run(name, func(t *testing.T) {
+			profiles := map[string]map[string]string{name: {
+				"TYPE": "BIND", "domain": "$BIND_DOMAIN",
+			}}
+			if err := validateProfiles(profiles); err == nil || !strings.Contains(err.Error(), "invalid profile name") {
+				t.Fatalf("validation error = %v", err)
+			}
+			workflow := profilesStart + profilesEnd + domainStart + domainEnd + secretStart + secretEnd
+			if _, err := generateWorkflow(workflow, profiles); err == nil {
+				t.Fatal("generated workflow with an invalid profile name")
+			}
+		})
 	}
 }
 
@@ -67,6 +85,14 @@ func TestGenerateWorkflowUsesProfileReferences(t *testing.T) {
 	}
 	if strings.Contains(got, "CLOUDPRESS_DOMAIN: ${{ vars.CLOUDPRESS_DOMAIN }}\n      #\n") {
 		t.Fatal("domain list contains a separator comment")
+	}
+	block := got[strings.Index(got, profilesStart)+len(profilesStart) : strings.Index(got, profilesEnd)]
+	var parsed map[string]string
+	if err := yaml.Unmarshal([]byte(block), &parsed); err != nil {
+		t.Fatalf("generated profile list is invalid YAML: %v", err)
+	}
+	if parsed["GHA_PROFILES"] != `["CLOUDPRESS"]` {
+		t.Fatalf("decoded GHA_PROFILES = %q", parsed["GHA_PROFILES"])
 	}
 	if again, err := generateWorkflow(got, profiles); err != nil || again != got {
 		t.Errorf("generation is not stable: error = %v", err)

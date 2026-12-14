@@ -15,6 +15,7 @@ import (
 
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 	_ "github.com/DNSControl/dnscontrol/v5/pkg/providers/_all"
+	"gopkg.in/yaml.v3"
 )
 
 const (
@@ -105,6 +106,9 @@ func newProfile(def *providers.Definition) map[string]string {
 
 func validateProfiles(profiles map[string]map[string]string) error {
 	for name, profile := range profiles {
+		if !envName.MatchString(name) {
+			return fmt.Errorf("invalid profile name %q: use only A-Z, 0-9, and _, starting with a letter", name)
+		}
 		def, ok := providers.GetDefinition(profile["TYPE"])
 		if !ok {
 			return fmt.Errorf("profile %q has unknown TYPE %q", name, profile["TYPE"])
@@ -131,6 +135,9 @@ func validateProfiles(profiles map[string]map[string]string) error {
 }
 
 func generateWorkflow(workflow string, profiles map[string]map[string]string) (string, error) {
+	if err := validateProfiles(profiles); err != nil {
+		return "", err
+	}
 	workflow = stripOrReplace(workflow, domainStart, domainEnd,
 		"      # PROVIDER DOMAIN LIST\n", "      # PROVIDER SECRET LIST\n")
 	workflow = stripOrReplace(workflow, secretStart, secretEnd,
@@ -143,8 +150,19 @@ func generateWorkflow(workflow string, profiles map[string]map[string]string) (s
 	if err != nil {
 		return "", err
 	}
-	profileLines := profilesStart + "          GHA_PROFILES: '" + string(listJSON) + "'\n" + profilesEnd
-	workflow = replaceBlock(workflow, profilesStart, profilesEnd, profileLines)
+	profileYAML, err := yaml.Marshal(map[string]string{"GHA_PROFILES": string(listJSON)})
+	if err != nil {
+		return "", err
+	}
+	var profileLines strings.Builder
+	profileLines.WriteString(profilesStart)
+	for _, line := range strings.Split(strings.TrimSuffix(string(profileYAML), "\n"), "\n") {
+		profileLines.WriteString("          ")
+		profileLines.WriteString(line)
+		profileLines.WriteByte('\n')
+	}
+	profileLines.WriteString(profilesEnd)
+	workflow = replaceBlock(workflow, profilesStart, profilesEnd, profileLines.String())
 	var domainLines strings.Builder
 	domainLines.WriteString(domainStart)
 	domainLines.WriteString("      # Domains are GitHub Actions variables.\n")
