@@ -17,6 +17,7 @@ providers/desec @D3luxee
 providers/digitalocean @chicks-net
 providers/dnscale @dnscale-ops
 providers/dnsimple @onlyhavecans
+providers/dnskitchen @newbold
 providers/dnsmadeeasy @vojtad
 providers/doh @mikenz
 providers/domainnameshop @SimenBai
@@ -64,6 +65,7 @@ providers/ovh @masterzen
 providers/porkbun @imlonghao
 providers/powerdns @jpbede
 providers/primedns @voyo
+providers/questeldomains @andreassollnet
 providers/realtimeregister @PJEilers
 providers/route53 @tresni
 providers/rwth @mistererwin

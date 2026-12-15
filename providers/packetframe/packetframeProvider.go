@@ -48,7 +48,10 @@ func (api *packetframeProvider) Initialize(m map[string]string, _ json.RawMessag
 func init() {
 	providers.Register[*packetframeProvider]("PACKETFRAME", providers.Definition{
 		FriendlyName: "Packetframe",
-		Maintainer:   "NEEDS VOLUNTEER",
+		CredFields: []providers.CredsField{
+			{Key: "token", Secret: true, Required: true},
+		},
+		Maintainer: "NEEDS VOLUNTEER",
 		SupportedTypes: []string{
 			"Basic8",
 			"PTR",

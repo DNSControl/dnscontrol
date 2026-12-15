@@ -85,13 +85,6 @@
     "apiuser": "$CLOUDFLAREAPI_USER",
     "domain": "$CLOUDFLAREAPI_DOMAIN"
   },
-  "CLOUDFLAREAPI_OLD": {
-    "TYPE": "CLOUDFLAREAPI_OLD",
-    "apikey": "$CF_KEY",
-    "apiuser": "$CF_USER",
-    "domain": "$CF_DOMAIN",
-    "knownFailures": "54"
-  },
   "CLOUDNS": {
     "TYPE": "CLOUDNS",
     "auth-id": "$CLOUDNS_AUTH_ID",
@@ -147,6 +140,12 @@
     "baseurl": "$DNSIMPLE_BASEURL",
     "domain": "$DNSIMPLE_DOMAIN",
     "token": "$DNSIMPLE_TOKEN"
+  },
+  "DNSKITCHEN": {
+    "TYPE": "DNSKITCHEN",
+    "api_base_url": "$DNSKITCHEN_API_BASE_URL",
+    "api_token": "$DNSKITCHEN_API_TOKEN",
+    "domain": "$DNSKITCHEN_DOMAIN"
   },
   "DNSMADEEASY": {
     "TYPE": "DNSMADEEASY",
@@ -422,6 +421,12 @@
     "api_url": "$PRIMEDNS_API_URL",
     "domain": "$PRIMEDNS_DOMAIN"
   },
+  "QUESTELDOMAINS": {
+    "TYPE": "QUESTELDOMAINS",
+    "api_token": "$QUESTELDOMAINS_API_TOKEN",
+    "api_url": "$QUESTELDOMAINS_API_URL",
+    "domain": "$QUESTELDOMAINS_DOMAIN"
+  },
   "REALTIMEREGISTER": {
     "TYPE": "REALTIMEREGISTER",
     "apikey": "$REALTIMEREGISTER_APIKEY",
@@ -481,7 +486,6 @@
     "console_id": "$UNIFI_CONSOLE_ID",
     "domain": "$UNIFI_DOMAIN",
     "host": "$UNIFI_HOST",
-    "knownFailures": "26,43",
     "site": "$UNIFI_SITE",
     "skip_tls_verify": "$UNIFI_SKIP_TLS_VERIFY"
   },

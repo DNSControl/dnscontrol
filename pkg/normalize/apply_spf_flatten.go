@@ -2,7 +2,6 @@ package normalize
 
 import (
 	"cmp"
-	"fmt"
 	"slices"
 	"strconv"
 	"strings"
@@ -70,7 +69,7 @@ func flattenSPFs(cfg *models.DNSConfig) []error {
 				if oh, ok := txt.Metadata["overhead1"]; ok {
 					i, err := strconv.Atoi(oh)
 					if err != nil {
-						errs = append(errs, Warning{fmt.Errorf("split overhead1 %q is not an int", oh)})
+						errs = append(errs, warningf("split overhead1 %q is not an int", oh))
 					}
 					overhead1 = i
 				}
@@ -80,13 +79,13 @@ func flattenSPFs(cfg *models.DNSConfig) []error {
 				if oh, ok := txt.Metadata["txtMaxSize"]; ok {
 					i, err := strconv.Atoi(oh)
 					if err != nil {
-						errs = append(errs, Warning{fmt.Errorf("split txtMaxSize %q is not an int", oh)})
+						errs = append(errs, warningf("split txtMaxSize %q is not an int", oh))
 					}
 					txtMaxSize = i
 				}
 
 				if !strings.Contains(split, "%d") {
-					errs = append(errs, Warning{fmt.Errorf("split format `%s` in `%s` is not proper format (missing %%d)", split, txt.GetLabelFQDN())})
+					errs = append(errs, warningf("split format `%s` in `%s` is not proper format (missing %%d)", split, txt.GetLabelFQDN()))
 					continue
 				}
 				recs := rec.TXTSplit(split+"."+domain.Name, overhead1, txtMaxSize)
@@ -114,7 +113,7 @@ func flattenSPFs(cfg *models.DNSConfig) []error {
 	}
 	// check if cache is stale
 	for _, e := range cache.ResolveErrors() {
-		errs = append(errs, Warning{fmt.Errorf("problem resolving SPF record: %w", e)})
+		errs = append(errs, warningf("problem resolving SPF record: %w", e))
 	}
 	if len(cache.ResolveErrors()) == 0 {
 		changed := cache.ChangedRecords()
@@ -123,7 +122,7 @@ func flattenSPFs(cfg *models.DNSConfig) []error {
 				errs = append(errs, err)
 			} else if cache.IsCachePreserved() {
 				// Only warn if we loaded an existing cache file. The file is still created, which helps people enable this feature.
-				errs = append(errs, Warning{fmt.Errorf("%d spf record lookups are out of date with cache (%s).\nWrote changes to spfcache.updated.json. Please rename and commit:\n    $ mv spfcache.updated.json spfcache.json\n    $ git commit -m 'Update spfcache.json' spfcache.json", len(changed), strings.Join(changed, ","))})
+				errs = append(errs, warningf("%d spf record lookups are out of date with cache (%s).\nWrote changes to spfcache.updated.json. Please rename and commit:\n    $ mv spfcache.updated.json spfcache.json\n    $ git commit -m 'Update spfcache.json' spfcache.json", len(changed), strings.Join(changed, ",")))
 			}
 		}
 	}

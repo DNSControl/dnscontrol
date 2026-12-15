@@ -67,7 +67,8 @@ jobs:
       - name: Set Integration Test Providers
         id: get_integration_test_providers
         shell: bash
-        # A provider is enabled for testing when its <PROVIDER>_DOMAIN is set.
+        # A profile is enabled when the environment variable named in its
+        # domain field is set. Some profiles use a shorter variable prefix.
         # Those values live in the `env` and `vars` contexts (see the
         # integration-tests job, which reads every *_DOMAIN from vars.*), so we
         # only inspect those two. We deliberately do NOT read `toJson(secrets)`:
@@ -80,7 +81,8 @@ jobs:
             jq -c \
               --argjson env "$ENV_CONTEXT" \
               --argjson vars "$VARS_CONTEXT" \
-              '[ keys_unsorted[] | select( ($env[. + "_DOMAIN"] // $vars[. + "_DOMAIN"]) != null ) ]' \
+              --argjson gha "$GHA_PROFILES" \
+              '[ to_entries[] | select(.key as $name | $gha | index($name)) | select((.value.domain | startswith("$")) and (($env[.value.domain[1:]] // $vars[.value.domain[1:]]) != null)) | .key ]' \
               integrationTest/profiles.json
           )"
           echo "Integration test providers: $providers"
@@ -88,6 +90,9 @@ jobs:
         env:
           ENV_CONTEXT: ${{ toJson(env) }}
           VARS_CONTEXT: ${{ toJson(vars) }}
+          # BEGIN GENERATED GHA PROFILES
+          GHA_PROFILES: '["AKAMAIEDGEDNS","ALIDNS","AUTODNS","AXFRDDNS","AXFRDDNS_DNSSEC","AZURE_DNS","AZURE_PRIVATE_DNS","BIND","BUNNY_DNS","CLOUDFLAREAPI","CLOUDNS","CLOUDPRESS","CNR","CONSTELLIX","CSCGLOBAL","DESEC","DIGITALOCEAN","DNSCALE","DNSIMPLE","DNSKITCHEN","DNSMADEEASY","DOMAINNAMESHOP","DYNU","EXOSCALE","GANDI_V5","GCLOUD","GCORE","GIDINET","GIGAHOST","HEDNS","HETZNER_V2","HOSTINGDE","HUAWEICLOUD","INFOMANIAK","INWX","IONOS","JOKER","LINODE","LOOPIA","LUADNS","MISAKA","MITTWALD","MYTHICBEASTS","NAMECHEAP","NAMEDOTCOM","NAMEOCEAN","NETBIRD","NETCUP","NETLIFY","NETNOD","NEXDNS","NS1","OPENPROVIDER","ORACLE","OVH","PACKETFRAME","PORKBUN","POWERDNS","PRIMEDNS","QUESTELDOMAINS","REALTIMEREGISTER","ROUTE53","SAKURACLOUD","SCALEWAY","SOFTLAYER","SPACESHIP","TENCENTDNS","TRANSIP","VERCEL","VULTR","WEBSUPPORT"]'
+          # END GENERATED GHA PROFILES
 
   # warm-gomod-cache: Downloads and compiles the module graph exactly once
   # (instead of once per matrix job).
@@ -152,24 +157,20 @@ jobs:
       # nothing appeared in the GitHub UI until the very end.)
       GOTESTSUM_FORMAT: standard-verbose
 
-      # PROVIDER DOMAIN LIST
-      # Providers are only tested if their _DOMAIN is set.
-      # (These are "vars".)
+      # BEGIN GENERATED PROVIDER DOMAINS
+      # Domains are GitHub Actions variables.
       AED_DOMAIN: ${{ vars.AED_DOMAIN }}
       ALIDNS_DOMAIN: ${{ vars.ALIDNS_DOMAIN }}
       AUTODNS_DOMAIN: ${{ vars.AUTODNS_DOMAIN }}
-      AXFRDDNS_DNSSEC_DOMAIN: ${{ vars.AXFRDDNS_DNSSEC_DOMAIN }}
       AXFRDDNS_DOMAIN: ${{ vars.AXFRDDNS_DOMAIN }}
+      AXFRDDNS_DNSSEC_DOMAIN: ${{ vars.AXFRDDNS_DNSSEC_DOMAIN }}
       AZURE_DNS_DOMAIN: ${{ vars.AZURE_DNS_DOMAIN }}
       AZURE_PRIVATE_DNS_DOMAIN: ${{ vars.AZURE_PRIVATE_DNS_DOMAIN }}
       BIND_DOMAIN: ${{ vars.BIND_DOMAIN }}
       BUNNY_DNS_DOMAIN: ${{ vars.BUNNY_DNS_DOMAIN }}
-      CF_DOMAIN: ${{ vars.CF_DOMAIN }}
       CLOUDFLAREAPI_DOMAIN: ${{ vars.CLOUDFLAREAPI_DOMAIN }}
-      CLOUDPRESS_DOMAIN: ${{ vars.CLOUDPRESS_DOMAIN }}
-      CLOUDPRESS_BASE_URL: ${{ vars.CLOUDPRESS_BASE_URL }}
-      CLOUDPRESS_ACCOUNT_ID: ${{ vars.CLOUDPRESS_ACCOUNT_ID }}
       CLOUDNS_DOMAIN: ${{ vars.CLOUDNS_DOMAIN }}
+      CLOUDPRESS_DOMAIN: ${{ vars.CLOUDPRESS_DOMAIN }}
       CNR_DOMAIN: ${{ vars.CNR_DOMAIN }}
       CONSTELLIX_DOMAIN: ${{ vars.CONSTELLIX_DOMAIN }}
       CSCGLOBAL_DOMAIN: ${{ vars.CSCGLOBAL_DOMAIN }}
@@ -177,6 +178,7 @@ jobs:
       DIGITALOCEAN_DOMAIN: ${{ vars.DIGITALOCEAN_DOMAIN }}
       DNSCALE_DOMAIN: ${{ vars.DNSCALE_DOMAIN }}
       DNSIMPLE_DOMAIN: ${{ vars.DNSIMPLE_DOMAIN }}
+      DNSKITCHEN_DOMAIN: ${{ vars.DNSKITCHEN_DOMAIN }}
       DNSMADEEASY_DOMAIN: ${{ vars.DNSMADEEASY_DOMAIN }}
       DOMAINNAMESHOP_DOMAIN: ${{ vars.DOMAINNAMESHOP_DOMAIN }}
       DYNU_DOMAIN: ${{ vars.DYNU_DOMAIN }}
@@ -190,7 +192,6 @@ jobs:
       HETZNER_V2_DOMAIN: ${{ vars.HETZNER_V2_DOMAIN }}
       HOSTINGDE_DOMAIN: ${{ vars.HOSTINGDE_DOMAIN }}
       HUAWEICLOUD_DOMAIN: ${{ vars.HUAWEICLOUD_DOMAIN }}
-      INFOBLOX_DOMAIN: ${{ vars.INFOBLOX_DOMAIN }}
       INFOMANIAK_DOMAIN: ${{ vars.INFOMANIAK_DOMAIN }}
       INWX_DOMAIN: ${{ vars.INWX_DOMAIN }}
       IONOS_DOMAIN: ${{ vars.IONOS_DOMAIN }}
@@ -217,6 +218,7 @@ jobs:
       PORKBUN_DOMAIN: ${{ vars.PORKBUN_DOMAIN }}
       POWERDNS_DOMAIN: ${{ vars.POWERDNS_DOMAIN }}
       PRIMEDNS_DOMAIN: ${{ vars.PRIMEDNS_DOMAIN }}
+      QUESTELDOMAINS_DOMAIN: ${{ vars.QUESTELDOMAINS_DOMAIN }}
       REALTIMEREGISTER_DOMAIN: ${{ vars.REALTIMEREGISTER_DOMAIN }}
       ROUTE53_DOMAIN: ${{ vars.ROUTE53_DOMAIN }}
       SAKURACLOUD_DOMAIN: ${{ vars.SAKURACLOUD_DOMAIN }}
@@ -228,11 +230,9 @@ jobs:
       VERCEL_DOMAIN: ${{ vars.VERCEL_DOMAIN }}
       VULTR_DOMAIN: ${{ vars.VULTR_DOMAIN }}
       WEBSUPPORT_DOMAIN: ${{ vars.WEBSUPPORT_DOMAIN }}
-
-      # PROVIDER SECRET LIST
-      # For consistency, these are "secrets" even when they aren't particularly secret.
-      # (The _DOMAIN variables are "vars", not "secrets")
-      #
+      # END GENERATED PROVIDER DOMAINS
+      # BEGIN GENERATED PROVIDER CREDENTIALS
+      # Provider parameters are GitHub Actions secrets.
       AED_ACCESS_TOKEN: ${{ secrets.AED_ACCESS_TOKEN }}
       AED_CLIENT_SECRET: ${{ secrets.AED_CLIENT_SECRET }}
       AED_CLIENT_TOKEN: ${{ secrets.AED_CLIENT_TOKEN }}
@@ -248,17 +248,17 @@ jobs:
       AUTODNS_TOTP_SECRET: ${{ secrets.AUTODNS_TOTP_SECRET }}
       AUTODNS_USERNAME: ${{ secrets.AUTODNS_USERNAME }}
       #
-      AXFRDDNS_DNSSEC_MASTER: ${{ secrets.AXFRDDNS_DNSSEC_MASTER }}
-      AXFRDDNS_DNSSEC_TRANSFER_KEY: ${{ secrets.AXFRDDNS_DNSSEC_TRANSFER_KEY }}
-      AXFRDDNS_DNSSEC_TRANSFER_MODE: ${{ secrets.AXFRDDNS_DNSSEC_TRANSFER_MODE }}
-      AXFRDDNS_DNSSEC_UPDATE_KEY: ${{ secrets.AXFRDDNS_DNSSEC_UPDATE_KEY }}
-      AXFRDDNS_DNSSEC_UPDATE_MODE: ${{ secrets.AXFRDDNS_DNSSEC_UPDATE_MODE }}
-      #
       AXFRDDNS_MASTER: ${{ secrets.AXFRDDNS_MASTER }}
       AXFRDDNS_TRANSFER_KEY: ${{ secrets.AXFRDDNS_TRANSFER_KEY }}
       AXFRDDNS_TRANSFER_MODE: ${{ secrets.AXFRDDNS_TRANSFER_MODE }}
       AXFRDDNS_UPDATE_KEY: ${{ secrets.AXFRDDNS_UPDATE_KEY }}
       AXFRDDNS_UPDATE_MODE: ${{ secrets.AXFRDDNS_UPDATE_MODE }}
+      #
+      AXFRDDNS_DNSSEC_MASTER: ${{ secrets.AXFRDDNS_DNSSEC_MASTER }}
+      AXFRDDNS_DNSSEC_TRANSFER_KEY: ${{ secrets.AXFRDDNS_DNSSEC_TRANSFER_KEY }}
+      AXFRDDNS_DNSSEC_TRANSFER_MODE: ${{ secrets.AXFRDDNS_DNSSEC_TRANSFER_MODE }}
+      AXFRDDNS_DNSSEC_UPDATE_KEY: ${{ secrets.AXFRDDNS_DNSSEC_UPDATE_KEY }}
+      AXFRDDNS_DNSSEC_UPDATE_MODE: ${{ secrets.AXFRDDNS_DNSSEC_UPDATE_MODE }}
       #
       AZURE_DNS_CLIENT_ID: ${{ secrets.AZURE_DNS_CLIENT_ID }}
       AZURE_DNS_CLIENT_SECRET: ${{ secrets.AZURE_DNS_CLIENT_SECRET }}
@@ -274,8 +274,6 @@ jobs:
       #
       BUNNY_DNS_API_KEY: ${{ secrets.BUNNY_DNS_API_KEY }}
       #
-      CLOUDPRESS_API_TOKEN: ${{ secrets.CLOUDPRESS_API_TOKEN }}
-      #
       CLOUDFLAREAPI_ACCOUNTID: ${{ secrets.CLOUDFLAREAPI_ACCOUNTID }}
       CLOUDFLAREAPI_KEY: ${{ secrets.CLOUDFLAREAPI_KEY }}
       CLOUDFLAREAPI_TOKEN: ${{ secrets.CLOUDFLAREAPI_TOKEN }}
@@ -284,6 +282,10 @@ jobs:
       CLOUDNS_AUTH_ID: ${{ secrets.CLOUDNS_AUTH_ID }}
       CLOUDNS_AUTH_PASSWORD: ${{ secrets.CLOUDNS_AUTH_PASSWORD }}
       CLOUDNS_SUB_AUTH_ID: ${{ secrets.CLOUDNS_SUB_AUTH_ID }}
+      #
+      CLOUDPRESS_ACCOUNT_ID: ${{ secrets.CLOUDPRESS_ACCOUNT_ID }}
+      CLOUDPRESS_API_TOKEN: ${{ secrets.CLOUDPRESS_API_TOKEN }}
+      CLOUDPRESS_BASE_URL: ${{ secrets.CLOUDPRESS_BASE_URL }}
       #
       CNR_DEBUGMODE: ${{ secrets.CNR_DEBUGMODE }}
       CNR_ENTITY: ${{ secrets.CNR_ENTITY }}
@@ -305,6 +307,9 @@ jobs:
       #
       DNSIMPLE_BASEURL: ${{ secrets.DNSIMPLE_BASEURL }}
       DNSIMPLE_TOKEN: ${{ secrets.DNSIMPLE_TOKEN }}
+      #
+      DNSKITCHEN_API_BASE_URL: ${{ secrets.DNSKITCHEN_API_BASE_URL }}
+      DNSKITCHEN_API_TOKEN: ${{ secrets.DNSKITCHEN_API_TOKEN }}
       #
       DNSMADEEASY_API_KEY: ${{ secrets.DNSMADEEASY_API_KEY }}
       DNSMADEEASY_SECRET_KEY: ${{ secrets.DNSMADEEASY_SECRET_KEY }}
@@ -345,11 +350,6 @@ jobs:
       HUAWEICLOUD_KEY_ID: ${{ secrets.HUAWEICLOUD_KEY_ID }}
       HUAWEICLOUD_REGION: ${{ secrets.HUAWEICLOUD_REGION }}
       #
-      INFOBLOX_HOST: ${{ secrets.INFOBLOX_HOST }}
-      INFOBLOX_USERNAME: ${{ secrets.INFOBLOX_USERNAME }}
-      INFOBLOX_PASSWORD: ${{ secrets.INFOBLOX_PASSWORD }}
-      INFOBLOX_VIEW: ${{ secrets.INFOBLOX_VIEW }}
-      #
       INFOMANIAK_TOKEN: ${{ secrets.INFOMANIAK_TOKEN }}
       #
       INWX_PASSWORD: ${{ secrets.INWX_PASSWORD }}
@@ -369,7 +369,9 @@ jobs:
       LUADNS_EMAIL: ${{ secrets.LUADNS_EMAIL }}
       #
       MISAKA_API_TOKEN: ${{ secrets.MISAKA_API_TOKEN }}
+      #
       MITTWALD_API_TOKEN: ${{ secrets.MITTWALD_API_TOKEN }}
+      #
       MYTHICBEASTS_KEYID: ${{ secrets.MYTHICBEASTS_KEYID }}
       MYTHICBEASTS_SECRET: ${{ secrets.MYTHICBEASTS_SECRET }}
       #
@@ -423,9 +425,14 @@ jobs:
       PORKBUN_SECRET_KEY: ${{ secrets.PORKBUN_SECRET_KEY }}
       #
       POWERDNS_APIKEY: ${{ secrets.POWERDNS_APIKEY }}
-      PRIMEDNS_API_KEY: ${{ secrets.PRIMEDNS_API_KEY }}
       POWERDNS_APIURL: ${{ secrets.POWERDNS_APIURL }}
       POWERDNS_SERVERNAME: ${{ secrets.POWERDNS_SERVERNAME }}
+      #
+      PRIMEDNS_API_KEY: ${{ secrets.PRIMEDNS_API_KEY }}
+      PRIMEDNS_API_URL: ${{ secrets.PRIMEDNS_API_URL }}
+      #
+      QUESTELDOMAINS_API_TOKEN: ${{ secrets.QUESTELDOMAINS_API_TOKEN }}
+      QUESTELDOMAINS_API_URL: ${{ secrets.QUESTELDOMAINS_API_URL }}
       #
       REALTIMEREGISTER_APIKEY: ${{ secrets.REALTIMEREGISTER_APIKEY }}
       REALTIMEREGISTER_PREMIUM: ${{ secrets.REALTIMEREGISTER_PREMIUM }}
@@ -463,7 +470,8 @@ jobs:
       #
       WEBSUPPORT_API_KEY: ${{ secrets.WEBSUPPORT_API_KEY }}
       WEBSUPPORT_SECRET: ${{ secrets.WEBSUPPORT_SECRET }}
-
+      #
+      # END GENERATED PROVIDER CREDENTIALS
     concurrency:
       # Serialize by PROVIDER across the whole repo: each provider's tests share
       # one live test zone, so the same provider must never run concurrently on
@@ -492,10 +500,11 @@ jobs:
             ${{ needs.warm-gomod-cache.outputs.buildcache }}
           key: ${{ needs.warm-gomod-cache.outputs.cache-key }}
       - run: mkdir -p "$TEST_RESULTS"
-      - name: Set END value for PRs
-        # For PRs we only run a smoke test (the first 3 tests) to save time.
-        # For pushes to main or if the PR has the 'longtest' label, we run all tests.
-        id: set_end
+      - name: Set test budget
+        # Short (smoke) runs stop starting new testgroups after ~4.5 minutes.
+        # Long runs (daily, release, 'longtest' label) get up to 30 minutes.
+        # See -budget in integrationTest/helpers_integration_test.go.
+        id: set_budget
         shell: bash
         env:
           # Converts label names into a single string for easier grep/matching
@@ -522,22 +531,39 @@ jobs:
           elif [[ "${{ github.ref_name }}" == "main" ]]; then
             TEST_TYPE=long
             echo "TEST_TYPE: LONG (because this is the daily run)"
-          else
+          fi
+          if [[ "$TEST_TYPE" == "short" ]]; then
             echo "TEST_TYPE: SHORT"
           fi
-          END=$(bin/calculate_end.sh "$TEST_TYPE" "${{ matrix.provider }}")
-          echo "TEST_END:  $END"
+
+          # BUDGET: once this much time has elapsed, no new testgroups are
+          # started. The testgroup in progress is allowed to finish.
+          BUDGET=4m30s
+          if [[ "$TEST_TYPE" == "long" ]]; then
+            BUDGET=30m
+          fi
+
+          # END: the last testgroup to run. -1 means "all of them".
+          # Only used for limits that are not about time.
+          END=-1
+          case "${{ matrix.provider }}" in
+            VERCEL) END=3 ;; # Limited to 100 updates per hour.
+          esac
+
+          echo "TEST_BUDGET: $BUDGET"
+          echo "TEST_END:    $END"
+          echo "BUDGET=$BUDGET" >> "$GITHUB_ENV"
           echo "END=$END" >> "$GITHUB_ENV"
 
       - name: Run integration tests for ${{ matrix.provider }} provider
         shell: bash -eo pipefail {0}
         run: |-
           #
-          echo "END: Running tests 0 to $END"
+          echo "Running tests with budget $BUDGET (end: $END)"
           go install gotest.tools/gotestsum@v1.13.0
-          if [ -n "$${{ matrix.provider }}_DOMAIN" ] ; then
-            # NB(tlim): THe output of gotestsum is written to two places
-            gotestsum \
+          # Selection above guarantees that this profile has a domain.
+          # NB(tlim): The output of gotestsum is written to two places.
+          gotestsum \
               --junitfile "${TEST_RESULTS}/gotestsum-report.xml"        \
               --jsonfile "${TEST_RESULTS}/gotestsum-output.txt"         \
               --                                                        \
@@ -551,10 +577,8 @@ jobs:
               -cfredirect=true                                          \
               -cfflatten=false                                          \
               -cftags=false                                             \
-              -end "$END"
-          else
-            echo "Skip test for ${{ matrix.provider }} provider"
-          fi
+              -end "$END"                                               \
+              -budget "$BUDGET"
         working-directory: integrationTest
       - uses: actions/upload-artifact@v7.0.2
         with:

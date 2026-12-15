@@ -168,12 +168,14 @@ func (dc *DomainConfig) newRecordConfigFromDnsconfigjs(name string, ttl uint32, 
 	}
 
 	// The args come from dnsconfig.js, so they are user input and must not
-	// panic dnscontrol.  The maker (and the mustbe.* helpers it calls)
-	// panic on values they cannot convert; a malformed record must be
-	// reported as an error instead of crashing dnscontrol with a panic.
+	// panic dnscontrol.  The mustbe.* helpers that the maker calls panic
+	// on values they cannot convert; a malformed record must be reported
+	// as an error instead of crashing dnscontrol with a panic.  Any other
+	// panic is a bug in the maker; it is also reported as an error, with
+	// its stack trace.
 	defer func() {
 		if r := recover(); r != nil {
-			rc, err = nil, fmt.Errorf("dnsconfigjs: failed to create RDATA for type %s: %v", dnsutilv2.TypeToString(typeNum), r)
+			rc, err = nil, fmt.Errorf("dnsconfigjs: failed to create RDATA for type %s: %w", dnsutilv2.TypeToString(typeNum), recoveredError(r))
 		}
 	}()
 

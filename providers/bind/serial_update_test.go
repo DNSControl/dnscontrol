@@ -1,11 +1,17 @@
 package bind
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	dnsv2 "codeberg.org/miekg/dns"
 	"github.com/DNSControl/dnscontrol/v5/models"
+	"github.com/DNSControl/dnscontrol/v5/pkg/bindserial"
+	"github.com/DNSControl/dnscontrol/v5/pkg/normalize"
+	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 )
 
 func makeSOAForTest(t *testing.T, serial uint32) *models.RecordConfig {
@@ -65,4 +71,58 @@ func Test_updateSerialNumber(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Test_forcedSerialInZonefile verifies that --bindserial writes the value
+// it is given: SOA serials are unsigned 32-bit numbers (RFC 1035 3.3.13).
+func Test_forcedSerialInZonefile(t *testing.T) {
+	defer func() { bindserial.ForcedValue = 0 }()
+
+	bindserial.ForcedValue = 65536
+	if got := zonefileSerial(t); got != "65536" {
+		t.Errorf("--bindserial 65536 wrote serial %s", got)
+	}
+	bindserial.ForcedValue = 2026121301
+	if got := zonefileSerial(t); got != "2026121301" {
+		t.Errorf("--bindserial 2026121301 wrote serial %s", got)
+	}
+}
+
+// zonefileSerial pushes a one-record zone and returns the serial in the
+// SOA record of the zonefile that BIND writes.
+func zonefileSerial(t *testing.T) string {
+	t.Helper()
+	directory := t.TempDir()
+	p, err := providers.CreateDNSProvider("BIND", map[string]string{"directory": directory}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dc := models.MustNewDomainConfig("example.com")
+	dc.RegistrarName = "NONE"
+	dc.DNSProviderInstances = []*models.DNSProviderInstance{{Name: "bind", ProviderType: "BIND"}}
+	dc.AddRecordConfig(dc.MustNewRecordConfigParse("@", 300, "A", "192.0.2.1"))
+	if errs := normalize.ValidateAndNormalizeConfig(&models.DNSConfig{Domains: []*models.DomainConfig{dc}}); len(errs) != 0 {
+		t.Fatal(errs)
+	}
+	corrections, _, err := p.GetZoneRecordsCorrections(dc, nil)
+	if err != nil || len(corrections) != 1 {
+		t.Fatalf("corrections=%v error=%v", corrections, err)
+	}
+	if err := corrections[0].F(); err != nil {
+		t.Fatal(err)
+	}
+	content, err := os.ReadFile(filepath.Join(directory, "example.com.zone"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for line := range strings.SplitSeq(string(content), "\n") {
+		fields := strings.Fields(line)
+		for i, f := range fields {
+			if f == "SOA" && len(fields) > i+3 {
+				return fields[i+3]
+			}
+		}
+	}
+	t.Fatalf("no SOA record in zonefile:\n%s", content)
+	return ""
 }
