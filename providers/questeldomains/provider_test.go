@@ -27,7 +27,12 @@ type fakeAPI struct {
 	jobStatuses    []string
 	runningJobs    int
 	jobListQueries []string
+	crListQueries  []string
 	approvalStates []string
+	// legacy answers like an API before the open counts in meta.zone and before several
+	// statuses in one change request filter.
+	legacy bool
+	calls  map[string]int
 }
 
 func (f *fakeAPI) handler(t *testing.T) http.Handler {
@@ -48,10 +53,24 @@ func (f *fakeAPI) handler(t *testing.T) http.Handler {
 			_ = json.NewEncoder(w).Encode(body)
 		}
 		path := strings.TrimPrefix(r.URL.Path, "/v1")
+		if f.calls == nil {
+			f.calls = map[string]int{}
+		}
+		f.calls[r.Method+" "+path]++
 		switch {
 		case r.Method == http.MethodGet && path == "/zones/example.com/rrsets":
 			last := 1
-			write(f.rrsets, map[string]any{"pagination": map[string]any{"page": 1, "last_page": last}})
+			meta := map[string]any{"pagination": map[string]any{"page": 1, "last_page": last}}
+			if !f.legacy {
+				openRequests := 0
+				for _, cr := range f.open {
+					if cr.Status == "pending_approval" || cr.Status == "scheduled" {
+						openRequests++
+					}
+				}
+				meta["zone"] = map[string]any{"open_dns_jobs": f.runningJobs, "open_change_requests": openRequests}
+			}
+			write(f.rrsets, meta)
 		case r.Method == http.MethodGet && path == "/dns-jobs":
 			f.jobListQueries = append(f.jobListQueries, r.URL.Query().Get("status"))
 			n := 0
@@ -65,9 +84,16 @@ func (f *fakeAPI) handler(t *testing.T) http.Handler {
 			}
 			write(list, nil)
 		case r.Method == http.MethodGet && path == "/change-requests":
+			filter := r.URL.Query().Get("status")
+			f.crListQueries = append(f.crListQueries, filter)
+			if f.legacy && strings.Contains(filter, ",") {
+				w.WriteHeader(http.StatusUnprocessableEntity)
+				_, _ = io.WriteString(w, `{"code":"VALIDATION_FAILED","message":"The selected status is invalid."}`)
+				return
+			}
 			var list []changeRequest
 			for _, cr := range f.open {
-				if cr.Status == r.URL.Query().Get("status") {
+				if slices.Contains(strings.Split(filter, ","), cr.Status) {
 					list = append(list, cr)
 				}
 			}
@@ -348,6 +374,69 @@ func TestWaitsForRunningJobsBeforeReading(t *testing.T) {
 	want := []string{"queued,processing", "queued,processing", "queued,processing"}
 	if !slices.Equal(f.jobListQueries, want) {
 		t.Errorf("job list queries = %q, want %q", f.jobListQueries, want)
+	}
+}
+
+func TestWaitsForRunningJobsBeforeReadingOnAnOlderAPI(t *testing.T) {
+	f := &fakeAPI{rrsets: exampleZone(), runningJobs: 2, legacy: true}
+	p := newTestProvider(t, f, nil)
+	if _, err := p.GetZoneRecords(desired(t)); err != nil {
+		t.Fatal(err)
+	}
+	if f.runningJobs != 0 {
+		t.Errorf("records were read while jobs were still running")
+	}
+	// Without the count, the second read checks the jobs first, as before.
+	if _, err := p.GetZoneRecords(desired(t)); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.calls["GET /zones/example.com/rrsets"]; got != 3 {
+		t.Errorf("record set reads = %d, want 3 (one to learn the API has no count, then one per read)", got)
+	}
+}
+
+func TestAQuietZoneCostsOneReadPerCheck(t *testing.T) {
+	f := &fakeAPI{rrsets: exampleZone()}
+	p := newTestProvider(t, f, nil)
+	if err := runAll(corrections(t, p)); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.patches) != 1 {
+		t.Fatalf("expected one submission, got %d", len(f.patches))
+	}
+	// The record set list reports no open job and no open change request: no separate checks.
+	for _, call := range []string{"GET /dns-jobs", "GET /change-requests"} {
+		if f.calls[call] != 0 {
+			t.Errorf("%s called %d times, want 0", call, f.calls[call])
+		}
+	}
+	if got := f.calls["GET /zones/example.com/rrsets"]; got != 1 {
+		t.Errorf("record set reads = %d, want 1", got)
+	}
+}
+
+func TestOpenChangeRequestsAreListedInOneCall(t *testing.T) {
+	other := changeRequest{ID: 13, Action: "patch_rrsets", Status: "scheduled"}
+	f := &fakeAPI{rrsets: exampleZone(), open: []changeRequest{other}}
+	p := newTestProvider(t, f, nil)
+	if err := runAll(corrections(t, p)); err == nil || !strings.Contains(err.Error(), "open change request 13") {
+		t.Fatalf("expected a conflict with request 13, got %v", err)
+	}
+	if want := []string{"pending_approval,scheduled"}; !slices.Equal(f.crListQueries, want) {
+		t.Errorf("change request queries = %q, want %q", f.crListQueries, want)
+	}
+
+	// An API that takes one status per call is asked per status from then on.
+	f2 := &fakeAPI{rrsets: exampleZone(), open: []changeRequest{other}, legacy: true}
+	p2 := newTestProvider(t, f2, nil)
+	for range 2 {
+		if err := runAll(corrections(t, p2)); err == nil || !strings.Contains(err.Error(), "open change request 13") {
+			t.Fatalf("expected a conflict with request 13, got %v", err)
+		}
+	}
+	want := []string{"pending_approval,scheduled", "pending_approval", "scheduled", "pending_approval", "scheduled"}
+	if !slices.Equal(f2.crListQueries, want) {
+		t.Errorf("change request queries = %q, want %q", f2.crListQueries, want)
 	}
 }
 
