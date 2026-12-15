@@ -246,6 +246,28 @@ func TestDMARCBuilderValues(t *testing.T) {
 	}
 }
 
+// TestDMARCBuilderPercent checks that percent: 0 is written as pct=0, as the
+// docs allow (0-100), instead of being dropped.
+func TestDMARCBuilderPercent(t *testing.T) {
+	tests := []struct{ desc, opts, want string }{
+		{"no percent", `{policy:"reject"}`, "v=DMARC1; p=reject"},
+		{"percent 0", `{policy:"reject",percent:0}`, "v=DMARC1; p=reject; pct=0"},
+		{"percent 50", `{policy:"reject",percent:50}`, "v=DMARC1; p=reject; pct=50"},
+	}
+	for _, tst := range tests {
+		t.Run(tst.desc, func(t *testing.T) {
+			script := `D("foo.com","none",DMARC_BUILDER(` + tst.opts + `))`
+			conf, err := ExecuteJavascriptString([]byte(script), true, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := conf.Domains[0].Records[0].GetTargetTXTJoined(); got != tst.want {
+				t.Fatalf("Expected %q but found %q", tst.want, got)
+			}
+		})
+	}
+}
+
 func TestLOCBuilderDDCoordinates(t *testing.T) {
 	tests := []struct{ desc, opts, want, wantErr string }{
 		{"zero coordinates", `{label:"origin",x:0,y:0,alt:0}`, "00 00 0.000 S 00 00 0.000 W 0m 0.00m 0.00m 0.00m", ""},

@@ -2014,7 +2014,7 @@ function DMARC_BUILDER(value) {
     }
 
     // Percentage
-    if (value.percent) {
+    if (value.percent !== undefined && value.percent !== null) {
         record.push("pct=" + value.percent);
         console.log("WARNING: DMARC pct tag depracated.");
     }
