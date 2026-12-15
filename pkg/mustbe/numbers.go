@@ -61,6 +61,7 @@ func Uint16(arg any) uint16 {
 		if v < 0 {
 			panic(conversionErrorf("value %v underflows uint16", arg))
 		}
+		return uint16(v)
 	case uint:
 		if v > math.MaxUint16 {
 			panic(conversionErrorf("value %v overflows uint16", arg))

@@ -23,7 +23,7 @@ func TestInvalidInputPanicsWithConversionError(t *testing.T) {
 		{"not a number", func() { Uint16("abc") }, "value abc is not a number (uint16 wanted)"},
 		{"wrong type", func() { Uint32([]string{"x"}) }, "value [x] is type []string, expected uint32"},
 		{"bad bool", func() { Bool("maybe") }, "Bool: invalid boolean string: maybe"},
-		{"bool wrong type", func() { Bool(3) }, "Bool: unhandled type: int"},
+		{"bool wrong type", func() { Bool(3.0) }, "Bool: unhandled type: float64"},
 		{"IPv4 wrong type", func() { _, _ = IPv4(true) }, "mustbe.IPv4: unhandled type: bool"},
 		{"IPv6 wrong type", func() { _, _ = IPv6(true) }, "mustbe.IPv6: unhandled type: bool"},
 	}

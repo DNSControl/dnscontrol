@@ -38,6 +38,7 @@ Jump to a section:
 | [DIGITALOCEAN](digitalocean.md) | ❌ | ✅ | ❌ |
 | [DNSCALE](dnscale.md) | ❌ | ✅ | ❌ |
 | [DNSIMPLE](dnsimple.md) | ❌ | ✅ | ✅ |
+| [DNSKITCHEN](dnskitchen.md) | ❌ | ✅ | ❌ |
 | [DNSMADEEASY](dnsmadeeasy.md) | ❌ | ✅ | ❌ |
 | [DNSOVERHTTPS](dnsoverhttps.md) | ❌ | ❌ | ✅ |
 | [DOMAINNAMESHOP](domainnameshop.md) | ❌ | ✅ | ❌ |
@@ -125,6 +126,7 @@ Jump to a section:
 | [DIGITALOCEAN](digitalocean.md) | ✅ | ✅ | ✅ | ✅ | ❌ |
 | [DNSCALE](dnscale.md) | ❌ | ✅ | ✅ | ❌ | ❌ |
 | [DNSIMPLE](dnsimple.md) | ✅ | ❌ | ❌ | ✅ | ✅ |
+| [DNSKITCHEN](dnskitchen.md) | ✅ | ❌ | ❌ | ✅ | ❌ |
 | [DNSMADEEASY](dnsmadeeasy.md) | ✅ | ✅ | ✅ | ✅ | ❌ |
 | [DNSOVERHTTPS](dnsoverhttps.md) | ✅ | ✅ | ❌ | ❌ | ❌ |
 | [DOMAINNAMESHOP](domainnameshop.md) | ✅ | ❔ | ❌ | ❌ | ❌ |
@@ -237,6 +239,7 @@ NOTE: "Unimplemented" means that the provider's API supports this record type bu
   - Not supported: [TLSA](../language-reference/domain-modifiers/TLSA.md) (Digital Ocean documents that this is not supported.)
 - [DNSCALE](dnscale.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SSHFP](../language-reference/domain-modifiers/SSHFP.md) [SVCB](../language-reference/domain-modifiers/SVCB.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [DNSIMPLE](dnsimple.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [MX](../language-reference/domain-modifiers/MX.md) [NAPTR](../language-reference/domain-modifiers/NAPTR.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SSHFP](../language-reference/domain-modifiers/SSHFP.md) [SVCB](../language-reference/domain-modifiers/SVCB.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md) [URL](../language-reference/domain-modifiers/URL.md)
+- [DNSKITCHEN](dnskitchen.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [DNAME](../language-reference/domain-modifiers/DNAME.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [LOC](../language-reference/domain-modifiers/LOC.md) [MX](../language-reference/domain-modifiers/MX.md) [NAPTR](../language-reference/domain-modifiers/NAPTR.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SMIMEA](../language-reference/domain-modifiers/SMIMEA.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SSHFP](../language-reference/domain-modifiers/SSHFP.md) [SVCB](../language-reference/domain-modifiers/SVCB.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [DNSMADEEASY](dnsmadeeasy.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [DOMAINNAMESHOP](domainnameshop.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TXT](../language-reference/domain-modifiers/TXT.md)
   - Unimplemented: [ALIAS](../language-reference/domain-modifiers/ALIAS.md) (Needs custom implementation)
@@ -390,6 +393,7 @@ Providers in this category and their maintainers are:
 |[`DIGITALOCEAN`](digitalocean.md)|@chicks-net|
 |[`DNSCALE`](dnscale.md)|@dnscale-ops|
 |[`DNSIMPLE`](dnsimple.md)|@onlyhavecans|
+|[`DNSKITCHEN`](dnskitchen.md)|@newbold|
 |[`DNSMADEEASY`](dnsmadeeasy.md)|@vojtad|
 |[`DNSOVERHTTPS`](dnsoverhttps.md)|@mikenz|
 |[`DOMAINNAMESHOP`](domainnameshop.md)|@SimenBai|

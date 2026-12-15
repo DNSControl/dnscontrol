@@ -17,6 +17,7 @@ providers/desec @D3luxee
 providers/digitalocean @chicks-net
 providers/dnscale @dnscale-ops
 providers/dnsimple @onlyhavecans
+providers/dnskitchen @newbold
 providers/dnsmadeeasy @vojtad
 providers/doh @mikenz
 providers/domainnameshop @SimenBai

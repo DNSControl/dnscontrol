@@ -148,6 +148,12 @@
     "domain": "$DNSIMPLE_DOMAIN",
     "token": "$DNSIMPLE_TOKEN"
   },
+  "DNSKITCHEN": {
+    "TYPE": "DNSKITCHEN",
+    "api_base_url": "$DNSKITCHEN_API_BASE_URL",
+    "api_token": "$DNSKITCHEN_API_TOKEN",
+    "domain": "$DNSKITCHEN_DOMAIN"
+  },
   "DNSMADEEASY": {
     "TYPE": "DNSMADEEASY",
     "api_key": "$DNSMADEEASY_API_KEY",

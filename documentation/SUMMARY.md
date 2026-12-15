@@ -149,6 +149,7 @@
 * [CSC Global](provider/cscglobal.md)
 * [deSEC](provider/desec.md)
 * [DigitalOcean](provider/digitalocean.md)
+* [DNS Kitchen](provider/dnskitchen.md)
 * [DNS Made Easy](provider/dnsmadeeasy.md)
 * [DNScale](provider/dnscale.md)
 * [DNSimple](provider/dnsimple.md)
