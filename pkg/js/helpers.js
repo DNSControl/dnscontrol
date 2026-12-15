@@ -778,6 +778,13 @@ function parseDMSCoordinatesString(inputString) {
 
 // // Parses coordinates of the form 25.24°S 153.15°E
 function parseDMMCoordinatesString(inputString) {
+    // Decimal degrees have one number per coordinate. More numbers, as in
+    // "41 24 12.5 N 2 10 26.5 E", are DMS, which the patterns below misread.
+    var numbers = inputString.match(/\d+(\.\d+)?/g) || [];
+    if (numbers.length !== 2) {
+        return null;
+    }
+
     var lat = inputString.match(/(-?\d+(\.\d+)?)°?\s*([NS])/i);
     var lon = inputString.match(/(-?\d+(\.\d+)?)°?\s*([EW])/i);
 
@@ -1414,6 +1421,9 @@ function LOC_BUILDER_STR(value) {
 }
 
 function LOC_builder_push(value, dms) {
+    if (!dms) {
+        throw "LOC builder could not parse coordinates: " + value.str;
+    }
     r = []; // The list of records to return.
     p = {}; // The metaparameters to set on the LOC record.
     // rawloc = "";
