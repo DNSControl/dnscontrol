@@ -156,7 +156,7 @@ func generateWorkflow(workflow string, profiles map[string]map[string]string) (s
 	}
 	var profileLines strings.Builder
 	profileLines.WriteString(profilesStart)
-	for _, line := range strings.Split(strings.TrimSuffix(string(profileYAML), "\n"), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSuffix(string(profileYAML), "\n"), "\n") {
 		profileLines.WriteString("          ")
 		profileLines.WriteString(line)
 		profileLines.WriteByte('\n')
