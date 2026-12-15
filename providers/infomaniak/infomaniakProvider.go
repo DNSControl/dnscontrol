@@ -31,7 +31,7 @@ func init() {
 	providers.Register[*infomaniakProvider]("INFOMANIAK", providers.Definition{
 		FriendlyName: "Infomaniak",
 		CredFields: []providers.CredsField{
-			{Key: "token", Secret: true},
+			{Key: "token", Secret: true, Required: true},
 		},
 		Maintainer: "@jbelien",
 		SupportedTypes: []string{

@@ -36,9 +36,9 @@ func init() {
 		FriendlyName: "AdGuard Home",
 		UnableToGHA:  true,
 		CredFields: []providers.CredsField{
-			{Key: "host"},
-			{Key: "password", Secret: true},
-			{Key: "username"},
+			{Key: "host", Required: true},
+			{Key: "password", Secret: true, Required: true},
+			{Key: "username", Required: true},
 		},
 		Maintainer: "@ishanjain28",
 		SupportedTypes: []string{

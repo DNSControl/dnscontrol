@@ -23,11 +23,11 @@ func init() {
 		FriendlyName: "Oracle Cloud Infrastructure",
 		CredFields: []providers.CredsField{
 			{Key: "compartment"},
-			{Key: "fingerprint"},
-			{Key: "private_key", Multiline: true, Secret: true},
-			{Key: "region"},
-			{Key: "tenancy_ocid"},
-			{Key: "user_ocid"},
+			{Key: "fingerprint", Required: true},
+			{Key: "private_key", Multiline: true, Secret: true, Required: true},
+			{Key: "region", Required: true},
+			{Key: "tenancy_ocid", Required: true},
+			{Key: "user_ocid", Required: true},
 		},
 		Maintainer: "@kallsyms",
 		SupportedTypes: []string{

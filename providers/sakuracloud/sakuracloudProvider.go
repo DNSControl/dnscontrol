@@ -15,8 +15,8 @@ func init() {
 	providers.Register[*sakuracloudProvider]("SAKURACLOUD", providers.Definition{
 		FriendlyName: "Sakura Cloud",
 		CredFields: []providers.CredsField{
-			{Key: "access_token", Secret: true},
-			{Key: "access_token_secret", Secret: true},
+			{Key: "access_token", Secret: true, Required: true},
+			{Key: "access_token_secret", Secret: true, Required: true},
 		},
 		Maintainer: "@ttkzw",
 		SupportedTypes: []string{

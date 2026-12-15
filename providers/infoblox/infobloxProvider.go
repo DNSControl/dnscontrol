@@ -13,10 +13,10 @@ func init() {
 		FriendlyName: "Infoblox",
 		UnableToGHA:  true,
 		CredFields: []providers.CredsField{
-			{Key: "host"},
-			{Key: "password", Secret: true},
+			{Key: "host", Required: true},
+			{Key: "password", Secret: true, Required: true},
 			{Key: "tls_skip_verify"},
-			{Key: "username"},
+			{Key: "username", Required: true},
 			{Key: "view"},
 		},
 		Maintainer: "@matthewmgamble",

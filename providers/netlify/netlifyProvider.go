@@ -18,7 +18,7 @@ func init() {
 		FriendlyName: "Netlify",
 		CredFields: []providers.CredsField{
 			{Key: "slug"},
-			{Key: "token", Secret: true},
+			{Key: "token", Secret: true, Required: true},
 		},
 		Maintainer: "@SphericalKat",
 		SupportedTypes: []string{

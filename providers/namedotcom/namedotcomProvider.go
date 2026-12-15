@@ -56,9 +56,9 @@ func init() {
 	providers.Register[*namedotcomProvider]("NAMEDOTCOM", providers.Definition{
 		FriendlyName: "Name.com",
 		CredFields: []providers.CredsField{
-			{Key: "apikey", Secret: true},
+			{Key: "apikey", Secret: true, Required: true},
 			{Key: "apiurl"},
-			{Key: "apiuser"},
+			{Key: "apiuser", Required: true},
 		},
 		Maintainer: "NEEDS VOLUNTEER",
 		SupportedTypes: []string{

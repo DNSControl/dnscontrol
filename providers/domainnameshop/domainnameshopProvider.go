@@ -26,8 +26,8 @@ func init() {
 	providers.Register[*domainNameShopProvider]("DOMAINNAMESHOP", providers.Definition{
 		FriendlyName: "Domainnameshop",
 		CredFields: []providers.CredsField{
-			{Key: "secret", Secret: true},
-			{Key: "token", Secret: true},
+			{Key: "secret", Secret: true, Required: true},
+			{Key: "token", Secret: true, Required: true},
 		},
 		Maintainer: "@SimenBai",
 		SupportedTypes: []string{
