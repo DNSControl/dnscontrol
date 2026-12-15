@@ -1,6 +1,7 @@
 package mustbe_test
 
 import (
+	"net"
 	"net/netip"
 	"testing"
 
@@ -84,6 +85,78 @@ func TestIPv6(t *testing.T) {
 			secondStr := second.String()
 			if secondStr != originalStr {
 				t.Errorf("IPv6(%v) = %v, want %v", original, originalStr, secondStr)
+			}
+		})
+	}
+}
+
+func TestIPv4_Accepts(t *testing.T) {
+	t.Parallel()
+	want := netip.MustParseAddr("192.0.2.1")
+	for name, in := range map[string]any{
+		"net.IP 4-byte":  net.IPv4(192, 0, 2, 1).To4(),
+		"net.IP 16-byte": net.IPv4(192, 0, 2, 1),
+	} {
+		t.Run(name, func(t *testing.T) {
+			got, err := mustbe.IPv4(in)
+			if err != nil {
+				t.Fatalf("IPv4(%v) error: %v", in, err)
+			}
+			if got != want {
+				t.Errorf("IPv4(%v) = %v, want %v", in, got, want)
+			}
+		})
+	}
+}
+
+func TestIPv4_Rejects(t *testing.T) {
+	t.Parallel()
+	for name, in := range map[string]any{
+		"garbage string": "not-an-ip",
+		"IPv6 string":    "2001:db8::1",
+		"IPv6 netip":     netip.MustParseAddr("2001:db8::1"),
+		"IPv6 net.IP":    net.ParseIP("2001:db8::1"),
+		"short net.IP":   net.IP{1, 2, 3},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := mustbe.IPv4(in); err == nil {
+				t.Errorf("IPv4(%v) returned no error", in)
+			}
+		})
+	}
+}
+
+func TestIPv6_Accepts(t *testing.T) {
+	t.Parallel()
+	want := netip.MustParseAddr("2001:db8::1")
+	for name, in := range map[string]any{
+		"string": "2001:db8::1",
+		"netip":  want,
+		"net.IP": net.ParseIP("2001:db8::1"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			got, err := mustbe.IPv6(in)
+			if err != nil {
+				t.Fatalf("IPv6(%v) error: %v", in, err)
+			}
+			if got != want {
+				t.Errorf("IPv6(%v) = %v, want %v", in, got, want)
+			}
+		})
+	}
+}
+
+func TestIPv6_Rejects(t *testing.T) {
+	t.Parallel()
+	for name, in := range map[string]any{
+		"garbage string": "not-an-ip",
+		"IPv4 string":    "192.0.2.1",
+		"IPv4 netip":     netip.MustParseAddr("192.0.2.1"),
+		"short net.IP":   net.IP{1, 2, 3},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := mustbe.IPv6(in); err == nil {
+				t.Errorf("IPv6(%v) returned no error", in)
 			}
 		})
 	}
