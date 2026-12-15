@@ -23,7 +23,7 @@ func generateSerial(oldSerial uint32) uint32 {
 	if bindserial.ForcedValue != 0 {
 		// https://github.com/DNSControl/dnscontrol/issues/1859
 		// User needs to have reproducible builds and BIND generates
-		return uint32(bindserial.ForcedValue & 0xFFFF)
+		return bindserial.ForcedValue
 	}
 
 	original := oldSerial
