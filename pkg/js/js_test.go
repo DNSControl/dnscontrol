@@ -343,3 +343,28 @@ func TestDKIMBuilderNote(t *testing.T) {
 		})
 	}
 }
+
+// TestCAABuilderValues checks that an issue* option given as a string other
+// than "none" is rejected instead of being split into one record per character.
+func TestCAABuilderValues(t *testing.T) {
+	tests := []struct{ desc, opts, wantErr string }{
+		{"issue list", `{issue:["letsencrypt.org"]}`, ""},
+		{"issue none", `{issue:"none"}`, ""},
+		{"issue string", `{issue:"letsencrypt.org"}`, "CAA_BUILDER issue must be a list of strings or 'none'"},
+		{"issuewild string", `{issue:["letsencrypt.org"],issuewild:"letsencrypt.org"}`, "CAA_BUILDER issuewild must be a list of strings or 'none'"},
+		{"issuevmc string", `{issuevmc:"digicert.com"}`, "CAA_BUILDER issuevmc must be a list of strings or 'none'"},
+		{"issuemail string", `{issuemail:"letsencrypt.org"}`, "CAA_BUILDER issuemail must be a list of strings or 'none'"},
+	}
+	for _, tst := range tests {
+		t.Run(tst.desc, func(t *testing.T) {
+			script := `D("foo.com","none",CAA_BUILDER(` + tst.opts + `))`
+			_, err := ExecuteJavascriptString([]byte(script), true, nil)
+			switch {
+			case tst.wantErr == "" && err != nil:
+				t.Fatalf("Expected no error but found: %v", err)
+			case tst.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tst.wantErr)):
+				t.Fatalf("Expected error %q but found: %v", tst.wantErr, err)
+			}
+		})
+	}
+}

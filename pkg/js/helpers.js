@@ -1605,6 +1605,17 @@ function CAA_BUILDER(value) {
     if (value.issuevmc && value.issuevmc == "none") value.issuevmc = [";"];
     if (value.issuemail && value.issuemail == "none") value.issuemail = [";"];
 
+    var caaListTags = ["issue", "issuewild", "issuevmc", "issuemail"];
+    for (var i = 0; i < caaListTags.length; i++) {
+        if (typeof value[caaListTags[i]] === "string") {
+            throw (
+                "CAA_BUILDER " +
+                caaListTags[i] +
+                " must be a list of strings or 'none'"
+            );
+        }
+    }
+
     if (
         (!value.issue &&
             !value.issuewild &&
