@@ -34,7 +34,13 @@ func (c *adguardHomeProvider) Initialize(m map[string]string, _ json.RawMessage,
 func init() {
 	providers.Register[*adguardHomeProvider]("ADGUARDHOME", providers.Definition{
 		FriendlyName: "AdGuard Home",
-		Maintainer:   "@ishanjain28",
+		UnableToGHA:  true,
+		CredFields: []providers.CredsField{
+			{Key: "host", Required: true},
+			{Key: "password", Secret: true, Required: true},
+			{Key: "username", Required: true},
+		},
+		Maintainer: "@ishanjain28",
 		SupportedTypes: []string{
 			"A",
 			"AAAA",

@@ -29,7 +29,12 @@ Additional settings available in `creds.json`:
 func init() {
 	providers.Register[*realtimeregisterAPI]("REALTIMEREGISTER", providers.Definition{
 		FriendlyName: "Realtime Register",
-		Maintainer:   "@PJEilers",
+		CredFields: []providers.CredsField{
+			{Key: "apikey", Secret: true, Required: true},
+			{Key: "premium"},
+			{Key: "sandbox"},
+		},
+		Maintainer: "@PJEilers",
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS",
