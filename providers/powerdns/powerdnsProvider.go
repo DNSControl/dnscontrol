@@ -13,12 +13,7 @@ import (
 func init() {
 	providers.Register[*powerdnsProvider]("POWERDNS", providers.Definition{
 		FriendlyName: "PowerDNS",
-		CredFields: []providers.CredsField{
-			{Key: "apiKey", Secret: true, Required: true},
-			{Key: "apiUrl", Required: true},
-			{Key: "serverName", Required: true},
-		},
-		Maintainer: "@jpbede",
+		Maintainer:   "@jpbede",
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS:Can:Needs to be enabled in PowerDNS first: https://doc.powerdns.com/authoritative/guides/alias.html",
@@ -38,6 +33,28 @@ func init() {
 			"LOC:Unimplemented:Normalization within the PowerDNS API seems to be buggy, so disabled: https://github.com/PowerDNS/pdns/issues/10558",
 		},
 		CanAutoDNSSEC: providers.Can(),
+		CredFields: []providers.CredsField{
+			{
+				Key:      "apiKey",
+				Label:    "API Key",
+				Help:     "PowerDNS API Key",
+				Secret:   true,
+				Required: true,
+			},
+			{
+				Key:      "apiUrl",
+				Label:    "API URL",
+				Help:     "PowerDNS API URL",
+				Required: true,
+			},
+			{
+				Key:      "serverName",
+				Label:    "Server Name",
+				Help:     "PowerDNS Server ID, usually localhost",
+				Default:  "localhost",
+				Required: true,
+			},
+		},
 	})
 }
 
