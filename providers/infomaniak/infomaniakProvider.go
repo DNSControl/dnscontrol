@@ -30,7 +30,10 @@ func (p *infomaniakProvider) Initialize(m map[string]string, message json.RawMes
 func init() {
 	providers.Register[*infomaniakProvider]("INFOMANIAK", providers.Definition{
 		FriendlyName: "Infomaniak",
-		Maintainer:   "@jbelien",
+		CredFields: []providers.CredsField{
+			{Key: "token", Secret: true, Required: true},
+		},
+		Maintainer: "@jbelien",
 		SupportedTypes: []string{
 			"Basic8",
 			"DNAME",

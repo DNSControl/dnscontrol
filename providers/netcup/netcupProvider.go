@@ -14,7 +14,12 @@ import (
 func init() {
 	providers.Register[*netcupProvider]("NETCUP", providers.Definition{
 		FriendlyName: "netcup",
-		Maintainer:   "@kordianbruck",
+		CredFields: []providers.CredsField{
+			{Key: "api-key", Secret: true, Required: true},
+			{Key: "api-password", Secret: true, Required: true},
+			{Key: "customer-number", Required: true},
+		},
+		Maintainer: "@kordianbruck",
 		SupportedTypes: []string{
 			"Basic8",
 			"TLSA",

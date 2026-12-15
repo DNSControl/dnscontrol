@@ -44,7 +44,13 @@ func (c *openwrtProvider) Initialize(conf map[string]string, _ json.RawMessage, 
 func init() {
 	providers.Register[*openwrtProvider]("OPENWRT", providers.Definition{
 		FriendlyName: "OpenWrt",
-		Maintainer:   "@huskyistaken",
+		UnableToGHA:  true,
+		CredFields: []providers.CredsField{
+			{Key: "host", Required: true},
+			{Key: "password", Secret: true, Required: true},
+			{Key: "username", Required: true},
+		},
+		Maintainer: "@huskyistaken",
 		SupportedTypes: []string{
 			"Basic8",
 			"CAA:Cannot",

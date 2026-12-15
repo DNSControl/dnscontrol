@@ -16,7 +16,11 @@ import (
 func init() {
 	providers.Register[*netlifyProvider]("NETLIFY", providers.Definition{
 		FriendlyName: "Netlify",
-		Maintainer:   "@SphericalKat",
+		CredFields: []providers.CredsField{
+			{Key: "slug"},
+			{Key: "token", Secret: true, Required: true},
+		},
+		Maintainer: "@SphericalKat",
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS",

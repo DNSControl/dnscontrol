@@ -36,6 +36,7 @@ forwarding), MIKROTIK_NXDOMAIN, and MIKROTIK_FORWARDER.
 func init() {
 	providers.Register[*mikrotikProvider]("MIKROTIK", providers.Definition{
 		FriendlyName: "MikroTik RouterOS",
+		UnableToGHA:  true,
 		Maintainer:   "@hedger",
 		SupportedTypes: []string{
 			"Basic8",

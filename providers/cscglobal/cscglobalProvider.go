@@ -44,7 +44,12 @@ func (client *providerClient) Initialize(m map[string]string, _ json.RawMessage,
 func init() {
 	providers.Register[*providerClient]("CSCGLOBAL", providers.Definition{
 		FriendlyName: "CSC Global",
-		Maintainer:   "@mikenz",
+		CredFields: []providers.CredsField{
+			{Key: "api-key", Secret: true, Required: true},
+			{Key: "notification_emails"},
+			{Key: "user-token", Secret: true, Required: true},
+		},
+		Maintainer: "@mikenz",
 		SupportedTypes: []string{
 			"Basic8",
 		},
