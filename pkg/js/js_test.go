@@ -246,6 +246,28 @@ func TestDMARCBuilderValues(t *testing.T) {
 	}
 }
 
+// TestDMARCBuilderPercent checks that percent: 0 is written as pct=0, as the
+// docs allow (0-100), instead of being dropped.
+func TestDMARCBuilderPercent(t *testing.T) {
+	tests := []struct{ desc, opts, want string }{
+		{"no percent", `{policy:"reject"}`, "v=DMARC1; p=reject"},
+		{"percent 0", `{policy:"reject",percent:0}`, "v=DMARC1; p=reject; pct=0"},
+		{"percent 50", `{policy:"reject",percent:50}`, "v=DMARC1; p=reject; pct=50"},
+	}
+	for _, tst := range tests {
+		t.Run(tst.desc, func(t *testing.T) {
+			script := `D("foo.com","none",DMARC_BUILDER(` + tst.opts + `))`
+			conf, err := ExecuteJavascriptString([]byte(script), true, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := conf.Domains[0].Records[0].GetTargetTXTJoined(); got != tst.want {
+				t.Fatalf("Expected %q but found %q", tst.want, got)
+			}
+		})
+	}
+}
+
 func TestLOCBuilderDDCoordinates(t *testing.T) {
 	tests := []struct{ desc, opts, want, wantErr string }{
 		{"zero coordinates", `{label:"origin",x:0,y:0,alt:0}`, "00 00 0.000 S 00 00 0.000 W 0m 0.00m 0.00m 0.00m", ""},
@@ -255,6 +277,36 @@ func TestLOCBuilderDDCoordinates(t *testing.T) {
 	for _, tst := range tests {
 		t.Run(tst.desc, func(t *testing.T) {
 			script := `D("example.com","none",LOC_BUILDER_DD(` + tst.opts + `))`
+			conf, err := ExecuteJavascriptString([]byte(script), true, nil)
+			switch {
+			case tst.wantErr == "" && err != nil:
+				t.Fatalf("Expected no error but found: %v", err)
+			case tst.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tst.wantErr)):
+				t.Fatalf("Expected error %q but found: %v", tst.wantErr, err)
+			case tst.wantErr == "":
+				if got := conf.Domains[0].Records[0].ComparableV3; got != tst.want {
+					t.Fatalf("Expected %q but found %q", tst.want, got)
+				}
+			}
+		})
+	}
+}
+
+// TestLOCBuilderSTRCoordinates checks that a DMS string is not read as
+// decimal degrees, and that a string no builder can parse is an error.
+func TestLOCBuilderSTRCoordinates(t *testing.T) {
+	tests := []struct{ desc, builder, str, want, wantErr string }{
+		{"DMS with spaces", "LOC_BUILDER_STR", `41 24 12.5 N 2 10 26.5 E`, "41 24 12.500 N 02 10 26.500 E 3m 0.00m 0.00m 0.00m", ""},
+		{"DMS without a seconds mark", "LOC_BUILDER_STR", `41°24'12.5N 2°10'26.5E`, "41 24 12.500 N 02 10 26.500 E 3m 0.00m 0.00m 0.00m", ""},
+		{"DMS with symbols", "LOC_BUILDER_STR", `33°51′31″S 151°12′51″E`, "33 51 31.000 S 151 12 51.000 E 3m 0.00m 0.00m 0.00m", ""},
+		{"decimal degrees", "LOC_BUILDER_STR", `25.24°S 153.15°E`, "25 14 24.000 S 153 09 0.000 E 3m 0.00m 0.00m 0.00m", ""},
+		{"decimal degrees builder", "LOC_BUILDER_DMM_STR", `25.24°S 153.15°E`, "25 14 24.000 S 153 09 0.000 E 3m 0.00m 0.00m 0.00m", ""},
+		{"decimal degrees builder given DMS", "LOC_BUILDER_DMM_STR", `41 24 12.5 N 2 10 26.5 E`, "", "could not parse"},
+		{"no coordinates", "LOC_BUILDER_STR", `nowhere`, "", "could not parse"},
+	}
+	for _, tst := range tests {
+		t.Run(tst.desc, func(t *testing.T) {
+			script := `D("example.com","none",` + tst.builder + `({label:"site",str:"` + tst.str + `",alt:3}))`
 			conf, err := ExecuteJavascriptString([]byte(script), true, nil)
 			switch {
 			case tst.wantErr == "" && err != nil:
@@ -287,6 +339,31 @@ func TestDKIMBuilderNote(t *testing.T) {
 			}
 			if got := conf.Domains[0].Records[0].GetTargetTXTJoined(); got != tst.want {
 				t.Fatalf("Expected %q but found %q", tst.want, got)
+			}
+		})
+	}
+}
+
+// TestCAABuilderValues checks that an issue* option given as a string other
+// than "none" is rejected instead of being split into one record per character.
+func TestCAABuilderValues(t *testing.T) {
+	tests := []struct{ desc, opts, wantErr string }{
+		{"issue list", `{issue:["letsencrypt.org"]}`, ""},
+		{"issue none", `{issue:"none"}`, ""},
+		{"issue string", `{issue:"letsencrypt.org"}`, "CAA_BUILDER issue must be a list of strings or 'none'"},
+		{"issuewild string", `{issue:["letsencrypt.org"],issuewild:"letsencrypt.org"}`, "CAA_BUILDER issuewild must be a list of strings or 'none'"},
+		{"issuevmc string", `{issuevmc:"digicert.com"}`, "CAA_BUILDER issuevmc must be a list of strings or 'none'"},
+		{"issuemail string", `{issuemail:"letsencrypt.org"}`, "CAA_BUILDER issuemail must be a list of strings or 'none'"},
+	}
+	for _, tst := range tests {
+		t.Run(tst.desc, func(t *testing.T) {
+			script := `D("foo.com","none",CAA_BUILDER(` + tst.opts + `))`
+			_, err := ExecuteJavascriptString([]byte(script), true, nil)
+			switch {
+			case tst.wantErr == "" && err != nil:
+				t.Fatalf("Expected no error but found: %v", err)
+			case tst.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tst.wantErr)):
+				t.Fatalf("Expected error %q but found: %v", tst.wantErr, err)
 			}
 		})
 	}

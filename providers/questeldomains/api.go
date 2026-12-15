@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -26,6 +27,11 @@ type apiClient struct {
 	// sleep is replaced in tests so polling does not wait.
 	sleep func(time.Duration)
 	now   func() time.Time
+
+	// legacy is set once the API turned out to lack the open counts in the record set list
+	// (meta.zone) or several statuses in one change request filter; it then asks separately.
+	legacyCounts   atomic.Bool
+	legacyCRFilter atomic.Bool
 }
 
 // apiError is the platform's JSON error ({"code": ..., "message": ...}).
@@ -58,7 +64,17 @@ type envelope struct {
 			Page     int  `json:"page"`
 			LastPage *int `json:"last_page"`
 		} `json:"pagination"`
+		Zone *zoneState `json:"zone"`
 	} `json:"meta"`
+}
+
+// zoneState is what the record set list reports about a zone besides its records: its DNS jobs
+// that are still queued or processing (counted before the records were read) and its change
+// requests that wait for approval or a planned time. A count is nil where the API does not send
+// it, for example to a token whose owner may not see jobs or change requests.
+type zoneState struct {
+	OpenDNSJobs        *int `json:"open_dns_jobs"`
+	OpenChangeRequests *int `json:"open_change_requests"`
 }
 
 // apiRecord is one value of a record set as the API returns and accepts it.
@@ -224,23 +240,51 @@ func (c *apiClient) request(method, path string, query url.Values, body any, ide
 	}
 }
 
-func (c *apiClient) getRRsets(zoneName string) ([]apiRRset, error) {
+// getRRsets reads all record sets of a zone, and the zone's open jobs and change requests as the
+// first page reports them.
+func (c *apiClient) getRRsets(zoneName string) ([]apiRRset, zoneState, error) {
 	var all []apiRRset
+	var state zoneState
 	for page := 1; ; page++ {
 		env, err := c.request(http.MethodGet, "/zones/"+url.PathEscape(zoneName)+"/rrsets", url.Values{"page": {strconv.Itoa(page)}, "per_page": {"1000"}}, nil, "")
 		if err != nil {
-			return nil, err
+			return nil, zoneState{}, err
 		}
 		var rrsets []apiRRset
 		if err := json.Unmarshal(env.Data, &rrsets); err != nil {
-			return nil, fmt.Errorf("questeldomains.com API: unexpected record sets of %s: %w", zoneName, err)
+			return nil, zoneState{}, fmt.Errorf("questeldomains.com API: unexpected record sets of %s: %w", zoneName, err)
+		}
+		if page == 1 && env.Meta.Zone != nil {
+			state = *env.Meta.Zone
 		}
 		all = append(all, rrsets...)
 		p := env.Meta.Pagination
 		if p == nil || len(rrsets) == 0 || p.LastPage == nil || page >= *p.LastPage {
-			return all, nil
+			return all, state, nil
 		}
 	}
+}
+
+// readQuietZone returns the record sets of a zone once it has no queued or running DNS job, so
+// they are the ones the nameservers keep. The record set list counts the open jobs before it
+// reads, so a quiet zone costs one call; with open jobs, it waits for them and reads again.
+func (c *apiClient) readQuietZone(zoneName string, timeout time.Duration) ([]apiRRset, zoneState, error) {
+	if !c.legacyCounts.Load() {
+		rrsets, state, err := c.getRRsets(zoneName)
+		if err != nil {
+			return nil, zoneState{}, err
+		}
+		if state.OpenDNSJobs != nil && *state.OpenDNSJobs == 0 {
+			return rrsets, state, nil
+		}
+		if state.OpenDNSJobs == nil {
+			c.legacyCounts.Store(true)
+		}
+	}
+	if err := c.waitForQuietZone(zoneName, timeout); err != nil {
+		return nil, zoneState{}, err
+	}
+	return c.getRRsets(zoneName)
 }
 
 func (c *apiClient) listZones() ([]string, error) {
@@ -282,9 +326,19 @@ func (c *apiClient) patchRRsets(zoneName string, ops []patchOperation, reason st
 
 // openChangeRequests lists the change requests of a zone that wait for approval or for their planned time.
 func (c *apiClient) openChangeRequests(zoneName string) ([]changeRequest, error) {
+	statuses := []string{"pending_approval,scheduled"}
+	if c.legacyCRFilter.Load() {
+		statuses = []string{"pending_approval", "scheduled"}
+	}
 	var open []changeRequest
-	for _, status := range []string{"pending_approval", "scheduled"} {
+	for _, status := range statuses {
 		env, err := c.request(http.MethodGet, "/change-requests", url.Values{"zone": {zoneName}, "status": {status}, "per_page": {"100"}}, nil, "")
+		var apiErr *apiError
+		if errors.As(err, &apiErr) && apiErr.Status == http.StatusUnprocessableEntity && strings.Contains(status, ",") {
+			// An API that takes one status per call.
+			c.legacyCRFilter.Store(true)
+			return c.openChangeRequests(zoneName)
+		}
 		if err != nil {
 			return nil, err
 		}

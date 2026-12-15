@@ -462,6 +462,7 @@ func makeTests() []*TestGroup {
 			not(
 				"AZURE_PRIVATE_DNS", // Not supported
 				"DNSIMPLE",          // Does not support NS records nor subdomains.
+				"DNSKITCHEN",        // Apex NS records are managed by DNS Kitchen.
 				"EXOSCALE",          // Not supported.
 				"FORTIGATE",         // Not supported
 				"NETCUP",            // NS records not currently supported.
@@ -478,6 +479,7 @@ func makeTests() []*TestGroup {
 				"BUNNY_DNS",         // Apex NS records are managed by BunnyDNS.
 				"DNSCALE",           // Apex NS records are managed by DNScale.
 				"DNSIMPLE",          // Does not support NS records nor subdomains.
+				"DNSKITCHEN",        // Apex NS records are managed by DNS Kitchen.
 				"DYNU",              // Apex NS records are managed by Dynu.
 				"EXOSCALE",          // Not supported.
 				"GANDI_V5",          // "Gandi does not support changing apex NS records. Ignoring ns1.foo.com."
@@ -876,7 +878,7 @@ func makeTests() []*TestGroup {
 		),
 
 		testgroup("DS (children only)",
-			not("CLOUDNS", "CLOUDFLAREAPI", "NAMEOCEAN"), // NAMEOCEAN: a DS needs the child's NS records first
+			not("CLOUDNS", "CLOUDFLAREAPI", "DNSKITCHEN", "NAMEOCEAN"), // DNSKITCHEN, NAMEOCEAN: a DS needs the child's NS records first
 			// Use a valid digest value here.  Some providers verify that a valid digest is in use.  See RFC 4034 and
 			// https://www.iana.org/assignments/dns-sec-alg-numbers/dns-sec-alg-numbers.xhtml
 			// https://www.iana.org/assignments/ds-rr-types/ds-rr-types.xhtml
@@ -895,7 +897,7 @@ func makeTests() []*TestGroup {
 		),
 
 		testgroup("DS (children only) CLOUDNS",
-			only("CLOUDNS", "CLOUDFLAREAPI", "NAMEOCEAN"),
+			only("CLOUDNS", "CLOUDFLAREAPI", "DNSKITCHEN", "NAMEOCEAN"),
 			// Cloudns requires NS records before creating DS Record. Verify
 			// they are done in the right order, even if they are listed in
 			// the wrong order in dnsconfig.js.

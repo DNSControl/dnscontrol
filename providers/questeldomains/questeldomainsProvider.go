@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -39,6 +40,11 @@ type questeldomainsProvider struct {
 	approvalTimeout time.Duration
 	jobTimeout      time.Duration
 	withdrawOwnOpen bool
+
+	// openRequests holds, per zone, how many open change requests the last record read reported,
+	// so the corrections that follow need not ask again when there are none.
+	mu           sync.Mutex
+	openRequests map[string]int
 }
 
 func init() {
@@ -117,7 +123,7 @@ func parseDuration(value string, fallback time.Duration) (time.Duration, error) 
 
 // GetNameservers returns the zone's apex NS records as published by the platform.
 func (p *questeldomainsProvider) GetNameservers(domain string) ([]*models.Nameserver, error) {
-	rrsets, err := p.api.getRRsets(domain)
+	rrsets, _, err := p.api.getRRsets(domain)
 	if err != nil {
 		return nil, err
 	}
@@ -139,13 +145,11 @@ func (p *questeldomainsProvider) GetNameservers(domain string) ([]*models.Namese
 // It first waits for DNS jobs of the zone that are still queued or running, so the
 // records it reads are the ones that stay published.
 func (p *questeldomainsProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {
-	if err := p.api.waitForQuietZone(dc.Name, p.jobTimeout); err != nil {
-		return nil, err
-	}
-	rrsets, err := p.api.getRRsets(dc.Name)
+	rrsets, state, err := p.api.readQuietZone(dc.Name, p.jobTimeout)
 	if err != nil {
 		return nil, err
 	}
+	p.rememberOpenRequests(dc.Name, state.OpenChangeRequests)
 	existing := models.Records{}
 	for _, rrset := range rrsets {
 		// The SOA is the platform's.
@@ -174,9 +178,11 @@ func (p *questeldomainsProvider) GetZoneRecordsCorrections(dc *models.DomainConf
 		corrections = append(corrections, &models.Correction{Msg: r})
 	}
 
-	open, err := p.api.openChangeRequests(dc.Name)
-	if err != nil {
-		return nil, 0, err
+	var open []changeRequest
+	if !p.knownNoOpenRequests(dc.Name) {
+		if open, err = p.api.openChangeRequests(dc.Name); err != nil {
+			return nil, 0, err
+		}
 	}
 	for _, cr := range open {
 		corrections = append(corrections, &models.Correction{Msg: describeOpen(cr)})
@@ -305,4 +311,27 @@ func (p *questeldomainsProvider) submit(zoneName string, ops []patchOperation) e
 // ListZones returns all the zones the token can reach.
 func (p *questeldomainsProvider) ListZones() ([]string, error) {
 	return p.api.listZones()
+}
+
+func (p *questeldomainsProvider) rememberOpenRequests(zoneName string, n *int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if n == nil {
+		delete(p.openRequests, zoneName)
+		return
+	}
+	if p.openRequests == nil {
+		p.openRequests = map[string]int{}
+	}
+	p.openRequests[zoneName] = *n
+}
+
+// knownNoOpenRequests reports, once, whether the record read just before found no open change
+// request for the zone. Without a count it is false, and the corrections ask the API.
+func (p *questeldomainsProvider) knownNoOpenRequests(zoneName string) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	n, ok := p.openRequests[zoneName]
+	delete(p.openRequests, zoneName)
+	return ok && n == 0
 }
