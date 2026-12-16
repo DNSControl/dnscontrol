@@ -36,6 +36,11 @@ func (dsp *netnodProvider) GetZoneRecords(dc *models.DomainConfig) (models.Recor
 		if rrset.Type == "SOA" {
 			continue
 		}
+		// The API can still return a record set for a moment after it was
+		// deleted. Hide the record sets this process has already deleted.
+		if dsp.isDeletedRRset(rrset.Name, rrset.Type) {
+			continue
+		}
 		var ttl uint32
 		if rrset.TTL != nil {
 			ttl = uint32(*rrset.TTL)
