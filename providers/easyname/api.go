@@ -116,6 +116,8 @@ func (c *easynameProvider) updateNameservers(nss []string, domain int) error {
 }
 
 func (c *easynameProvider) getDomain(domain string) (easynameDomain, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	if c.domains == nil {
 		if err := c.fetchDomainList(); err != nil {
 			return easynameDomain{}, err
@@ -129,31 +131,37 @@ func (c *easynameProvider) getDomain(domain string) (easynameDomain, error) {
 	return d, nil
 }
 
-// domainListPageSize is the number of domains requested per page from the
-// easyname domain list endpoint.
-const domainListPageSize = 100
+const (
+	// domainListPageSize is the maximum number of domains the easyname API
+	// returns per request.
+	domainListPageSize = 50
+	// domainListMaxOffset is a safety cap so a misbehaving API cannot make
+	// fetchDomainList loop forever.
+	domainListMaxOffset = 100000
+)
 
+// fetchDomainList loads all domains of the account. It builds the complete
+// list before assigning c.domains, so callers never see a partial list.
+// Callers must hold c.mu.
 func (c *easynameProvider) fetchDomainList() error {
-	c.domains = map[string]easynameDomain{}
-	// The API returns one page at a time; keep fetching until a page adds no new domains.
-	// Stopping on "no new domains" (rather than on a short page) also terminates if the
-	// API ignores offset/limit and keeps returning the same page.
-	for offset := 0; ; {
+	all := map[string]easynameDomain{}
+	prevFirst := -1
+	for offset := 0; offset < domainListMaxOffset; offset += domainListPageSize {
 		domains := easynameDomainList{}
 		uri := fmt.Sprintf("https://api.easyname.com/domain?offset=%d&limit=%d", offset, domainListPageSize)
 		if err := c.request("GET", uri, &bytes.Buffer{}, &domains); err != nil {
 			return err
 		}
-		added := 0
+		// Stop at the end of the list, or if the server ignores offset and
+		// returns the same page again.
+		if len(domains.Domains) == 0 || domains.Domains[0].ID == prevFirst {
+			break
+		}
+		prevFirst = domains.Domains[0].ID
 		for _, domain := range domains.Domains {
-			if _, seen := c.domains[domain.Domain]; !seen {
-				added++
-			}
-			c.domains[domain.Domain] = domain
+			all[domain.Domain] = domain
 		}
-		if added == 0 {
-			return nil
-		}
-		offset += len(domains.Domains)
 	}
+	c.domains = all
+	return nil
 }

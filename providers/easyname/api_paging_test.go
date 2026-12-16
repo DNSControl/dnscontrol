@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -33,23 +34,28 @@ func (f *fakeDomainAPI) RoundTrip(r *http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body)), Header: http.Header{}}, nil
 }
 
+// useFakeDomainAPI routes the provider's HTTP requests to api for the rest of the test.
+func useFakeDomainAPI(t *testing.T, api *fakeDomainAPI) {
+	t.Helper()
+	old := http.DefaultTransport
+	http.DefaultTransport = api
+	t.Cleanup(func() { http.DefaultTransport = old })
+}
+
 func TestFetchDomainListPaging(t *testing.T) {
 	tests := []struct {
 		name string
 		api  fakeDomainAPI
 		want int
 	}{
-		{"many pages", fakeDomainAPI{total: 583, pageCap: 50}, 583},
-		{"server page larger than requested", fakeDomainAPI{total: 583, pageCap: 1000}, 583},
+		{"many pages, last page partial", fakeDomainAPI{total: 583, pageCap: 50}, 583},
+		{"exact multiple of page size", fakeDomainAPI{total: 100, pageCap: 50}, 100},
 		{"empty account", fakeDomainAPI{total: 0, pageCap: 50}, 0},
 		{"server ignores offset/limit", fakeDomainAPI{total: 583, pageCap: 50, ignoreParams: true}, 50},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			old := http.DefaultTransport
-			http.DefaultTransport = &tt.api
-			t.Cleanup(func() { http.DefaultTransport = old })
-
+			useFakeDomainAPI(t, &tt.api)
 			c := &easynameProvider{}
 			if err := c.fetchDomainList(); err != nil {
 				t.Fatalf("fetchDomainList() error: %v", err)
@@ -58,5 +64,28 @@ func TestFetchDomainListPaging(t *testing.T) {
 				t.Errorf("got %d domains, want %d", got, tt.want)
 			}
 		})
+	}
+}
+
+// TestGetDomainConcurrent checks that lookups running while the domain list
+// is being fetched wait for the complete list instead of failing.
+func TestGetDomainConcurrent(t *testing.T) {
+	const total = 583
+	useFakeDomainAPI(t, &fakeDomainAPI{total: total, pageCap: 50})
+	c := &easynameProvider{}
+
+	var wg sync.WaitGroup
+	errs := make(chan error, total)
+	for i := range total {
+		wg.Go(func() {
+			if _, err := c.getDomain(fmt.Sprintf("d%d.com", i)); err != nil {
+				errs <- err
+			}
+		})
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Error(err)
 	}
 }
