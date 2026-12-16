@@ -129,16 +129,31 @@ func (c *easynameProvider) getDomain(domain string) (easynameDomain, error) {
 	return d, nil
 }
 
+// domainListPageSize is the number of domains requested per page from the
+// easyname domain list endpoint.
+const domainListPageSize = 100
+
 func (c *easynameProvider) fetchDomainList() error {
 	c.domains = map[string]easynameDomain{}
-	domains := easynameDomainList{}
-	if err := c.request("GET", "https://api.easyname.com/domain", &bytes.Buffer{}, &domains); err != nil {
-		return err
+	// The API returns one page at a time; keep fetching until a page adds no new domains.
+	// Stopping on "no new domains" (rather than on a short page) also terminates if the
+	// API ignores offset/limit and keeps returning the same page.
+	for offset := 0; ; {
+		domains := easynameDomainList{}
+		uri := fmt.Sprintf("https://api.easyname.com/domain?offset=%d&limit=%d", offset, domainListPageSize)
+		if err := c.request("GET", uri, &bytes.Buffer{}, &domains); err != nil {
+			return err
+		}
+		added := 0
+		for _, domain := range domains.Domains {
+			if _, seen := c.domains[domain.Domain]; !seen {
+				added++
+			}
+			c.domains[domain.Domain] = domain
+		}
+		if added == 0 {
+			return nil
+		}
+		offset += len(domains.Domains)
 	}
-
-	for _, domain := range domains.Domains {
-		c.domains[domain.Domain] = domain
-	}
-
-	return nil
 }
