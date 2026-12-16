@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/DNSControl/dnscontrol/v5/models"
 	cloudflare "github.com/DNSControl/dnscontrol/v5/providers/cloudflare/cfapi"
 )
 
@@ -56,5 +57,48 @@ func TestDeleteWorkerRouteAlreadyDeleted(t *testing.T) {
 	}
 	if err := c.deleteWorkerRoute("forbidden", "zone-id"); err == nil {
 		t.Fatal("an unrelated error should still be an error")
+	}
+}
+
+// Cloudflare's Worker route list can still include a route shortly after it
+// was deleted. Such a route must not be listed.
+func TestDeleteWorkerRouteWithStaleList(t *testing.T) {
+	c := newWorkerRouteTestProvider(t, func(r *http.Request) (int, string) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/zones/zone-id/workers/routes":
+			// The list is stale: route "gone" is always present.
+			return http.StatusOK, `{"success":true,"result":[` +
+				`{"id":"keep","pattern":"keep.example.com/*","script":"keep_script"},` +
+				`{"id":"gone","pattern":"gone.example.com/*","script":"gone_script"}]}`
+		case r.Method == http.MethodDelete && r.URL.Path == "/zones/zone-id/workers/routes/gone":
+			return http.StatusOK, `{"success":true,"result":{"id":"gone"}}`
+		default:
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+			return http.StatusInternalServerError, `{"success":false}`
+		}
+	})
+	dc, err := models.NewDomainConfig("example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	recs, err := c.getWorkerRoutes("zone-id", dc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(recs) != 2 {
+		t.Fatalf("before delete: expected 2 routes, got %d", len(recs))
+	}
+
+	if err := c.deleteWorkerRoute("gone", "zone-id"); err != nil {
+		t.Fatalf("delete: %v", err)
+	}
+
+	recs, err = c.getWorkerRoutes("zone-id", dc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(recs) != 1 || recs[0].Original.(cloudflare.WorkerRoute).ID != "keep" {
+		t.Fatalf("after delete: expected only route \"keep\", got %d routes", len(recs))
 	}
 }
