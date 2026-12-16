@@ -1,6 +1,10 @@
 package linode
 
 import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -54,5 +58,65 @@ func TestToRc(t *testing.T) {
 				t.Errorf("target = %q, want %q", got, tc.wantTarget)
 			}
 		})
+	}
+}
+
+// handlerTransport serves requests from a handler, without a network listener.
+type handlerTransport struct{ h http.Handler }
+
+func (ht handlerTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	w := httptest.NewRecorder()
+	ht.h.ServeHTTP(w, r)
+	return w.Result(), nil
+}
+
+// newTestProvider returns a provider whose API requests are served by h.
+func newTestProvider(t *testing.T, h http.Handler) *linodeProvider {
+	t.Helper()
+	baseURL, err := url.Parse(defaultBaseURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &linodeProvider{client: &http.Client{Transport: handlerTransport{h}}, baseURL: baseURL}
+}
+
+// Linode's record list can still include a record shortly after it was
+// deleted, so deleting a record that is already gone must not be an error.
+func TestDeleteAlreadyDeleted(t *testing.T) {
+	deleted := false
+	api := newTestProvider(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodDelete && r.URL.Path == "/v4/domains/1/records/11":
+			if deleted {
+				w.WriteHeader(http.StatusBadRequest)
+				fmt.Fprint(w, `{"errors":[{"reason":"Domain record not found"}]}`)
+				return
+			}
+			deleted = true
+			fmt.Fprint(w, `{}`)
+		case r.Method == http.MethodDelete && r.URL.Path == "/v4/domains/1/records/12":
+			w.WriteHeader(http.StatusBadRequest)
+			fmt.Fprint(w, `{"errors":[{"reason":"Something else is wrong"}]}`)
+		case r.Method == http.MethodDelete && r.URL.Path == "/v4/domains/1/records/13":
+			w.WriteHeader(http.StatusNotFound)
+			fmt.Fprint(w, `{"errors":[{"reason":"Not found"}]}`)
+		default:
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+			w.WriteHeader(http.StatusInternalServerError)
+		}
+	}))
+
+	if err := api.deleteRecord(1, 11); err != nil {
+		t.Fatalf("first delete: %v", err)
+	}
+	if err := api.deleteRecord(1, 11); err != nil {
+		t.Fatalf("deleting an already-deleted record should succeed: %v", err)
+	}
+	if err := api.deleteRecord(1, 13); err != nil {
+		t.Fatalf("a 404 on delete should succeed: %v", err)
+	}
+	if err := api.deleteRecord(1, 12); err == nil {
+		t.Fatal("an unrelated 400 should still be an error")
 	}
 }
