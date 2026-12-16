@@ -11,6 +11,7 @@ bind -
 	if an update is actually needed. The old zonefile is also used
 	as the basis for generating the new SOA serial number.
 
+	test
 */
 
 import (
