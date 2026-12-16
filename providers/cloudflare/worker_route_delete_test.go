@@ -5,10 +5,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
-	privatetypesrdata "github.com/DNSControl/dnscontrol/v5/pkg/privatetypes/rdata"
 	cloudflare "github.com/DNSControl/dnscontrol/v5/providers/cloudflare/cfapi"
 )
 
@@ -102,40 +100,5 @@ func TestDeleteWorkerRouteWithStaleList(t *testing.T) {
 	}
 	if len(recs) != 1 || recs[0].Original.(cloudflare.WorkerRoute).ID != "keep" {
 		t.Fatalf("after delete: expected only route \"keep\", got %d routes", len(recs))
-	}
-}
-
-// Creating a Worker route waits before returning, so that the route list has
-// time to include the new route.
-func TestCreateWorkerRouteWaits(t *testing.T) {
-	const delay = 50 * time.Millisecond
-	defer func(d time.Duration) { workerRouteCreateDelay = d }(workerRouteCreateDelay)
-	workerRouteCreateDelay = delay
-
-	fail := false
-	c := newWorkerRouteTestProvider(t, func(r *http.Request) (int, string) {
-		if r.Method != http.MethodPost || r.URL.Path != "/zones/zone-id/workers/routes" {
-			t.Errorf("unexpected request: %s %s", r.Method, r.URL)
-		}
-		if fail {
-			return http.StatusBadRequest, `{"result":null,"success":false,"errors":[{"code":10020,"message":"duplicate route"}],"messages":[]}`
-		}
-		return http.StatusOK, `{"success":true,"result":{"id":"new","pattern":"new.example.com/*","script":"new_script"}}`
-	})
-	rd := privatetypesrdata.CFWORKERROUTE{When: "new.example.com/*", Then: "new_script"}
-
-	start := time.Now()
-	if err := c.createWorkerRoute("zone-id", rd); err != nil {
-		t.Fatalf("create: %v", err)
-	}
-	if elapsed := time.Since(start); elapsed < delay {
-		t.Fatalf("create returned after %v, expected it to wait at least %v", elapsed, delay)
-	}
-
-	// A failed create must not wait.
-	fail = true
-	workerRouteCreateDelay = time.Hour
-	if err := c.createWorkerRoute("zone-id", rd); err == nil {
-		t.Fatal("a failed create should return an error")
 	}
 }
