@@ -493,6 +493,12 @@ func (c *cloudflareProvider) getWorkerRoutes(id string, dc *models.DomainConfig)
 
 	var recs models.Records
 	for _, pr := range res.Routes {
+		// Cloudflare's route list is eventually consistent: a route can still
+		// be listed for a moment after it was deleted. Hide the routes this
+		// process has already deleted.
+		if c.isDeletedWorkerRoute(pr.ID) {
+			continue
+		}
 		thisPr := pr
 
 		r, err := dc.NewRecordConfig("@", 1, privatetypes.TypeCFWORKERROUTE, pr.Pattern, pr.ScriptName)
@@ -512,9 +518,27 @@ func (c *cloudflareProvider) deleteWorkerRoute(recordID, domainID string) error 
 	// list is eventually consistent, so it can still include a route for a
 	// moment after it was deleted.
 	if _, ok := errors.AsType[*cloudflare.NotFoundError](err); ok {
-		return nil
+		err = nil
 	}
-	return err
+	if err != nil {
+		return err
+	}
+
+	c.deletedWorkerRoutesMu.Lock()
+	defer c.deletedWorkerRoutesMu.Unlock()
+	if c.deletedWorkerRoutes == nil {
+		c.deletedWorkerRoutes = map[string]struct{}{}
+	}
+	c.deletedWorkerRoutes[recordID] = struct{}{}
+	return nil
+}
+
+// isDeletedWorkerRoute reports whether this process has deleted the Worker route.
+func (c *cloudflareProvider) isDeletedWorkerRoute(recordID string) bool {
+	c.deletedWorkerRoutesMu.Lock()
+	defer c.deletedWorkerRoutesMu.Unlock()
+	_, deleted := c.deletedWorkerRoutes[recordID]
+	return deleted
 }
 
 func (c *cloudflareProvider) updateWorkerRoute(recordID, domainID string, rd dnsv2.RDATA) error {
