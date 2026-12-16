@@ -46,7 +46,14 @@ func (api *linodeProvider) getRecords(id int) ([]domainRecord, error) {
 			return nil, fmt.Errorf("failed fetching record list (Linode): %w", err)
 		}
 
-		records = append(records, dr.Data...)
+		// Linode's record list is eventually consistent: a record can still
+		// be listed for a second or so after it was deleted. Hide the records
+		// this process has already deleted.
+		for _, rec := range dr.Data {
+			if _, deleted := api.deletedIDs[rec.ID]; !deleted {
+				records = append(records, rec)
+			}
+		}
 
 		if len(dr.Data) == 0 || dr.Page >= dr.Pages {
 			break
@@ -128,6 +135,11 @@ func (api *linodeProvider) deleteRecord(domainID, recordID int) error {
 	} else {
 		resp.Body.Close()
 	}
+
+	if api.deletedIDs == nil {
+		api.deletedIDs = map[int]struct{}{}
+	}
+	api.deletedIDs[recordID] = struct{}{}
 
 	return nil
 }

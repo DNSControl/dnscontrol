@@ -120,3 +120,43 @@ func TestDeleteAlreadyDeleted(t *testing.T) {
 		t.Fatal("an unrelated 400 should still be an error")
 	}
 }
+
+// Linode's record list can still include a record shortly after it was
+// deleted. Such a record must not be listed.
+func TestDeleteWithStaleList(t *testing.T) {
+	api := newTestProvider(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/v4/domains/1/records":
+			// The list is stale: record 11 is always present.
+			fmt.Fprint(w, `{"page":1,"pages":1,"results":2,"data":[`+
+				`{"id":10,"type":"A","name":"keep","target":"1.1.1.1"},`+
+				`{"id":11,"type":"TXT","name":"gone","target":"simple"}]}`)
+		case r.Method == http.MethodDelete && r.URL.Path == "/v4/domains/1/records/11":
+			fmt.Fprint(w, `{}`)
+		default:
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+			w.WriteHeader(http.StatusInternalServerError)
+		}
+	}))
+
+	recs, err := api.getRecords(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(recs) != 2 {
+		t.Fatalf("before delete: expected 2 records, got %d", len(recs))
+	}
+
+	if err := api.deleteRecord(1, 11); err != nil {
+		t.Fatalf("first delete: %v", err)
+	}
+
+	recs, err = api.getRecords(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(recs) != 1 || recs[0].ID != 10 {
+		t.Fatalf("after delete: expected only record 10, got %+v", recs)
+	}
+}
