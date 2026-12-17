@@ -1525,6 +1525,25 @@ func makeTests() []*TestGroup {
 			))),
 		),
 
+		// DOMAINNAMESHOP features
+
+		testgroup("DOMAINNAMESHOP url forwarding tests",
+			only("DOMAINNAMESHOP"),
+			tc("Add a URL forward", tr("fwd", "URL", `"https://example.com"`)),
+			tc("Change URL target", tr("fwd", "URL", `"https://example.org/path"`)),
+			tc("Change URL to FRAME", tr("fwd", "FRAME", `"https://example.org/path"`)),
+			tc("Add apex forward",
+				tr("@", "URL", `"https://example.com"`),
+				tr("fwd", "FRAME", `"https://example.org/path"`),
+			),
+			tc("VERIFY PREVIOUS",
+				tr("@", "URL", `"https://example.com"`),
+				tr("fwd", "FRAME", `"https://example.org/path"`),
+			).ExpectNoChanges(),
+			tc("Replace forward with A record", tr("@", "URL", `"https://example.com"`), tr("fwd", dnsv2.TypeA, "1.2.3.4")),
+			tc("Replace A record with forward", tr("@", "URL", `"https://example.com"`), tr("fwd", "URL", `"https://example.com"`)),
+		),
+
 		// GCORE features
 
 		testgroup("GCORE metadata tests",

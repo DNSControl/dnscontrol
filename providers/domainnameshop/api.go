@@ -5,55 +5,88 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
+	"time"
 
 	"golang.org/x/net/idna"
 )
 
 var rootAPIURI = "https://api.domeneshop.no/v0"
 
-func (api *domainNameShopProvider) getDomains(domainName string) ([]domainResponse, error) {
-	client := &http.Client{}
+// httpClient is shared so connections are reused. The timeout makes a
+// stalled request fail instead of hanging forever.
+var httpClient = &http.Client{Timeout: 60 * time.Second}
 
+func (api *domainNameShopProvider) getDomains(domainName string) ([]domainResponse, error) {
 	req, err := http.NewRequest(http.MethodGet, rootAPIURI+"/domains?domain="+domainName, nil)
 	if err != nil {
 		return nil, err
 	}
 
 	req.SetBasicAuth(api.Token, api.Secret)
-	resp, err := client.Do(req)
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("listing domains: unexpected statuscode: %v", resp.StatusCode)
+	}
 	var domainResp []domainResponse
 	err = json.NewDecoder(resp.Body).Decode(&domainResp)
 	if err != nil {
 		return nil, err
 	}
 
-	if domainName != "" && domainName != domainResp[0].Domain {
-		return nil, fmt.Errorf("invalid domain name: %q != %q", domainName, domainResp[0].Domain)
+	if domainName != "" {
+		if len(domainResp) == 0 {
+			return nil, fmt.Errorf("domain %q not found", domainName)
+		}
+		if domainName != domainResp[0].Domain {
+			return nil, fmt.Errorf("invalid domain name: %q != %q", domainName, domainResp[0].Domain)
+		}
 	}
 	return domainResp, nil
 }
 
-func (api *domainNameShopProvider) getDomainID(domainName string) (string, error) {
+// getDomain returns the domain's ID and nameservers. The answer is cached:
+// it does not change during a run, and without the cache every record
+// change costs an extra API call.
+func (api *domainNameShopProvider) getDomain(domainName string) (domainResponse, error) {
+	api.mu.Lock()
+	defer api.mu.Unlock()
+	if d, ok := api.domains[domainName]; ok {
+		return d, nil
+	}
 	domainResp, err := api.getDomains(domainName)
+	if err != nil {
+		return domainResponse{}, err
+	}
+	if api.domains == nil {
+		api.domains = map[string]domainResponse{}
+	}
+	api.domains[domainName] = domainResp[0]
+	return domainResp[0], nil
+}
+
+func (api *domainNameShopProvider) getDomainID(domainName string) (string, error) {
+	d, err := api.getDomain(domainName)
 	if err != nil {
 		return "", err
 	}
-	return strconv.Itoa(domainResp[0].ID), nil
+	return strconv.Itoa(d.ID), nil
 }
 
 func (api *domainNameShopProvider) getNS(domainName string) ([]string, error) {
-	domainResp, err := api.getDomains(domainName)
+	d, err := api.getDomain(domainName)
 	if err != nil {
 		return nil, err
 	}
-	return domainResp[0].Nameservers, nil
+	return d.Nameservers, nil
 }
 
 func (api *domainNameShopProvider) getDNS(domainName string) ([]domainNameShopRecord, error) {
@@ -62,18 +95,20 @@ func (api *domainNameShopProvider) getDNS(domainName string) ([]domainNameShopRe
 		return nil, err
 	}
 
-	client := &http.Client{}
 	req, err := http.NewRequest(http.MethodGet, rootAPIURI+"/domains/"+domainID+"/dns", nil)
 	if err != nil {
 		return nil, err
 	}
 
 	req.SetBasicAuth(api.Token, api.Secret)
-	resp, err := client.Do(req)
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("listing DNS records: unexpected statuscode: %v", resp.StatusCode)
+	}
 
 	var domainResponse []domainNameShopRecord
 	err = json.NewDecoder(resp.Body).Decode(&domainResponse)
@@ -114,8 +149,8 @@ func (api *domainNameShopProvider) getDNS(domainName string) ([]domainNameShopRe
 			record.CAAFlag = CaaFlag
 		}
 
-		// Transform data field to punycode if CNAME
-		if record.Type == "CNAME" {
+		// Transform data field to punycode if CNAME or ANAME (ALIAS)
+		if record.Type == "CNAME" || record.Type == "ANAME" {
 			punycodeData, err := idna.ToASCII(record.Data)
 			if err != nil {
 				return nil, err
@@ -185,7 +220,6 @@ func (api *domainNameShopProvider) UpdateRecord(dnsR *domainNameShopRecord) erro
 }
 
 func (api *domainNameShopProvider) sendChangeRequest(method string, uri string, payload *bytes.Buffer) error {
-	client := &http.Client{}
 
 	var req *http.Request
 	var err error
@@ -200,12 +234,19 @@ func (api *domainNameShopProvider) sendChangeRequest(method string, uri string, 
 	}
 
 	req.SetBasicAuth(api.Token, api.Secret)
-	resp, err := client.Do(req)
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return err
 	}
+	// Drain and close the body so the connection (and its HTTP/2 stream)
+	// is released.
+	defer resp.Body.Close()
+	_, _ = io.Copy(io.Discard, resp.Body)
 
 	switch resp.StatusCode {
+	case http.StatusOK:
+		// Forward updated successfully
+		return nil
 	case http.StatusCreated:
 		// Created successfully
 		return nil
@@ -219,8 +260,64 @@ func (api *domainNameShopProvider) sendChangeRequest(method string, uri string, 
 	case http.StatusNotFound:
 		return errors.New("does not exist")
 	case http.StatusConflict:
-		return errors.New("collision")
+		return errors.New("collision (a URL forward cannot share a host with an A, AAAA, ALIAS/ANAME or CNAME record)")
+	case http.StatusPreconditionFailed:
+		return errors.New("forward host was modified")
 	default:
 		return fmt.Errorf("unknown statuscode: %v", resp.StatusCode)
 	}
+}
+
+// getForwards returns the HTTP forwards (URL redirects) configured for a domain.
+func (api *domainNameShopProvider) getForwards(domainID string) ([]domainNameShopForward, error) {
+	req, err := http.NewRequest(http.MethodGet, rootAPIURI+"/domains/"+domainID+"/forwards/", nil)
+	if err != nil {
+		return nil, err
+	}
+
+	req.SetBasicAuth(api.Token, api.Secret)
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("listing forwards: unexpected statuscode: %v", resp.StatusCode)
+	}
+
+	var forwards []domainNameShopForward
+	if err := json.NewDecoder(resp.Body).Decode(&forwards); err != nil {
+		return nil, err
+	}
+	for i := range forwards {
+		forwards[i].DomainID = domainID
+	}
+	return forwards, nil
+}
+
+func forwardURI(domainID, host string) string {
+	return rootAPIURI + "/domains/" + domainID + "/forwards/" + url.PathEscape(host)
+}
+
+func (api *domainNameShopProvider) createForward(fwd *domainNameShopForward) error {
+	payloadBuf := new(bytes.Buffer)
+	if err := json.NewEncoder(payloadBuf).Encode(fwd); err != nil {
+		return err
+	}
+	return api.sendChangeRequest(http.MethodPost, rootAPIURI+"/domains/"+fwd.DomainID+"/forwards/", payloadBuf)
+}
+
+// updateForward updates the forward for fwd.Host. The API does not allow
+// the host of a forward to change; that requires a delete and a create.
+func (api *domainNameShopProvider) updateForward(fwd *domainNameShopForward) error {
+	payloadBuf := new(bytes.Buffer)
+	if err := json.NewEncoder(payloadBuf).Encode(fwd); err != nil {
+		return err
+	}
+	return api.sendChangeRequest(http.MethodPut, forwardURI(fwd.DomainID, fwd.Host), payloadBuf)
+}
+
+func (api *domainNameShopProvider) deleteForward(domainID, host string) error {
+	return api.sendChangeRequest(http.MethodDelete, forwardURI(domainID, host), nil)
 }
