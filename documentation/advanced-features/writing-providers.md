@@ -11,6 +11,7 @@
 - [Step 8: Unit Test](#step-8-unit-test)
 - [Step 9: Integration Test](#step-9-integration-test)
 - [Step 10: Verify TXT records](#step-10-verify-txt-records)
+- [Step 10b: Golden Files](#step-10b-golden-files)
 - [Step 11: Update docs, CICD and other files](#step-11-update-docs-cicd-and-other-files)
 - [Step 12: Capabilities](#step-12-capabilities)
   - [Record identity for providers with per-line records](#record-identity-for-providers-with-per-line-records)
@@ -19,6 +20,7 @@
 - [Step 15: Update `pr_integration_tests.yml`](#step-15-update-pr_integration_tests.yml)
 - [Step 16: Check your work](#step-16-check-your-work)
 - [Step 17: Submit a PR](#step-17-submit-a-pr)
+- [Step 17b: Register yourself](#step-17b-register-yourself)
 - [Step 18: After the PR is merged](#step-18-after-the-pr-is-merged)
 
 Writing a new DNS provider is a relatively straightforward process. You essentially need to implement the [providers.DNSServiceProvider interface](https://pkg.go.dev/github.com/DNSControl/dnscontrol/v5/pkg/providers#DNSServiceProvider) and `providers.InitializableProvider`, and the system takes care of the rest.
@@ -154,6 +156,7 @@ A field can carry any of the following flags:
 | `ConfirmValue` | Asks a yes/no question instead of free text. Yes writes this value to `creds.json`, no leaves the key out. Use it for on/off settings such as a sandbox flag. |
 | `EnvVar` | When the environment variable is set, its value becomes the default. |
 | `Internal` | Marks a selector whose answer only drives `ShowIf` logic. The value is not written to `creds.json`. |
+| `HideFromInit` | A real provider parameter that the wizard does not prompt for. Keep it in `CredFields` so integration profile generation can validate and use it. |
 | `ShowIf` | Only ask this field when earlier field answers match the given key/value map. Used to branch between auth methods. |
 | `Default` | Suggested value shown in the prompt. |
 | `Validator` | Custom function that rejects invalid values with an error message. |
@@ -214,6 +217,9 @@ For example, the `AXFRDDNS` provider doesn't support empty TXT records.  `provid
 
 Use an empty list for now (copy `providers/bind/auditrecords.go`). When integration testing, you'll add to it.
 
+Do not use auditrecords.go to produce errors on unsupported record types. Audit
+will only be called on types listed in SupportedTypes when the provider was registered.
+
 ## Step 8: Unit Test
 
 ProTip: Unit tests tests functions in isolation ("just the function").
@@ -236,8 +242,15 @@ Integration testing is the most important kind of testing when adding a new prov
 All records will be deleted from the test domain!  Use a OTE domain or a real domain that isn't otherwise in use and can be destroyed.
 {% endhint %}
 
-- Edit [integrationTest/profiles.json](https://github.com/DNSControl/dnscontrol/blob/main/integrationTest/profiles.json):
-  - Add the `creds.json` info required for this provider in the form of environment variables.
+- List every provider configuration key in `CredFields`, including keys that
+  `dnscontrol init` should not prompt for (`HideFromInit: true`).
+- Run `go run ./build/integrationprofiles -add PROVIDER` from the repository
+  root, replacing `PROVIDER` with the registered provider name. This creates
+  the integration profile from `CredFields` and updates the workflow variables.
+- Review the new entry in [integrationTest/profiles.json](https://github.com/DNSControl/dnscontrol/blob/main/integrationTest/profiles.json).
+  Adjust environment variable names or literal values if the provider needs
+  them. Profile names must start with A-Z and contain only A-Z, 0-9, or `_`.
+  Run `go generate ./` afterward to refresh the workflow.
 
 Now you can run the integration tests.
 
@@ -281,6 +294,14 @@ You can opt out of tests if they will always fail for that provider. For example
 You can also opt-out of special edge cases (like not supporting a "null MX") by adding to the `auditrecoreds.go` file.
 
 The [Integration Testing](../developer-info/integration-tests) page has more tips.
+
+## Step 10b: Golden Files
+
+Now that integration tests work, we can record the inputs/outputs of the integration tests
+so that they can be run off-line.  These recordings are called "golden files".
+They don't replace the need for integration tests, but helps prevent suprises.
+
+Follow these instructions: [How to: Add golden tests to a provider](developer-info/goldenfiles.md#how-to-add-golden-tests-to-a-provider)
 
 ## Step 10: Verify TXT records
 
@@ -442,39 +463,13 @@ See [documentation/release-engineering.md](../release/release-engineering.md) fo
 
 ## Step 15: Update `pr_integration_tests.yml`
 
-Edit `.github/workflows/pr_integration_tests.yml`
-
-- Add your providers `_DOMAIN` env variable:
-  - Add it to the `env` section of `integration-tests`.
-  - Please keep this list sorted alphabetically.
-  - To find this section, search for `PROVIDER SECRET LIST`.
-
-For example, the entry for BIND looks like:
-
-{% code title=".github/workflows/pr_integration_tests.yml" %}
-
-```yaml
-        BIND_DOMAIN: ${{ vars.BIND_DOMAIN }}
-```
-
-{% endcode %}
-
-- Add your providers other ENV variables:
-  - Every provider requires different variables set to perform the integration tests.  The list of such variables is in `integrationTest/profiles.json`.
-  - You've already added `*_DOMAIN` to `pr_integration_tests.yml`. Now we're going to add the remaining ones.
-
-To find this section, search for `PROVIDER SECRET LIST`.
-
-For example, the entry for CLOUDFLAREAPI looks like this:
-
-{% code title=".github/workflows/pr_integration_tests.yml" %}
-
-```yaml
-        CLOUDFLAREAPI_ACCOUNTID: ${{ secrets.CLOUDFLAREAPI_ACCOUNTID }}
-        CLOUDFLAREAPI_TOKEN: ${{ secrets.CLOUDFLAREAPI_TOKEN }}
-```
-
-{% endcode %}
+Run `go generate ./` from the repository root. The generator validates every
+credential key in `integrationTest/profiles.json` against the provider's
+`CredFields`, then updates the domain and credential environment variable lists
+in `.github/workflows/pr_integration_tests.yml`. Domains use GitHub Actions
+Variables. Provider parameters use Secrets. Providers marked `UnableToGHA` in
+their definition keep a local profile but are omitted from the workflow. Run
+`go run ./build/integrationprofiles -check` to verify that the workflow is current.
 
 ## Step 16: Check your work
 
@@ -495,18 +490,33 @@ These are the things we'll be checking when you submit the PR.  Please try to co
 
 3. Review the code for style issues, remove debug statements, make sure all exported functions have a comment, and generally tighten up the code.
 4. Verify you're using the most recent version of anything you import.  (See [Step 14](#step-14-dependencies))
-5. Re-run the [integration test](#step-9-integration-test) one last time. Post the results as a comment to your PR.
+5. Post the results of an [integration test](#step-9-integration-test) as a comment to the PR.
 6. Re-read the [maintainer's responsibilities](../provider/index.md#providers-with-contributor-support) bullet list.  By submitting a provider you agree to maintain it, respond to bugs, periodically re-run the integration test to verify nothing has broken, and if we don't hear from you for 2 months we may disable the provider.
 
 ## Step 17: Submit a PR
 
 At this point you can submit a PR.
 
-The PR should include the sentence: "Please create the GitHub label 'provider-PROVIDERNAME'" (change `PROVIDERNAME` to the name of your provider.)  This is
+* The title should be: `feat: add PROVIDERNAME (NEW PROVIDER)`
+* The PR should include the sentence: "Please create the GitHub label 'provider-PROVIDERNAME'" (change `PROVIDERNAME` to the name of your provider.)
 
-Actually you can submit the PR earlier if you just want feedback, or have questions.  However if you haven't submitted a PR by now, this is the time to do it.
+Please submit the PR earlier if you just want feedback, or have questions.  However if you haven't submitted a PR by now, this is the time to do it.
 
-## Step 18: After the PR is merged
+## Step 17b: Register Yourself
 
-1. Close any related GitHub issues.
-2. Would you like your provider to be tested automatically as part of every PR?  Sure you would!  Follow the instructions in [Bring-Your-Own-Secrets for automated testing](byo-secrets.md)
+Please send email to Faisal Misle, our “liaison to maintainers” so we can stay in touch. 
+Your email address will not be shared, only used for DNSControl communication.
+
+* Send the email from your preferred address to us we can stay in touch. 
+* Send the email to `f at faisal.fm` with a CC to `tal at whatexit.org`
+* The body doesn't need to be long. Just list the URL to the PR and write "I am contributing this new provider. I will support it for at least 2 years."
+
+## Step 18: Donate a test account (optional)
+
+Would you like your provider to be tested automatically as part of every PR?  Sure you would!
+
+Most providers are automatically tested before each release. This requires the project
+to have access to a test account with a test domain. Without this, the provider may break
+and we won't know until someone complains.
+
+To set this up, follow the instructions in [Bring-Your-Own-Secrets for automated testing](byo-secrets.md)

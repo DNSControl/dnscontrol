@@ -20,7 +20,15 @@ type unifiProvider struct {
 func init() {
 	providers.Register[*unifiProvider]("UNIFI", providers.Definition{
 		FriendlyName: "UniFi",
-		Maintainer:   "@zupolgec",
+		UnableToGHA:  true,
+		CredFields: []providers.CredsField{
+			{Key: "api_key", Secret: true, Required: true},
+			{Key: "console_id"},
+			{Key: "host"},
+			{Key: "site"},
+			{Key: "skip_tls_verify"},
+		},
+		Maintainer: "@zupolgec",
 		SupportedTypes: []string{
 			"Basic8",
 			"CAA:Cannot",

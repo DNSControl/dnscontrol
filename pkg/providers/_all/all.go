@@ -25,6 +25,7 @@ import (
 	_ "github.com/DNSControl/dnscontrol/v5/providers/digitalocean"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/dnscale"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/dnsimple"
+	_ "github.com/DNSControl/dnscontrol/v5/providers/dnskitchen"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/dnsmadeeasy"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/doh"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/domainnameshop"

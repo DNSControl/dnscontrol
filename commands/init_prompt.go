@@ -826,6 +826,9 @@ func collectFields(asker Asker, meta *providers.Definition) (map[string]string, 
 	answers := map[string]string{}
 	output := map[string]string{}
 	for _, field := range meta.CredFields {
+		if field.HideFromInit {
+			continue
+		}
 		if !showField(field, answers) {
 			continue
 		}

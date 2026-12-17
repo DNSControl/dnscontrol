@@ -508,6 +508,12 @@ func (c *cloudflareProvider) getWorkerRoutes(id string, dc *models.DomainConfig)
 
 func (c *cloudflareProvider) deleteWorkerRoute(recordID, domainID string) error {
 	_, err := c.cfClient.DeleteWorkerRoute(context.Background(), cloudflare.ZoneIdentifier(domainID), recordID)
+	// Deleting a route that is already gone is a success. Cloudflare's route
+	// list is eventually consistent, so it can still include a route for a
+	// moment after it was deleted.
+	if _, ok := errors.AsType[*cloudflare.NotFoundError](err); ok {
+		return nil
+	}
 	return err
 }
 

@@ -15,6 +15,7 @@ import (
 func init() {
 	providers.Register[*fortigateProvider]("FORTIGATE", providers.Definition{
 		FriendlyName: "FortiGate",
+		UnableToGHA:  true,
 		Maintainer:   "@KlettIT",
 		SupportedTypes: []string{
 			"A",

@@ -56,6 +56,7 @@ func init() {
 		CanUseDSForChildren: providers.Can(),
 		CreateDomainsReason: "Can only manage domains registered through their service",
 		CredFields: []providers.CredsField{
+			{Key: "apiurl", HideFromInit: true},
 			{
 				Key:      "_authMethod",
 				Label:    "Which authentication method do you want to use?",

@@ -54,6 +54,16 @@ func init() {
 		CanDualHost:         providers.Cannot("Timeweb serves its own NS records at the apex and does not let them be changed"),
 		CanUseDSForChildren: providers.Cannot(),
 		CanConcur:           providers.Cannot("not verified"),
+		CredFields: []providers.CredsField{
+			{
+				Key:      "api_token",
+				Label:    "API token",
+				Help:     `A Timeweb Cloud API token; "Domains and SSL" with "Manage" is all it needs.`,
+				Secret:   true,
+				Required: true,
+			},
+		},
+		PortalURL: "https://timeweb.cloud/my/api-keys",
 	})
 }
 

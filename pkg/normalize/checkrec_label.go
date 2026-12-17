@@ -1,7 +1,6 @@
 package normalize
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 )
@@ -26,7 +25,7 @@ func checkLabel(label string, rType string, domain string) error {
 
 	// Otherwise, warn.
 	if strings.ContainsRune(label, '_') {
-		return Warning{fmt.Errorf("label %s.%s contains \"_\" (can't be used in a URL)", label, domain)}
+		return warningf("label %s.%s contains \"_\" (can't be used in a URL)", label, domain)
 	}
 
 	return nil

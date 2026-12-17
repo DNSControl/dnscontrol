@@ -55,6 +55,9 @@ provider-DNSCALE:
 provider-DNSIMPLE:
   - changed-files:
       - any-glob-to-any-file: providers/dnsimple/**
+provider-DNSKITCHEN:
+  - changed-files:
+      - any-glob-to-any-file: providers/dnskitchen/**
 provider-DNSMADEEASY:
   - changed-files:
       - any-glob-to-any-file: providers/dnsmadeeasy/**

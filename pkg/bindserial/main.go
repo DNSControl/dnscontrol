@@ -8,4 +8,4 @@ package bindserial
 
 // ForcedValue if non-zero, BIND will generate SOA serial numbers
 // using this value.
-var ForcedValue int64
+var ForcedValue uint32

@@ -153,7 +153,15 @@ func (c *axfrddnsProvider) Initialize(config map[string]string, providermeta jso
 func init() {
 	providers.Register[*axfrddnsProvider]("AXFRDDNS", providers.Definition{
 		FriendlyName: "AXFR + DDNS",
-		Maintainer:   "@hnrgrgr",
+		CredFields: []providers.CredsField{
+			{Key: "master"},
+			{Key: "nameservers"},
+			{Key: "transfer-key", Secret: true},
+			{Key: "transfer-mode"},
+			{Key: "update-key", Secret: true},
+			{Key: "update-mode"},
+		},
+		Maintainer: "@hnrgrgr",
 		SupportedTypes: []string{
 			"Basic8",
 			"DHCID",

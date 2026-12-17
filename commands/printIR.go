@@ -109,7 +109,7 @@ func PrintValidationErrors(errs []error) (fatal bool) {
 	}
 	log.Printf("%d Validation errors:\n", len(errs))
 	for _, err := range errs {
-		if _, ok := err.(normalize.Warning); ok {
+		if normalize.IsWarning(err) {
 			log.Printf("WARNING: %s\n", err)
 		} else {
 			fatal = true
