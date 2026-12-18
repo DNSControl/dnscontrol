@@ -23,8 +23,24 @@ Target should be a string representing the NS target. If it is a single label we
 D("example.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"),
   NS("foo", "ns1.example2.com."), // Delegate ".foo.example.com" zone to another server.
   NS("foo", "ns2.example2.com."), // Delegate ".foo.example.com" zone to another server.
-  A("ns1.example2.com", "10.10.10.10"), // Glue records
-  A("ns2.example2.com", "10.10.10.20"), // Glue records
+);
+```
+{% endcode %}
+
+If a nameserver's name is inside the zone, the zone must also hold its
+address (A and/or AAAA records). These are called glue records: without
+them, a resolver can't find the nameserver without first asking that same
+nameserver. DNSControl warns if a nameserver inside the zone has no A or
+AAAA record. Wildcards don't count. If an [`IGNORE()`](IGNORE.md) could
+cover the missing record, the message is informational instead.
+
+{% code title="dnsconfig.js" %}
+```javascript
+D("example.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"),
+  NS("bar", "ns1.bar.example.com."), // Delegate ".bar.example.com" to a server inside it.
+  NS("bar", "ns2.bar.example.com."),
+  A("ns1.bar", "10.10.10.10"), // Glue records
+  A("ns2.bar", "10.10.10.20"), // Glue records
 );
 ```
 {% endcode %}

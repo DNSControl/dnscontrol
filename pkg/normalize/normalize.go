@@ -109,5 +109,7 @@ func checkZone(d *models.DomainConfig) (errs []error) {
 	errs = append(errs, checkR53WeightedGroupConsistency(d.Records)...)
 	// Verify AutoDNSSEC is valid.
 	errs = append(errs, checkAutoDNSSEC(d)...)
+	// Check that nameservers inside the zone have glue (A/AAAA) records
+	errs = append(errs, checkGlue(d)...)
 	return errs
 }
