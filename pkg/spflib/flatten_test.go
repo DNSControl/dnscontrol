@@ -104,6 +104,12 @@ func TestFlattenTrailingAll(t *testing.T) {
 			want:  "v=spf1 ip4:5.6.7.8 ip4:1.2.3.4 -all",
 		},
 		{
+			description: "modifiers of the included record are dropped",
+			dnsres:      fakeResolver{"example.net": "v=spf1 exp=explain.example.net ip4:1.2.3.4 ra=postmaster -all"},
+			input:       "v=spf1 exp=explain.example.com include:example.net -all",
+			want:        "v=spf1 exp=explain.example.com ip4:1.2.3.4 -all",
+		},
+		{
 			description: "include of a target that only includes a no-mail domain",
 			dnsres: fakeResolver{
 				"a.example.net": "v=spf1 include:b.example.net",

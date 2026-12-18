@@ -314,3 +314,26 @@ func TestParseCaseInsensitiveMechanisms(t *testing.T) {
 		})
 	}
 }
+
+func TestParseModifiers(t *testing.T) {
+	// exp= and unknown modifiers (RFC 7208 section 6) need no lookup.
+	tests := []string{
+		"v=spf1 exp=explain.example.com ip4:192.0.2.1 -all",
+		"v=spf1 ip4:192.0.2.1 ra=postmaster -all",
+		"v=spf1 ip4:192.0.2.1 rp=50 rr=all:f",
+	}
+	for _, input := range tests {
+		t.Run(input, func(t *testing.T) {
+			rec, err := Parse(input, nil)
+			if err != nil {
+				t.Fatalf("Parse(%q) error = %v", input, err)
+			}
+			if got := rec.Lookups(); got != 0 {
+				t.Errorf("Parse(%q) lookups = %d, want 0", input, got)
+			}
+			if got := rec.TXT(); got != input {
+				t.Errorf("Parse(%q).TXT() = %q", input, got)
+			}
+		})
+	}
+}

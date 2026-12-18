@@ -30,6 +30,7 @@ func (s *SPFRecord) Lookups() int {
 type SPFPart struct {
 	Text          string
 	IsLookup      bool
+	IsModifier    bool // exp= or an unknown modifier; redirect= is not included
 	IncludeRecord *SPFRecord
 	IncludeDomain string
 }
@@ -102,11 +103,33 @@ func parse(text string, dnsres Resolver, chain []string) (*SPFRecord, error) {
 			}
 		} else if strings.HasPrefix(lcpart, "exists:") || lcpart == "ptr" || strings.HasPrefix(lcpart, "ptr:") {
 			p.IsLookup = true
+		} else if isModifier(lcpart) {
+			// exp= and unknown modifiers (RFC 7208 section 6) need no lookup.
+			p.IsModifier = true
 		} else {
 			return nil, fmt.Errorf("unsupported SPF part %s", part)
 		}
 	}
 	return rec, nil
+}
+
+// isModifier reports whether term is a modifier: name "=" value, where name is
+// ALPHA *( ALPHA / DIGIT / "-" / "_" / "." ) (RFC 7208 section 4.6.1).
+func isModifier(term string) bool {
+	name, _, found := strings.Cut(term, "=")
+	if !found || name == "" {
+		return false
+	}
+	for i, c := range name {
+		isAlpha := (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+		if i == 0 && !isAlpha {
+			return false
+		}
+		if !isAlpha && (c < '0' || c > '9') && c != '-' && c != '_' && c != '.' {
+			return false
+		}
+	}
+	return true
 }
 
 func inChain(chain []string, domain string) bool {
