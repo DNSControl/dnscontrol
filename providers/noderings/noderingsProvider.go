@@ -72,14 +72,15 @@ func init() {
 
 // noderingsProvider is the NodeRings DNSServiceProvider.
 type noderingsProvider struct {
-	client *apiClient
+	client   *apiClient
+	observer providers.ConversionObserver
 
 	mu    sync.Mutex
 	zones map[string]zone // by lower-case name without the trailing dot
 }
 
 // Initialize initializes a fresh provider instance.
-func (p *noderingsProvider) Initialize(m map[string]string, _ json.RawMessage, _ *providers.CreateOptions) error {
+func (p *noderingsProvider) Initialize(m map[string]string, _ json.RawMessage, options *providers.CreateOptions) error {
 	token := strings.TrimSpace(m["api_token"])
 	if token == "" {
 		return errors.New("NodeRings: missing api_token in creds.json")
@@ -91,7 +92,13 @@ func (p *noderingsProvider) Initialize(m map[string]string, _ json.RawMessage, _
 	*p = noderingsProvider{
 		client: newAPIClient(baseURL, token, strings.TrimSpace(m["organization_id"])),
 	}
+	p.SetConversionObserver(options.WithDefaults().ConversionObserver)
 	return nil
+}
+
+// SetConversionObserver installs the observer that records conversions for the golden tests.
+func (p *noderingsProvider) SetConversionObserver(observer providers.ConversionObserver) {
+	p.observer = observer
 }
 
 func zoneKey(name string) string {
@@ -197,7 +204,9 @@ func (p *noderingsProvider) GetZoneRecords(dc *models.DomainConfig) (models.Reco
 		if skipRRset(set) {
 			continue
 		}
+		before := providers.BeginToRC(p.observer, "toRC", &set)
 		rcs, err := toRC(dc, set)
+		providers.EndToRC(p.observer, "toRC", before, &set, rcs, err)
 		if err != nil {
 			return nil, err
 		}
@@ -238,7 +247,10 @@ func (p *noderingsProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, e
 		case diff2.REPORT:
 			others = append(others, &models.Correction{Msg: change.MsgsJoined})
 		case diff2.CREATE, diff2.CHANGE:
+			input := models.Records(change.New)
+			before := providers.BeginToNative(p.observer, "toNative", input)
 			set := toNative(change.New)
+			providers.EndToNative(p.observer, "toNative", before, input, set, nil)
 			others = append(others, &models.Correction{
 				Msg: change.MsgsJoined,
 				F:   func() error { return p.client.putRRset(zoneID, set) },
