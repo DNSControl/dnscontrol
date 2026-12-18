@@ -31,6 +31,13 @@ const (
 
 var envName = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
 
+// defaultDomains gives a fallback for domain variables that must always be
+// set, even when vars.* is empty (as it is for pull requests from forks).
+// BIND needs no credentials, so it is tested on every PR.
+var defaultDomains = map[string]string{
+	"BIND_DOMAIN": "example.com",
+}
+
 func main() {
 	check := flag.Bool("check", false, "verify generated files are current")
 	add := flag.String("add", "", "add an integration profile for a registered provider")
@@ -174,7 +181,11 @@ func generateWorkflow(workflow string, profiles map[string]map[string]string) (s
 		}
 		seenDomains[value] = true
 		name := value[1:]
-		fmt.Fprintf(&domainLines, "      %s: ${{ vars.%s }}\n", name, name)
+		if def, ok := defaultDomains[name]; ok {
+			fmt.Fprintf(&domainLines, "      %s: ${{ vars.%s || '%s' }}\n", name, name, def)
+		} else {
+			fmt.Fprintf(&domainLines, "      %s: ${{ vars.%s }}\n", name, name)
+		}
 	}
 	domainLines.WriteString(domainEnd)
 	workflow = replaceBlock(workflow, domainStart, domainEnd, domainLines.String())
