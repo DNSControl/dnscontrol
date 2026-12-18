@@ -64,7 +64,7 @@ func checkRecordSetHasMultipleTTLs(records models.Records) (errs []error) {
 			for rtype := range r {
 				if len(r[rtype]) > 1 {
 					result := formatInconsistency(r)
-					errs = append(errs, Warning{fmt.Errorf("inconsistent TTLs at %q: %s", label, result)})
+					errs = append(errs, warningf("inconsistent TTLs at %q: %s", label, result))
 				}
 			}
 		}

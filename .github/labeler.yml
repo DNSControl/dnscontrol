@@ -55,6 +55,9 @@ provider-DNSCALE:
 provider-DNSIMPLE:
   - changed-files:
       - any-glob-to-any-file: providers/dnsimple/**
+provider-DNSKITCHEN:
+  - changed-files:
+      - any-glob-to-any-file: providers/dnskitchen/**
 provider-DNSMADEEASY:
   - changed-files:
       - any-glob-to-any-file: providers/dnsmadeeasy/**
@@ -226,6 +229,9 @@ provider-SPACESHIP:
 provider-TENCENTDNS:
   - changed-files:
       - any-glob-to-any-file: providers/tencentdns/**
+provider-TIMEWEB:
+  - changed-files:
+      - any-glob-to-any-file: providers/timeweb/**
 provider-TRANSIP:
   - changed-files:
       - any-glob-to-any-file: providers/transip/**

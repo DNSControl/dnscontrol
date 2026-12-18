@@ -8,12 +8,6 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 )
 
-// Warning is a wrapper around error that can be used to indicate it should not
-// stop execution, but is still likely a problem.
-type Warning struct {
-	error
-}
-
 // ValidateAndNormalizeConfig performs and normalization and/or validation of the IR.
 func ValidateAndNormalizeConfig(config *models.DNSConfig) (errs []error) {
 	if err := providers.Finalize(); err != nil {

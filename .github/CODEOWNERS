@@ -17,6 +17,7 @@ providers/desec @D3luxee
 providers/digitalocean @chicks-net
 providers/dnscale @dnscale-ops
 providers/dnsimple @onlyhavecans
+providers/dnskitchen @newbold
 providers/dnsmadeeasy @vojtad
 providers/doh @mikenz
 providers/domainnameshop @SimenBai
@@ -74,6 +75,7 @@ providers/scaleway @alessiopcc
 # providers/softlayer NEEDS VOLUNTEER
 providers/spaceship @rootful
 providers/tencentdns @cylonchau
+providers/timeweb @chrtkv
 providers/transip @blackshadev
 providers/unifi @zupolgec
 providers/vercel @SukkaW

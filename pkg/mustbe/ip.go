@@ -42,7 +42,7 @@ func IPv4(a any) (netip.Addr, error) {
 		}
 		return addr, nil
 	}
-	panic(fmt.Sprintf("mustbe.IPv4: unhandled type: %T", a))
+	panic(conversionErrorf("mustbe.IPv4: unhandled type: %T", a))
 }
 
 // IPv6 converts a to an IPv6 address.
@@ -71,5 +71,5 @@ func IPv6(a any) (netip.Addr, error) {
 		return addr, nil
 
 	}
-	panic(fmt.Sprintf("mustbe.IPv6: unhandled type: %T", a))
+	panic(conversionErrorf("mustbe.IPv6: unhandled type: %T", a))
 }

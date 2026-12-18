@@ -26,9 +26,18 @@ func SoaMailbox(arg any) string {
 		name = fmt.Sprintf("%v", arg)
 	}
 
-	// Turn email addresses into SOAMailbox format:
-	name = strings.ReplaceAll(name, "@", ".")
 	name = strings.ToLower(name)
+
+	// Turn email addresses into SOAMailbox format. A dot in the local part
+	// is escaped (RFC 1035 section 8), so first.last@example.com becomes
+	// first\.last.example.com., not the mailbox first@last.example.com.
+	if username, hostname, ok := strings.Cut(name, "@"); ok {
+		mbox := strings.ReplaceAll(username, ".", `\.`) + "." + domaintags.EfficientToASCII(hostname)
+		if !strings.HasSuffix(mbox, ".") {
+			mbox += "."
+		}
+		return mbox
+	}
 
 	if strings.Count(name, ".") == 0 {
 		// Techinically we should reject this but... they're digging their own grave.

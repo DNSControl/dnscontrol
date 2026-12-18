@@ -14,7 +14,11 @@ const defaultEndpoint = "https://secure.sakura.ad.jp/cloud/zone/is1a/api/cloud/1
 func init() {
 	providers.Register[*sakuracloudProvider]("SAKURACLOUD", providers.Definition{
 		FriendlyName: "Sakura Cloud",
-		Maintainer:   "@ttkzw",
+		CredFields: []providers.CredsField{
+			{Key: "access_token", Secret: true, Required: true},
+			{Key: "access_token_secret", Secret: true, Required: true},
+		},
+		Maintainer: "@ttkzw",
 		SupportedTypes: []string{
 			"Basic8",
 			"ALIAS",

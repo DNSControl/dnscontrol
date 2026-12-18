@@ -164,7 +164,8 @@ func (s *SPFRecord) dropIgnoredRedirects() {
 		return
 	}
 	s.Parts = slices.DeleteFunc(s.Parts, func(p *SPFPart) bool {
-		return strings.HasPrefix(trimQualifier(p.Text), "redirect=")
+		name, _, ok := strings.Cut(trimQualifier(p.Text), "=")
+		return ok && strings.EqualFold(name, "redirect")
 	})
 }
 

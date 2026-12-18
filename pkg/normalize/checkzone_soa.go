@@ -1,8 +1,6 @@
 package normalize
 
 import (
-	"fmt"
-
 	"github.com/DNSControl/dnscontrol/v5/models"
 )
 
@@ -11,7 +9,7 @@ func checkMultipleSOAs(dc *models.DomainConfig) (errs []error) {
 	for _, r := range dc.Records {
 		if r.Type == "SOA" {
 			if soas[r.GetLabel()] {
-				errs = append(errs, fmt.Errorf("%s: cannot have multiple SOAs with same name: %s", r.FilePos, r.GetLabelFQDN()))
+				errs = append(errs, recordErrorf(r, "cannot have multiple SOAs with same name: %s", r.GetLabelFQDN()))
 			}
 			soas[r.GetLabel()] = true
 		}

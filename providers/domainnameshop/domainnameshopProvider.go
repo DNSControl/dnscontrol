@@ -3,6 +3,7 @@ package domainnameshop
 import (
 	"encoding/json"
 	"errors"
+	"sync"
 
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 )
@@ -20,15 +21,24 @@ Info required in 'creds.json':
 type domainNameShopProvider struct {
 	Token  string // The API token
 	Secret string // The API secret
+
+	mu      sync.Mutex                // protects domains
+	domains map[string]domainResponse // cache of /domains lookups, by name
 }
 
 func init() {
 	providers.Register[*domainNameShopProvider]("DOMAINNAMESHOP", providers.Definition{
 		FriendlyName: "Domainnameshop",
-		Maintainer:   "@SimenBai",
+		CredFields: []providers.CredsField{
+			{Key: "secret", Secret: true, Required: true},
+			{Key: "token", Secret: true, Required: true},
+		},
+		Maintainer: "@SimenBai",
 		SupportedTypes: []string{
 			"Basic8",
-			"ALIAS:Unimplemented:Needs custom implementation",
+			"ALIAS",
+			"FRAME",
+			"URL",
 			"DS:Unimplemented",
 			"NAPTR:Cannot:According to Domainnameshop this will probably never be supported",
 			"PTR:Cannot:According to Domainnameshop this will probably never be supported",
@@ -83,4 +93,13 @@ type domainNameShopRecord struct {
 	ActualCAAFlag  string `json:"flags,omitempty"`
 	CAAFlag        uint64
 	DomainID       string
+}
+
+// domainNameShopForward is an HTTP forward (URL redirect) as used by the
+// /domains/{domainId}/forwards API.
+type domainNameShopForward struct {
+	Host     string `json:"host"`
+	Frame    bool   `json:"frame"`
+	URL      string `json:"url"`
+	DomainID string `json:"-"`
 }

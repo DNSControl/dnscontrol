@@ -34,9 +34,26 @@ D("example.com", REGISTRAR(), SERVICE("mydomainnameshop"),
 ## Activation
 [Create API Token and secret](https://www.domeneshop.no/admin?view=api)
 
+## URL forwarding
+
+Domainnameshop's HTTP forwards are managed with [`URL`](../language-reference/domain-modifiers/URL.md)
+(a normal redirect) and [`FRAME`](../language-reference/domain-modifiers/FRAME.md)
+(an `<iframe>` embed, which Domainnameshop discourages).
+
+{% code title="dnsconfig.js" %}
+```javascript
+D("example.com", REGISTRAR(), SERVICE("mydomainnameshop"),
+    URL("@", "https://www.example.com"),
+    ALIAS("www", "example.netlify.app."),
+);
+```
+{% endcode %}
+
 ## Limitations
 
 - Domainnameshop DNS only supports TTLs which are a multiple of 60.
+- `ALIAS` records are stored as Domainnameshop `ANAME` records.
+- A `URL` or `FRAME` forward cannot share a name with an `A`, `AAAA`, `ALIAS` or `CNAME` record. Forwards have no TTL.
 
 ## Feature Summary
 
@@ -52,8 +69,7 @@ D("example.com", REGISTRAR(), SERVICE("mydomainnameshop"),
   - [get-zones](../commands/get-zones.md): ❌
   - [AUTODNSSEC](../language-reference/domain-modifiers/AUTODNSSEC_ON.md): ❌
 - Supported Record Types
-  - [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TXT](../language-reference/domain-modifiers/TXT.md)
-    - Unimplemented: [ALIAS](../language-reference/domain-modifiers/ALIAS.md) (Needs custom implementation)
+  - [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [FRAME](../language-reference/domain-modifiers/FRAME.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TXT](../language-reference/domain-modifiers/TXT.md) [URL](../language-reference/domain-modifiers/URL.md)
     - Unimplemented: [DS](../language-reference/domain-modifiers/DS.md)
     - Unimplemented: [TLSA](../language-reference/domain-modifiers/TLSA.md) (Has support but no documentation. Needs to be investigated.)
     - Not supported: [NAPTR](../language-reference/domain-modifiers/NAPTR.md) (According to Domainnameshop this will probably never be supported)

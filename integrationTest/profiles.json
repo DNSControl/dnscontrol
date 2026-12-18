@@ -85,13 +85,6 @@
     "apiuser": "$CLOUDFLAREAPI_USER",
     "domain": "$CLOUDFLAREAPI_DOMAIN"
   },
-  "CLOUDFLAREAPI_OLD": {
-    "TYPE": "CLOUDFLAREAPI_OLD",
-    "apikey": "$CF_KEY",
-    "apiuser": "$CF_USER",
-    "domain": "$CF_DOMAIN",
-    "knownFailures": "54"
-  },
   "CLOUDNS": {
     "TYPE": "CLOUDNS",
     "auth-id": "$CLOUDNS_AUTH_ID",
@@ -147,6 +140,12 @@
     "baseurl": "$DNSIMPLE_BASEURL",
     "domain": "$DNSIMPLE_DOMAIN",
     "token": "$DNSIMPLE_TOKEN"
+  },
+  "DNSKITCHEN": {
+    "TYPE": "DNSKITCHEN",
+    "api_base_url": "$DNSKITCHEN_API_BASE_URL",
+    "api_token": "$DNSKITCHEN_API_TOKEN",
+    "domain": "$DNSKITCHEN_DOMAIN"
   },
   "DNSMADEEASY": {
     "TYPE": "DNSMADEEASY",
@@ -481,6 +480,11 @@
     "secret_key": "$TENCENTDNS_SECRET_KEY",
     "site": "$TENCENTDNS_SITE"
   },
+  "TIMEWEB": {
+    "TYPE": "TIMEWEB",
+    "api_token": "$TIMEWEB_API_TOKEN",
+    "domain": "$TIMEWEB_DOMAIN"
+  },
   "TRANSIP": {
     "AccessToken": "$TRANSIP_ACCESS_TOKEN",
     "AccountName": "$TRANSIP_ACCOUNT_NAME",
@@ -494,7 +498,6 @@
     "console_id": "$UNIFI_CONSOLE_ID",
     "domain": "$UNIFI_DOMAIN",
     "host": "$UNIFI_HOST",
-    "knownFailures": "26,43",
     "site": "$UNIFI_SITE",
     "skip_tls_verify": "$UNIFI_SKIP_TLS_VERIFY"
   },

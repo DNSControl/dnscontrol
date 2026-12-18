@@ -40,49 +40,23 @@ Step 1: Create a branch
 
 Create a branch as you normally would to submit a PR to the project.
 
-Step 2: Update `pr_integration_tests.yml`
+Step 2: Generate the workflow environment list
 
-{% hint style="info" %}
-Edits to `pr_integration_tests.yml` may have already been done for you.
-{% endhint %}
+If the provider has no integration profile, create one from its `CredFields`:
 
-Edit `.github/workflows/pr_integration_tests.yml`
-
-1. Add your providers `_DOMAIN` env variable:
-
-- Add it to the `env` section of `integration-tests`.
-- Please keep this list sorted alphabetically.
-
-To find this section, search for `PROVIDER SECRET LIST`.
-
-For example, the entry for BIND looks like:
-
-{% code title=".github/workflows/pr_integration_tests.yml" %}
-```yaml
-        BIND_DOMAIN: ${{ vars.BIND_DOMAIN }}
+```shell
+go run ./build/integrationprofiles -add PROVIDER
 ```
-{% endcode %}
 
-2. Add your providers other ENV variables:
-
-Every provider requires different variables set to perform the integration tests.  The list of such variables is in `integrationTest/profiles.json`.
-
-You've already added `*_DOMAIN` to `pr_integration_tests.yml`. Now we're going to add the remaining ones.
-
-To find this section, search for `PROVIDER SECRET LIST`.
-
-For example, the entry for CLOUDFLAREAPI looks like this:
-
-{% code title=".github/workflows/pr_integration_tests.yml" %}
-```yaml
-        CLOUDFLAREAPI_ACCOUNTID: ${{ secrets.CLOUDFLAREAPI_ACCOUNTID }}
-        CLOUDFLAREAPI_TOKEN: ${{ secrets.CLOUDFLAREAPI_TOKEN }}
-```
-{% endcode %}
+Review the environment variable names in `integrationTest/profiles.json`, then
+run `go generate ./` from the repository root. This generates the domain and
+credential environment lists in `.github/workflows/pr_integration_tests.yml`.
 
 Step 3. Add the secrets to the repo.
 
-The `*_DOMAIN` variable is stored as a "variable" while the others are stored as "secrets".
+The domain variable is stored as a GitHub Actions Variable. Provider parameters
+are stored as Secrets. Providers marked `UnableToGHA` are omitted from the
+workflow and can only use local integration profiles.
 
 1. Go to Settings -> Secrets and variables -> Actions.
 
