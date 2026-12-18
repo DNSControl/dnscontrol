@@ -65,7 +65,11 @@ func (dsp *netnodProvider) getDiff2DomainCorrections(dc *models.DomainConfig, ex
 		corrections = append(corrections, &models.Correction{
 			Msg: strings.Join(deleteMsgs, "\n"),
 			F: func() error {
-				return dsp.client.PatchZoneRRsets(domainVariant, rrDeleteSets)
+				if err := dsp.client.PatchZoneRRsets(domainVariant, rrDeleteSets); err != nil {
+					return err
+				}
+				dsp.markRRsets(rrDeleteSets, true)
+				return nil
 			},
 		})
 	}
@@ -73,7 +77,11 @@ func (dsp *netnodProvider) getDiff2DomainCorrections(dc *models.DomainConfig, ex
 		corrections = append(corrections, &models.Correction{
 			Msg: strings.Join(changeMsgs, "\n"),
 			F: func() error {
-				return dsp.client.PatchZoneRRsets(domainVariant, rrChangeSets)
+				if err := dsp.client.PatchZoneRRsets(domainVariant, rrChangeSets); err != nil {
+					return err
+				}
+				dsp.markRRsets(rrChangeSets, false)
+				return nil
 			},
 		})
 	}
@@ -101,6 +109,37 @@ func buildRecordList(change diff2.Change) (records []netnodPrimaryDNS.Record) {
 		records = append(records, record)
 	}
 	return
+}
+
+// rrsetKey identifies a record set by its fully qualified name and type.
+func rrsetKey(name, rtype string) string {
+	return strings.ToLower(name) + " " + rtype
+}
+
+// markRRsets records that this process deleted (deleted=true) or wrote
+// (deleted=false) the record sets.
+func (dsp *netnodProvider) markRRsets(rrsets []netnodPrimaryDNS.RRset, deleted bool) {
+	dsp.deletedRRsetsMu.Lock()
+	defer dsp.deletedRRsetsMu.Unlock()
+	if dsp.deletedRRsets == nil {
+		dsp.deletedRRsets = map[string]struct{}{}
+	}
+	for _, rrset := range rrsets {
+		if deleted {
+			dsp.deletedRRsets[rrsetKey(rrset.Name, rrset.Type)] = struct{}{}
+		} else {
+			delete(dsp.deletedRRsets, rrsetKey(rrset.Name, rrset.Type))
+		}
+	}
+}
+
+// isDeletedRRset reports whether this process deleted the record set and has
+// not written it again since.
+func (dsp *netnodProvider) isDeletedRRset(name, rtype string) bool {
+	dsp.deletedRRsetsMu.Lock()
+	defer dsp.deletedRRsetsMu.Unlock()
+	_, deleted := dsp.deletedRRsets[rrsetKey(name, rtype)]
+	return deleted
 }
 
 func canonical(fqdn string) string {
