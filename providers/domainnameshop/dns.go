@@ -2,6 +2,7 @@ package domainnameshop
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -26,6 +27,22 @@ func (api *domainNameShopProvider) GetZoneRecords(dc *models.DomainConfig) (mode
 		existingRecords = append(existingRecords, rC)
 	}
 
+	domainID, err := api.getDomainID(domain)
+	if err != nil {
+		return nil, err
+	}
+	forwards, err := api.getForwards(domainID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range forwards {
+		rC, err := forwardToRecordConfig(dc, &forwards[i])
+		if err != nil {
+			return nil, err
+		}
+		existingRecords = append(existingRecords, rC)
+	}
+
 	return existingRecords, nil
 }
 
@@ -42,7 +59,12 @@ func (api *domainNameShopProvider) GetZoneRecordsCorrections(dc *models.DomainCo
 	// }
 
 	// Domainnameshop doesn't allow arbitrary TTLs they must be a multiple of 60.
+	// Forwards (URL, FRAME) have no TTL at all.
 	for _, record := range dc.Records {
+		if isForwardType(record.Type) {
+			record.TTL = 0
+			continue
+		}
 		record.TTL = fixTTL(record.TTL)
 	}
 
@@ -51,13 +73,24 @@ func (api *domainNameShopProvider) GetZoneRecordsCorrections(dc *models.DomainCo
 		return nil, 0, err
 	}
 
-	var corrections []*models.Correction
+	// A forward cannot be created on a host that still has an A, AAAA, ANAME
+	// or CNAME record (and vice versa), so run deletes first, then changes,
+	// then creates.
+	var reports, deletes, modifies, creates []*models.Correction
 	for _, change := range changes {
 		switch change.Type {
 		case diff2.REPORT:
-			corrections = append(corrections, &models.Correction{Msg: change.MsgsJoined})
+			reports = append(reports, &models.Correction{Msg: change.MsgsJoined})
 
 		case diff2.CREATE:
+			if isForwardType(change.New[0].Type) {
+				corr, err := api.forwardCorrection(dc.Name, change)
+				if err != nil {
+					return nil, 0, err
+				}
+				creates = append(creates, corr)
+				continue
+			}
 			// Retrieve the domain name that is targeted. I.e. example.com instead of sub.example.com
 			des := change.New[0]
 			domainName := strings.ReplaceAll(des.GetLabelFQDN(), des.GetLabel()+".", "")
@@ -66,12 +99,20 @@ func (api *domainNameShopProvider) GetZoneRecordsCorrections(dc *models.DomainCo
 			if err != nil {
 				return nil, 0, err
 			}
-			corrections = append(corrections, &models.Correction{
+			creates = append(creates, &models.Correction{
 				Msg: change.Msgs[0],
 				F:   func() error { return api.CreateRecord(domainName, dnsR) },
 			})
 
 		case diff2.CHANGE:
+			if isForwardType(change.Old[0].Type) || isForwardType(change.New[0].Type) {
+				corr, err := api.forwardCorrection(dc.Name, change)
+				if err != nil {
+					return nil, 0, err
+				}
+				modifies = append(modifies, corr)
+				continue
+			}
 			des := change.New[0]
 			domainName := strings.ReplaceAll(des.GetLabelFQDN(), des.GetLabel()+".", "")
 
@@ -80,16 +121,24 @@ func (api *domainNameShopProvider) GetZoneRecordsCorrections(dc *models.DomainCo
 				return nil, 0, err
 			}
 			dnsR.ID = change.Old[0].Original.(*domainNameShopRecord).ID
-			corrections = append(corrections, &models.Correction{
+			modifies = append(modifies, &models.Correction{
 				Msg: change.Msgs[0],
 				F:   func() error { return api.UpdateRecord(dnsR) },
 			})
 
 		case diff2.DELETE:
+			if isForwardType(change.Old[0].Type) {
+				corr, err := api.forwardCorrection(dc.Name, change)
+				if err != nil {
+					return nil, 0, err
+				}
+				deletes = append(deletes, corr)
+				continue
+			}
 			original := change.Old[0].Original.(*domainNameShopRecord)
 			domainID := original.DomainID
 			recordID := strconv.Itoa(original.ID)
-			corrections = append(corrections, &models.Correction{
+			deletes = append(deletes, &models.Correction{
 				Msg: fmt.Sprintf("%s, record id: %s", change.Msgs[0], recordID),
 				F:   func() error { return api.deleteRecord(domainID, recordID) },
 			})
@@ -99,7 +148,49 @@ func (api *domainNameShopProvider) GetZoneRecordsCorrections(dc *models.DomainCo
 		}
 	}
 
+	corrections := slices.Concat(reports, deletes, modifies, creates)
 	return corrections, actualChangeCount, nil
+}
+
+// forwardCorrection builds the correction for a change that involves a
+// forward (URL or FRAME record). diff2.ByRecord only produces a CHANGE when
+// the label and type are unchanged, so a CHANGE here is always forward to
+// forward on the same host, which the API supports with an in-place update.
+func (api *domainNameShopProvider) forwardCorrection(domainName string, change diff2.Change) (*models.Correction, error) {
+	domainID, err := api.getDomainID(domainName)
+	if err != nil {
+		return nil, err
+	}
+
+	switch change.Type {
+	case diff2.CREATE:
+		fwd, err := forwardFromRecordConfig(domainID, change.New[0])
+		if err != nil {
+			return nil, err
+		}
+		return &models.Correction{
+			Msg: change.Msgs[0],
+			F:   func() error { return api.createForward(fwd) },
+		}, nil
+
+	case diff2.CHANGE:
+		fwd, err := forwardFromRecordConfig(domainID, change.New[0])
+		if err != nil {
+			return nil, err
+		}
+		return &models.Correction{
+			Msg: change.Msgs[0],
+			F:   func() error { return api.updateForward(fwd) },
+		}, nil
+
+	case diff2.DELETE:
+		host := change.Old[0].Original.(*domainNameShopForward).Host
+		return &models.Correction{
+			Msg: fmt.Sprintf("%s, forward host: %s", change.Msgs[0], host),
+			F:   func() error { return api.deleteForward(domainID, host) },
+		}, nil
+	}
+	return nil, fmt.Errorf("unhandled forward change type %s", change.Type)
 }
 
 func (api *domainNameShopProvider) GetNameservers(domain string) ([]*models.Nameserver, error) {

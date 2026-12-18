@@ -1485,6 +1485,13 @@ declare function FORSALE_BUILDER(label: string, opts?: { fcod?: string | string[
 /**
  * This is provider specific type of record and not a DNS standard. It may behave differently for each provider that handles it.
  *
+ * ### Domainnameshop
+ *
+ * This creates a frame forward: Domainnameshop serves a page that embeds the
+ * target URL in an `<iframe>`. Domainnameshop discourages frame forwards; prefer
+ * [`URL`](URL.md) when you can. A forward cannot share a name with an `A`,
+ * `AAAA`, `ALIAS` or `CNAME` record.
+ *
  * ### Namecheap
  *
  * This is a URL Redirect record with a type of "Masked", it creates a framed HTML page to the target.
@@ -4538,6 +4545,21 @@ declare function TXT(name: string, contents: string | string[], ...modifiers: Re
 
 /**
  * This is provider specific type of record and not a DNS standard. It may behave differently for each provider that handles it.
+ *
+ * ### Domainnameshop
+ *
+ * This creates an HTTP forward (redirect) for the name to the target URL, using
+ * Domainnameshop's forwarding service. The target must include the scheme
+ * (e.g. `https://`). A forward cannot share a name with an `A`, `AAAA`, `ALIAS`
+ * or `CNAME` record.
+ *
+ * Example:
+ *
+ * ```javascript
+ * D("example.com", REGISTRAR(), SERVICE("domainnameshop"),
+ *     URL("@", "https://www.example.com"),
+ * );
+ * ```
  *
  * ### Namecheap
  *

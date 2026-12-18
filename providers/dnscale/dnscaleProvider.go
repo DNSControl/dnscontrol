@@ -465,35 +465,6 @@ func toRecordConfig(dc *models.DomainConfig, r Record) (*models.RecordConfig, er
 		rc, err = dc.NewRecordConfig(label, ttl, r.Type, content)
 	case "SRV":
 		// DNScale API returns SRV as "priority weight port target"
-
-		// TODO(tlim): If the NEW version works, please remove the commented out "OLD" version.
-
-		// OLD:
-
-		// // Set|TargetSRV expects priority, weight, port, target separately
-		// parts := strings.Fields(content)
-		// if len(parts) != 4 {
-		// 	return nil, fmt.Errorf("SRV value does not contain 4 fields: (%q)", content)
-		// }
-		// priority, parseErr := strconv.ParseUint(parts[0], 10, 16)
-		// if parseErr != nil {
-		// 	return nil, fmt.Errorf("SRV priority parse error: %w", parseErr)
-		// }
-		// weight, parseErr := strconv.ParseUint(parts[1], 10, 16)
-		// if parseErr != nil {
-		// 	return nil, fmt.Errorf("SRV weight parse error: %w", parseErr)
-		// }
-		// port, parseErr := strconv.ParseUint(parts[2], 10, 16)
-		// if parseErr != nil {
-		// 	return nil, fmt.Errorf("SRV port parse error: %w", parseErr)
-		// }
-		// target := parts[3]
-		// if !strings.HasSuffix(target, ".") {
-		// 	target = target + "."
-		// }
-		// rc, err = dc.NewRecordConfig(label, ttl, r.Type, uint16(priority), uint16(weight), uint16(port), target)
-
-		// NEW:
 		if !strings.HasSuffix(content, ".") {
 			content = content + "."
 		}
@@ -513,12 +484,6 @@ func toRecordConfig(dc *models.DomainConfig, r Record) (*models.RecordConfig, er
 func fromRecordConfig(rc *models.RecordConfig) Record {
 	name := rc.GetLabel()
 
-	// TODO(tlim): Is this needed? Seems like a no-op.
-	// DNScale uses "@" for apex
-	if name == "@" {
-		name = "@"
-	}
-
 	var content string
 	priority := 0
 
@@ -531,28 +496,6 @@ func fromRecordConfig(rc *models.RecordConfig) Record {
 		f := rc.AsMX()
 		priority = int(f.Preference)
 		content = strings.TrimSuffix(f.Mx, ".")
-	// case "SRV":
-	// 	// TODO(tlim): Remove commented out code if new code works.
-	// 	// DNScale API expects full content: "priority weight port target"
-	// 	// target := rc.Get|TargetField()
-	// 	// if !strings.HasSuffix(target, ".") {
-	// 	// 	target = target + "."
-	// 	// }
-	// 	// content = fmt.Sprintf("%d %d %d %s", rc.SrvPriority, rc.SrvWeight, rc.SrvPort, target)
-	// 	content = rc.GetRDATA().String()
-
-	// case "CAA":
-	// 	// TODO(tlim): Remove commented out code if new code works.
-	// 	//content = fmt.Sprintf("%d %s \"%s\"", rc.CaaFlag, rc.CaaTag, rc.Get|TargetField())
-	// 	content = rc.GetRDATA().String()
-	// case "TLSA":
-	// 	// TODO(tlim): Remove commented out code if new code works.
-	// 	//content = fmt.Sprintf("%d %d %d %s", rc.TlsaUsage, rc.TlsaSelector, rc.TlsaMatchingType, rc.Get|TargetField())
-	// 	content = rc.GetRDATA().String()
-	// case "SSHFP":
-	// 	// TODO(tlim): Remove commented out code if new code works.
-	// 	//content = fmt.Sprintf("%d %d %s", rc.SshfpAlgorithm, rc.SshfpFingerprint, rc.Get|TargetField())
-	// 	content = rc.GetRDATA().String()
 	case dnsv2.TypeHTTPS, dnsv2.TypeSVCB:
 		// Use GetRDATA().String() which formats SVCB/HTTPS records correctly via miekg/dns
 		// DNScale API requires selective quote handling for SVCB params:
