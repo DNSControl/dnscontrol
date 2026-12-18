@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 )
 
 const (
@@ -117,10 +118,28 @@ func (api *linodeProvider) deleteRecord(domainID, recordID int) error {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return api.handleErrors(resp)
+		err := api.handleErrors(resp)
+		// Deleting a record that is already gone is a success. Linode's record
+		// list is eventually consistent, so it can still include a record for
+		// a second or so after it was deleted. Linode reports this as 400 or 404.
+		if !isRecordNotFound(resp.StatusCode, err) {
+			return err
+		}
+	} else {
+		resp.Body.Close()
 	}
 
 	return nil
+}
+
+// isRecordNotFound reports whether a failed request failed because the record
+// does not exist.
+func isRecordNotFound(statusCode int, err error) bool {
+	if statusCode == http.StatusNotFound {
+		return true
+	}
+	return statusCode == http.StatusBadRequest && err != nil &&
+		strings.Contains(err.Error(), "Domain record not found")
 }
 
 func (api *linodeProvider) newRequest(method, endpoint string, body any) (*http.Request, error) {
