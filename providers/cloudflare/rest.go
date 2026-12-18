@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	dnsv2 "codeberg.org/miekg/dns"
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -485,6 +486,11 @@ func (c *cloudflareProvider) updateSingleRedirect(domainID string, oldrec, newre
 	return nil
 }
 
+// workerRouteCreateDelay is how long to wait after creating a Worker route
+// before the route list can be expected to include it. Lags of up to about
+// 3.5 seconds have been seen. It is a variable so that tests can shorten it.
+var workerRouteCreateDelay = 5 * time.Second
+
 func (c *cloudflareProvider) getWorkerRoutes(id string, dc *models.DomainConfig) (models.Records, error) {
 	res, err := c.cfClient.ListWorkerRoutes(context.Background(), cloudflare.ZoneIdentifier(id), cloudflare.ListWorkerRoutesParams{})
 	if err != nil {
@@ -556,5 +562,13 @@ func (c *cloudflareProvider) createWorkerRoute(domainID string, rd dnsv2.RDATA) 
 	}
 
 	_, err := c.cfClient.CreateWorkerRoute(context.Background(), cloudflare.ZoneIdentifier(domainID), wr)
-	return err
+	if err != nil {
+		return err
+	}
+
+	// Cloudflare's route list is eventually consistent: a new route can be
+	// missing from it for a few seconds. Wait, so that the next read of the
+	// list includes the route.
+	time.Sleep(workerRouteCreateDelay)
+	return nil
 }
