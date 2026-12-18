@@ -32,7 +32,6 @@ Cloudflare API DNS provider:
 
 Info required in `creds.json`:
    - apikey
-   - apiuser
    - accountid (optional)
 
 Record level metadata available:
