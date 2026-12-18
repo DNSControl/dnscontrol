@@ -33,3 +33,31 @@ func TestImportRawRecordsObsoleteMetadata(t *testing.T) {
 		})
 	}
 }
+
+func TestImportRawRecordsEnsureAbsent(t *testing.T) {
+	dc := MustNewDomainConfig("example.com")
+	dc.RawRecords = []RawRecordConfig{
+		{Type: "A", Args: []any{"keep", "192.0.2.1"}},
+		{Type: "A", Args: []any{"gone", "192.0.2.2"}, EnsureAbsent: true},
+		{Type: "LOC", Args: []any{"gone", 42.0, 21.0, 54.0, "N", 71.0, 6.0, 18.0, "W", -24.0, 30.0, 0.0, 0.0}, EnsureAbsent: true}, // Made by a builder.
+	}
+	config := &DNSConfig{Domains: []*DomainConfig{dc}}
+	if err := config.ImportRawRecords(); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := recordKeys(dc.Records), "keep.example.com:A"; got != want {
+		t.Errorf("Records = %q, want %q", got, want)
+	}
+	if got, want := recordKeys(dc.EnsureAbsent), "gone.example.com:A gone.example.com:LOC"; got != want {
+		t.Errorf("EnsureAbsent = %q, want %q", got, want)
+	}
+}
+
+func recordKeys(recs Records) string {
+	var keys []string
+	for _, rec := range recs {
+		key := rec.Key()
+		keys = append(keys, key.String())
+	}
+	return strings.Join(keys, " ")
+}
