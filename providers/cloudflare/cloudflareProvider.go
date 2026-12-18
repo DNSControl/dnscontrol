@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	dnsv2 "codeberg.org/miekg/dns"
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -114,8 +115,12 @@ type cloudflareProvider struct {
 	ipConversions []transform.IPConversion
 	ignoredLabels []string
 	manageWorkers bool
-	accountID     string
-	cfClient      *cloudflare.API
+	// deletedWorkerRoutes holds the IDs of the Worker routes deleted by this
+	// process, so that a stale route list doesn't bring them back.
+	deletedWorkerRoutes   map[string]struct{}
+	deletedWorkerRoutesMu sync.Mutex
+	accountID             string
+	cfClient              *cloudflare.API
 	//
 	manageSingleRedirects bool // New "Single Redirects"-style redirects.
 	//
