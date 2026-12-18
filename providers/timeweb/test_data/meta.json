@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "recordings": [
+    {
+      "domain": "dnsctl-tw-bwj9yfdfaf.com",
+      "to_rc": [
+        "toRecordConfig"
+      ],
+      "to_native": [
+        "toRequest"
+      ]
+    }
+  ]
+}
