@@ -131,7 +131,7 @@ Want to contribute? Whether it's fixing a bug, adding a new DNS provider, or imp
 
 ## More info at our website
 
-The website: [https://docs.dnscontrol.org/](https://docs.dnscontrol.org/)
+website: [https://docs.dnscontrol.org/](https://docs.dnscontrol.org/)
 
 The getting started guide: [https://docs.dnscontrol.org/getting-started/getting-started](https://docs.dnscontrol.org/getting-started/getting-started)
 
