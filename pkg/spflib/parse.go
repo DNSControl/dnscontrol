@@ -50,12 +50,9 @@ func parse(text string, dnsres Resolver, chain []string) (*SPFRecord, error) {
 	if !strings.HasPrefix(text, "v=spf1 ") {
 		return nil, errors.New("not an SPF record")
 	}
-	parts := strings.Split(text, " ")
+	parts := strings.Fields(text)
 	rec := &SPFRecord{}
 	for pi, part := range parts[1:] {
-		if part == "" {
-			continue
-		}
 		p := &SPFPart{Text: part}
 		if qualifiers[part[0]] {
 			part = part[1:]
