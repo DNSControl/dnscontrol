@@ -10,6 +10,7 @@ This document provides "cookbook" recipes for doing common tasks.
 - [How to manipulate domain/zone names](#how-to-manipulate-domain-zone-names)
 - [What you should know about TXT records](#what-you-should-know-about-txt-records)
   - [TXT functions](#txt-functions)
+- [Accessing a provider's definition](#accessing-a-providers-definition)
 - [How to change the rtype of a RecordConfig](#how-to-change-the-rtype-of-a-recordconfig)
 - [How to label imports](#how-to-label-imports)
 
@@ -356,6 +357,33 @@ octets long, except the last one which contains the remainder. If a record is
 and resegmented to lengths 255, 255, and 90.
 
 Please do not use `rc.GetTargetField()` on TXT records.
+
+## Accessing a provider's definition
+
+A wealth of information about a provider can be accessed by its Definition.
+
+```golang
+def, ok := providers.GetDefinition("CLOUDFLAREAPI")   // aliases work too
+```
+
+You can now examine the fields in `def`, many of which are computed
+for you to be easy to access.  See `pkg/providers/definition.go`.
+
+Does a provider support a particular record type?
+
+```golang
+note := def.RecordTypeSupport("MX")                  // case-insensitive
+note.HasFeature      // true/false
+note.Unimplemented   // true when it's "not yet" rather than "can't"
+note.Comment, note.Link
+   Unknown record types always come back as unsupported, even for a provider that declares "*".
+```
+
+Is a provider/type/label triple valid? (Handles `DS` records which might not be supported depending on the label.)
+
+```golang
+providers.RecordTypeSupported("CLOUDFLAREAPI", dns.TypeMX, "@") // bool
+```
 
 ## How to change the rtype of a RecordConfig
 

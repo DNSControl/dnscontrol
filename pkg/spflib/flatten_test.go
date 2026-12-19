@@ -224,10 +224,10 @@ func TestFlattenIgnoredRedirect(t *testing.T) {
 }
 
 func TestFlattenOutputParses(t *testing.T) {
-	for _, qualifier := range []string{"", "+", "~", "-", "?"} {
-		t.Run(qualifier+"redirect", func(t *testing.T) {
+	for _, modifier := range []string{"redirect", "+redirect", "~redirect", "-redirect", "?redirect", "Redirect"} {
+		t.Run(modifier, func(t *testing.T) {
 			dnsres := fakeResolver{
-				"child.example.net": "v=spf1 ip4:1.2.3.4 " + qualifier + "redirect=other.example.org",
+				"child.example.net": "v=spf1 ip4:1.2.3.4 " + modifier + "=other.example.org",
 				"other.example.org": "v=spf1 ip4:9.9.9.9 -all",
 			}
 			rec, err := Parse("v=spf1 include:child.example.net -all", dnsres)
