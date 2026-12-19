@@ -7,26 +7,23 @@ import (
 	"strings"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
+	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 )
-
-// managedTypes are the record types DNSControl manages at NodeRings. Other
-// types the API returns (CERT, HINFO) are left alone.
-var managedTypes = map[string]bool{
-	"A": true, "AAAA": true, "ALIAS": true, "CAA": true, "CNAME": true, "DNAME": true,
-	"DS": true, "HTTPS": true, "LOC": true, "MX": true, "NAPTR": true, "NS": true,
-	"OPENPGPKEY": true, "PTR": true, "RP": true, "SMIMEA": true, "SRV": true, "SSHFP": true, "SVCB": true, "TLSA": true,
-	"TXT": true,
-}
 
 // skipRRset reports whether a record set from the API is invisible to DNSControl:
 // the records NodeRings manages itself (SOA, apex NS, apex DS) and types
-// DNSControl does not manage here.
+// the provider definition does not list in SupportedTypes.
 func skipRRset(set rrset) bool {
 	if set.System {
 		return true
 	}
 	t := strings.ToUpper(set.Type)
-	if !managedTypes[t] {
+	if t == "DS" {
+		// DS is only allowed on delegated children (CanUseDSForChildren).
+		return isApex(set.Name)
+	}
+	def, ok := providers.GetDefinition(providerName)
+	if !ok || !def.RecordTypeSupport(t).HasFeature {
 		return true
 	}
 	return t == "NS" && isApex(set.Name)
@@ -37,19 +34,13 @@ func isApex(name string) bool {
 	return n == "" || n == "@"
 }
 
-// labelFromAPI turns an API name ("@", "www", or an absolute "www.example.com.")
-// into a DNSControl label.
+// labelFromAPI turns an API name into a DNSControl label. The API returns
+// short names relative to the zone, with "@" for the apex.
 func labelFromAPI(dc *models.DomainConfig, name string) string {
-	n := strings.ToLower(strings.TrimSpace(name))
-	switch {
-	case isApex(n):
+	if isApex(name) {
 		return "@"
-	case strings.HasSuffix(n, "."):
-		return dc.LabelFromFQDNWithDot(n)
-	case n == dc.Name || strings.HasSuffix(n, "."+dc.Name):
-		return dc.LabelFromFQDNNoDot(n)
 	}
-	return dc.LabelFromShort(n)
+	return dc.LabelFromShort(name)
 }
 
 // toRC converts one API record set to RecordConfigs, one per value.
@@ -58,7 +49,7 @@ func toRC(dc *models.DomainConfig, set rrset) (models.Records, error) {
 	rtype := strings.ToUpper(set.Type)
 	out := make(models.Records, 0, len(set.RData))
 	for _, value := range set.RData {
-		rc, err := dc.NewRecordConfigParse(label, uint32(set.TTL), rtype, strings.TrimSpace(value))
+		rc, err := dc.NewRecordConfigParse(label, uint32(set.TTL), rtype, value)
 		if err != nil {
 			return nil, fmt.Errorf("NodeRings: could not read the %s record %q at %q: %w", rtype, value, set.Name, err)
 		}

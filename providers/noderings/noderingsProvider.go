@@ -24,8 +24,10 @@ Optional:
 
 */
 
+const providerName = "NODERINGS"
+
 func init() {
-	providers.Register[*noderingsProvider]("NODERINGS", providers.Definition{
+	providers.Register[*noderingsProvider](providerName, providers.Definition{
 		FriendlyName: "NodeRings",
 		Maintainer:   "@shaygun",
 		SupportedTypes: []string{

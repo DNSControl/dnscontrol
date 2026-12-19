@@ -116,7 +116,7 @@ func TestGetZoneRecords(t *testing.T) {
 			{Name: "@", Type: "NS", TTL: 3600, RData: []string{"ns.other.net."}}, // apex NS never shows up
 			{Name: "@", Type: "A", TTL: 300, RData: []string{"192.0.2.1", "192.0.2.2"}},
 			{Name: "www", Type: "CNAME", TTL: 300, RData: []string{"example.com."}},
-			{Name: "mail.example.com.", Type: "MX", TTL: 300, RData: []string{"10 mx.example.com."}},
+			{Name: "mail", Type: "MX", TTL: 300, RData: []string{"10 mx.example.com."}},
 			{Name: "txt", Type: "TXT", TTL: 300, RData: []string{`"hello" "world"`}},
 			{Name: "sub", Type: "NS", TTL: 300, RData: []string{"ns1.other.net."}},
 			{Name: "h", Type: "HINFO", TTL: 300, RData: []string{`"cpu" "os"`}}, // not managed
@@ -160,7 +160,6 @@ func TestLabelFromAPI(t *testing.T) {
 	dc := &models.DomainConfig{Name: "example.com"}
 	for in, want := range map[string]string{
 		"@": "@", "": "@", "www": "www", "WWW": "www", "a.b": "a.b",
-		"a.b.example.com.": "a.b", "example.com.": "@", "a.example.com": "a",
 	} {
 		if got := labelFromAPI(dc, in); got != want {
 			t.Errorf("labelFromAPI(%q) = %q, want %q", in, got, want)
