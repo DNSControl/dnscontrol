@@ -1,0 +1,6 @@
+$TTL 300
+_validation-persist 3600 IN TXT "ca1.example; accountdigest=sha-256/qGV7z_u4K-mcpnqe1n9rforNnuQWLcNZTidyrtOhWac; policy=wildcard"
+           3600  IN TXT   "ca2.example; accountdigest=sha-256/FoiSuymBL2Pk3iIpv5oPODm9wrZGRzLXBohP1QHVc2Y; persistUntil=1924992000"
+_validation-persist.date IN TXT "authority.example; accountdigest=sha-256/5SQm7n6tPh2-PlLbCKGnViTXX5z19SCN4cPGQHSk-kw; persistUntil=1924992000"
+_validation-persist.sub IN TXT "authority.example; accountdigest=sha-256/5SQm7n6tPh2-PlLbCKGnViTXX5z19SCN4cPGQHSk-kw"
+_validation-persist.www IN TXT "authority.example; accountdigest=sha-256/5SQm7n6tPh2-PlLbCKGnViTXX5z19SCN4cPGQHSk-kw; policy=wildcard; persistUntil=1924992000"
