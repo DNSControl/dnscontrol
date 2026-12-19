@@ -504,10 +504,10 @@ Please submit the PR earlier if you just want feedback, or have questions.  Howe
 
 ## Step 17b: Register Yourself
 
-Please send email to Faisal Misle, our “liaison to maintainers” so we can stay in touch. 
+Please send email to Faisal Misle, our “liaison to maintainers” so we can stay in touch.
 Your email address will not be shared, only used for DNSControl communication.
 
-* Send the email from your preferred address to us we can stay in touch. 
+* Send the email from your preferred address to us we can stay in touch.
 * Send the email to `f at faisal.fm` with a CC to `tal at whatexit.org`
 * The body doesn't need to be long. Just list the URL to the PR and write "I am contributing this new provider. I will support it for at least 2 years."
 
