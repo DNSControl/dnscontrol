@@ -314,3 +314,37 @@ func TestParseCaseInsensitiveMechanisms(t *testing.T) {
 		})
 	}
 }
+
+func TestParseAMXMechanismBoundaries(t *testing.T) {
+	tests := []struct {
+		input   string
+		wantErr bool
+		lookups int
+	}{
+		{"v=spf1 a -all", false, 1},
+		{"v=spf1 a:example.com -all", false, 1},
+		{"v=spf1 a/24 -all", false, 1},
+		{"v=spf1 a:example.com/24//64 -all", false, 1},
+		{"v=spf1 +a -all", false, 1},
+		{"v=spf1 mx -all", false, 1},
+		{"v=spf1 mx:example.com -all", false, 1},
+		{"v=spf1 mx/24 -all", false, 1},
+		{"v=spf1 mx:example.com/24//64 -all", false, 1},
+		{"v=spf1 ~mx -all", false, 1},
+		{"v=spf1 afoo -all", true, 0},
+		{"v=spf1 address -all", true, 0},
+		{"v=spf1 mxfoo -all", true, 0},
+		{"v=spf1 mxfoo:example.com -all", true, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.input, func(t *testing.T) {
+			rec, err := Parse(tt.input, nil)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("Parse(%q) error = %v, wantErr %v", tt.input, err, tt.wantErr)
+			}
+			if err == nil && rec.Lookups() != tt.lookups {
+				t.Errorf("Parse(%q) lookups = %d, want %d", tt.input, rec.Lookups(), tt.lookups)
+			}
+		})
+	}
+}
