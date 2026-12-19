@@ -204,7 +204,7 @@ func (n *namecheapProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, a
 		if r.Type == "NS" && r.GetLabel() == "@" {
 			target := r.AsNS().Ns
 			if !strings.HasSuffix(target, "registrar-servers.com.") {
-				printer.Println("\n", target, "Namecheap does not support changing apex NS records. Skipping.")
+				printer.Printf("\n%s: Namecheap does not support changing apex NS records. Skipping.\n", target)
 			}
 			return false
 		}
