@@ -192,7 +192,11 @@ func (c ConsolePrinter) Printf(format string, args ...any) {
 
 // Println is called to print/format information.
 func (c ConsolePrinter) Println(lines ...string) {
-	fmt.Fprintln(c.Writer, lines)
+	args := make([]any, len(lines))
+	for i, l := range lines {
+		args[i] = l
+	}
+	fmt.Fprintln(c.Writer, args...)
 }
 
 // Warnf is called to print/format a warning.
