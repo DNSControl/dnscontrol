@@ -1485,6 +1485,13 @@ declare function FORSALE_BUILDER(label: string, opts?: { fcod?: string | string[
 /**
  * This is provider specific type of record and not a DNS standard. It may behave differently for each provider that handles it.
  *
+ * ### Domainnameshop
+ *
+ * This creates a frame forward: Domainnameshop serves a page that embeds the
+ * target URL in an `<iframe>`. Domainnameshop discourages frame forwards; prefer
+ * [`URL`](URL.md) when you can. A forward cannot share a name with an `A`,
+ * `AAAA`, `ALIAS` or `CNAME` record.
+ *
  * ### Namecheap
  *
  * This is a URL Redirect record with a type of "Masked", it creates a framed HTML page to the target.
@@ -3084,17 +3091,20 @@ declare function MX(name: string, priority: number, target: string, ...modifiers
  *
  * For more information, refer to [this page](../../advanced-features/nameservers.md).
  *
+ * If a nameserver's name is inside its domain domain (for example `NAMESERVER("ns1.example.com.")` in `example.com`), the parent needs glue records for it, and the zone should hold the matching A and/or AAAA records. DNSControl warns if they are missing. (The glue at the parent is set up with your registrar; DNSControl doesn't manage it.)
+ *
  * ```javascript
  * D("example.com", REGISTRAR("my_registrar"),
- *   SERVICE("my_dns_provider"),
  *   SERVICE("route53", 0),
- *   // Replace the nameservers:
+ *   // Replace the nameservers: (because they were removed by the "0" in the above SERVICE() statement)
  *   NAMESERVER("ns1.myserver.com."),
  *   NAMESERVER("ns2.myserver.com."),
  * );
  *
- * D("example2.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"),
+ * D("example2.com", REGISTRAR("my_registrar"),
+ *   SERVICE("my_dns_provider"),
  *   // Add these two additional nameservers to the existing list of nameservers.
+ *   // (The existing list was discovered by calling the API of my_dns_provider)
  *   NAMESERVER("ns1.myserver.com."),
  *   NAMESERVER("ns2.myserver.com."),
  * );
@@ -3405,8 +3415,23 @@ declare const NO_PURGE: DomainModifier;
  * D("example.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"),
  *   NS("foo", "ns1.example2.com."), // Delegate ".foo.example.com" zone to another server.
  *   NS("foo", "ns2.example2.com."), // Delegate ".foo.example.com" zone to another server.
- *   A("ns1.example2.com", "10.10.10.10"), // Glue records
- *   A("ns2.example2.com", "10.10.10.20"), // Glue records
+ * );
+ * ```
+ *
+ * If a nameserver's name is inside its own zone, the zone must also hold its
+ * address (A and/or AAAA records). These are called glue records. Without
+ * them, a resolver can't find the nameserver without first asking that same
+ * nameserver. DNSControl warns if a nameserver inside the zone has no A or
+ * AAAA record. Wildcards don't count. If an [`IGNORE()`](IGNORE.md) could
+ * cover the missing record, the message is informational instead.
+ *
+ * ```javascript
+ * D("example.com", REGISTRAR("my_registrar"),
+ *   SERVICE("my_dns_provider"),
+ *   NS("bar", "ns1.bar.example.com."), // Delegate ".bar.example.com" to a server inside it.
+ *   NS("bar", "ns2.bar.example.com."),
+ *   A("ns1.bar", "10.10.10.10"), // Glue records
+ *   A("ns2.bar", "10.10.10.20"), // Glue records
  * );
  * ```
  *
@@ -4283,7 +4308,7 @@ declare function SOA(name: string, ns: string, mbox: string, refresh: number, re
  *
  * ```shell
  * dnscontrol preview
- * 1 Validation errors:
+ * Validation found 1 warning:
  * WARNING: 2 spf record lookups are out of date with cache (_spf.google.com,_netblocks3.google.com).
  * Wrote changes to spfcache.updated.json. Please rename and commit:
  *     $ mv spfcache.updated.json spfcache.json
@@ -4538,6 +4563,21 @@ declare function TXT(name: string, contents: string | string[], ...modifiers: Re
 
 /**
  * This is provider specific type of record and not a DNS standard. It may behave differently for each provider that handles it.
+ *
+ * ### Domainnameshop
+ *
+ * This creates an HTTP forward (redirect) for the name to the target URL, using
+ * Domainnameshop's forwarding service. The target must include the scheme
+ * (e.g. `https://`). A forward cannot share a name with an `A`, `AAAA`, `ALIAS`
+ * or `CNAME` record.
+ *
+ * Example:
+ *
+ * ```javascript
+ * D("example.com", REGISTRAR(), SERVICE("domainnameshop"),
+ *     URL("@", "https://www.example.com"),
+ * );
+ * ```
  *
  * ### Namecheap
  *

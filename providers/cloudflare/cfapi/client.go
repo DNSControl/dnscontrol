@@ -375,10 +375,14 @@ func (a *API) ListWorkerRoutes(ctx context.Context, zone string, _ ListWorkerRou
 	return result, err
 }
 
-// DeleteWorkerRoute deletes a Worker route.
+// DeleteWorkerRoute deletes a Worker route. It returns a NotFoundError if the
+// route does not exist.
 func (a *API) DeleteWorkerRoute(ctx context.Context, zone, id string) (WorkerRoute, error) {
 	var result WorkerRoute
 	err := a.request(ctx, http.MethodDelete, "/zones/"+url.PathEscape(zone)+"/workers/routes/"+url.PathEscape(id), nil, &result)
+	if err != nil && statusCode(err) == http.StatusNotFound {
+		return result, &NotFoundError{err}
+	}
 	return result, err
 }
 
