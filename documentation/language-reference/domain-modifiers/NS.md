@@ -27,8 +27,8 @@ D("example.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"),
 ```
 {% endcode %}
 
-If a nameserver's name is inside the zone, the zone must also hold its
-address (A and/or AAAA records). These are called glue records: without
+If a nameserver's name is inside its own zone, the zone must also hold its
+address (A and/or AAAA records). These are called glue records. Without
 them, a resolver can't find the nameserver without first asking that same
 nameserver. DNSControl warns if a nameserver inside the zone has no A or
 AAAA record. Wildcards don't count. If an [`IGNORE()`](IGNORE.md) could
@@ -36,7 +36,8 @@ cover the missing record, the message is informational instead.
 
 {% code title="dnsconfig.js" %}
 ```javascript
-D("example.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"),
+D("example.com", REGISTRAR("my_registrar"),
+  SERVICE("my_dns_provider"),
   NS("bar", "ns1.bar.example.com."), // Delegate ".bar.example.com" to a server inside it.
   NS("bar", "ns2.bar.example.com."),
   A("ns1.bar", "10.10.10.10"), // Glue records
