@@ -64,6 +64,7 @@ import (
 	_ "github.com/DNSControl/dnscontrol/v5/providers/netcupv2"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/netlify"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/netnod"
+	_ "github.com/DNSControl/dnscontrol/v5/providers/noderings"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/nexdns"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/ns1"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/openprovider"

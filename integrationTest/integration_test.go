@@ -492,6 +492,7 @@ func makeTests() []*TestGroup {
 				"NETCUP",            // NS records not currently supported.
 				"NETCUP_V2",         // Apex NS records are immutable in netcup CloudDNS.
 				"NEXDNS",            // The apex NS records follow the zone's nameserver group and are not editable.
+				"NODERINGS",         // Apex NS records are managed by NodeRings.
 				"NS1",               // Test leaves NS1 in a confused state.
 				"OPENPROVIDER",      // Openprovider manages the apex NS records and does not allow changing them.
 				"PORKBUN",           // Record ignored.
