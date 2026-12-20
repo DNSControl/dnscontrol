@@ -27,7 +27,10 @@ Writing a new DNS provider is a relatively straightforward process. You essentia
 
 Please do note that if you submit a new provider you will be assigned bugs related to the provider in the future (unless you designate someone else as the maintainer). [More details here](../provider/index.md).
 
-Please follow the [DNSControl Code Style Guide](styleguide-code.md) and the [DNSControl Documentation Style Guide](styleguide-doc.md).
+Writing tips:
+* [DNSControl Code Style Guide](styleguide-code.md): Coding standards
+* [DNSControl Documentation Style Guide](styleguide-doc.md): Doc standards
+* [DNSControl Cookbook](../developer-info/cookbook.md) How to code common tasks
 
 An important concept you'll need to understand is "existing vs. desired". "Existing" is when you've gathered data that describes how things are now: i.e. a list of DNS records
 we've downloaded via the API, that represents the current state of the zone. "Desired" describes how we want the world to be: i.e. the zone as described in `dnsconfig.js`.
@@ -138,14 +141,13 @@ providers.Register[*myProvider]("MYPROVIDER", providers.Definition{
 })
 ```
 
-`DocsURL` defaults to `https://docs.dnscontrol.org/provider/` plus the lowercase
-registered provider name. Set it only to preserve a different legacy documentation
-path; an override equal to the default is a registration error. The wizard displays
-this link and the optional `VendorAPIDocURL` alongside the credential portal.
+The CredFields lists what parameters can appear in `creds.json` and it used as the source
+of truth for the questions that `dnscontrol init` asks, as well as what parameters
+appear in the `.github/workflows/pr_integration_tests.yml` file.
 
-The wizard appends the `creds.json` key and `(required)` or `(optional)` to the `Label` itself, so leave those out of the label text.
+`dnscontrol init`: The init wizard appends the `creds.json` key and `(required)` or `(optional)` to the `Label` itself, so leave those out of the label text.
 
-A field can carry any of the following flags:
+A field can carry any of the following flags. Only set them if you need non-default values:
 
 | Flag | Effect |
 | ---- | ---- |
@@ -495,21 +497,20 @@ These are the things we'll be checking when you submit the PR.  Please try to co
 
 ## Step 17: Submit a PR
 
+BEFORE YOU SUBMIT YOUR PR, please fill out this form: [DNSControl Maintainer Onboarding](https://docs.google.com/forms/d/e/1FAIpQLScRnKJsseaRagP1d4jjRRN7DYMzNI1xnoXCBpHw6f4I2lEnWg/viewform)
+
+THe form asks for contact info such as your email address.
+
+All new providers must fill out that form. This information goes to
+Faisal Misle (f at faisal.fm), our "liaison to maintainers". We only use the information to contact
+you if we haven't heard from you for a while, or if there is a problem reaching you otherwise.
+
 At this point you can submit a PR.
 
 * The title should be: `feat: add PROVIDERNAME (NEW PROVIDER)`
 * The PR should include the sentence: "Please create the GitHub label 'provider-PROVIDERNAME'" (change `PROVIDERNAME` to the name of your provider.)
 
-Please submit the PR earlier if you just want feedback, or have questions.  However if you haven't submitted a PR by now, this is the time to do it.
-
-## Step 17b: Register Yourself
-
-Please send email to Faisal Misle, our “liaison to maintainers” so we can stay in touch. 
-Your email address will not be shared, only used for DNSControl communication.
-
-* Send the email from your preferred address to us we can stay in touch. 
-* Send the email to `f at faisal.fm` with a CC to `tal at whatexit.org`
-* The body doesn't need to be long. Just list the URL to the PR and write "I am contributing this new provider. I will support it for at least 2 years."
+Feel free to submit the PR earlier if you just want feedback, or have questions.
 
 ## Step 18: Donate a test account (optional)
 

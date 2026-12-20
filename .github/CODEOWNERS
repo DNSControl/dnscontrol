@@ -52,6 +52,7 @@ providers/namecheap @willpower232
 providers/nameocean @akarca
 providers/netbird @yzqzss
 providers/netcup @kordianbruck
+providers/netcupv2 @kordianbruck
 providers/netlify @SphericalKat
 providers/netnod @Netnod @vilhelmprytz
 providers/nexdns @nexdns

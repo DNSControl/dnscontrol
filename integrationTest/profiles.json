@@ -341,6 +341,11 @@
     "customer-number": "$NETCUP_CUSTOMER_NUMBER",
     "domain": "$NETCUP_DOMAIN"
   },
+  "NETCUP_V2": {
+    "TYPE": "NETCUP_V2",
+    "api-key": "$NETCUP_V2_KEY",
+    "domain": "$NETCUP_V2_DOMAIN"
+  },
   "NETLIFY": {
     "TYPE": "NETLIFY",
     "domain": "$NETLIFY_DOMAIN",

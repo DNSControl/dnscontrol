@@ -29,7 +29,7 @@ type CLI interface {
 type Printer interface {
 	Debugf(fmt string, args ...any)
 	Printf(fmt string, args ...any)
-	Println(lines ...string)
+	Println(args ...any)
 	Warnf(fmt string, args ...any)
 	Errorf(fmt string, args ...any)
 	PrintfIf(prnt bool, fmt string, args ...any)
@@ -46,8 +46,8 @@ func Printf(fmt string, args ...any) {
 }
 
 // Println is called to print/format information.
-func Println(lines ...string) {
-	DefaultPrinter.Println(lines...)
+func Println(args ...any) {
+	DefaultPrinter.Println(args...)
 }
 
 // Warnf is called to print/format a warning.
@@ -191,8 +191,8 @@ func (c ConsolePrinter) Printf(format string, args ...any) {
 }
 
 // Println is called to print/format information.
-func (c ConsolePrinter) Println(lines ...string) {
-	fmt.Fprintln(c.Writer, lines)
+func (c ConsolePrinter) Println(args ...any) {
+	fmt.Fprintln(c.Writer, args...)
 }
 
 // Warnf is called to print/format a warning.
