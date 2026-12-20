@@ -186,7 +186,7 @@
 * [Name.com](provider/namedotcom.md)
 * [NameOcean](provider/nameocean.md)
 * [NetBird](provider/netbird.md)
-* [Netcup](provider/netcup.md)
+* [Netcup (Legacy)](provider/netcup.md)
 * [Netlify](provider/netlify.md)
 * [Netnod](provider/netnod.md)
 * [NexDNS](provider/nexdns.md)

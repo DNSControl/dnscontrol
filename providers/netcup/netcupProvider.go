@@ -13,7 +13,8 @@ import (
 
 func init() {
 	providers.Register[*netcupProvider]("NETCUP", providers.Definition{
-		FriendlyName: "netcup",
+		FriendlyName: "netcup (Legacy)",
+		Notes:        "Legacy netcup CCP DNS API. For domains migrated to netcup CloudDNS, use NETCUP_V2 instead.",
 		CredFields: []providers.CredsField{
 			{Key: "api-key", Secret: true, Required: true},
 			{Key: "api-password", Secret: true, Required: true},
