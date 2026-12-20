@@ -160,6 +160,9 @@ provider-NETBIRD:
 provider-NETCUP:
   - changed-files:
       - any-glob-to-any-file: providers/netcup/**
+provider-NETCUP_V2:
+  - changed-files:
+      - any-glob-to-any-file: providers/netcupv2/**
 provider-NETLIFY:
   - changed-files:
       - any-glob-to-any-file: providers/netlify/**

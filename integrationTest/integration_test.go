@@ -490,6 +490,7 @@ func makeTests() []*TestGroup {
 				"NAMECHEAP",         // cannot handle single NS at apex but does handle dual
 				"NAMEDOTCOM",        // "Ignores @ for NS records"
 				"NETCUP",            // NS records not currently supported.
+				"NETCUP_V2",         // Apex NS records are immutable in netcup CloudDNS.
 				"NEXDNS",            // The apex NS records follow the zone's nameserver group and are not editable.
 				"NS1",               // Test leaves NS1 in a confused state.
 				"OPENPROVIDER",      // Openprovider manages the apex NS records and does not allow changing them.
@@ -878,7 +879,7 @@ func makeTests() []*TestGroup {
 		),
 
 		testgroup("DS (children only)",
-			not("CLOUDNS", "CLOUDFLAREAPI", "DNSKITCHEN", "NAMEOCEAN"), // DNSKITCHEN, NAMEOCEAN: a DS needs the child's NS records first
+			not("CLOUDNS", "CLOUDFLAREAPI", "DNSKITCHEN", "NAMEOCEAN", "NETCUP_V2"), // DNSKITCHEN, NAMEOCEAN, NETCUP_V2: a DS needs the child's NS records first
 			// Use a valid digest value here.  Some providers verify that a valid digest is in use.  See RFC 4034 and
 			// https://www.iana.org/assignments/dns-sec-alg-numbers/dns-sec-alg-numbers.xhtml
 			// https://www.iana.org/assignments/ds-rr-types/ds-rr-types.xhtml
@@ -897,7 +898,7 @@ func makeTests() []*TestGroup {
 		),
 
 		testgroup("DS (children only) CLOUDNS",
-			only("CLOUDNS", "CLOUDFLAREAPI", "DNSKITCHEN", "NAMEOCEAN"),
+			only("CLOUDNS", "CLOUDFLAREAPI", "DNSKITCHEN", "NAMEOCEAN", "NETCUP_V2"),
 			// Cloudns requires NS records before creating DS Record. Verify
 			// they are done in the right order, even if they are listed in
 			// the wrong order in dnsconfig.js.

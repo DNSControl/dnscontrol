@@ -61,6 +61,7 @@ import (
 	_ "github.com/DNSControl/dnscontrol/v5/providers/nameocean"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/netbird"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/netcup"
+	_ "github.com/DNSControl/dnscontrol/v5/providers/netcupv2"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/netlify"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/netnod"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/nexdns"
