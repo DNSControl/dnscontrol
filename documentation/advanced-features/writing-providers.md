@@ -497,9 +497,7 @@ These are the things we'll be checking when you submit the PR.  Please try to co
 
 ## Step 17: Submit a PR
 
-BEFORE YOU SUBMIT YOUR PR, please fill out this form:
-
-https://docs.google.com/forms/d/e/1FAIpQLScRnKJsseaRagP1d4jjRRN7DYMzNI1xnoXCBpHw6f4I2lEnWg/viewform
+BEFORE YOU SUBMIT YOUR PR, please fill out this form: [DNSControl Maintainer Onboarding](https://docs.google.com/forms/d/e/1FAIpQLScRnKJsseaRagP1d4jjRRN7DYMzNI1xnoXCBpHw6f4I2lEnWg/viewform)
 
 THe form asks for contact info such as your email address.
 
