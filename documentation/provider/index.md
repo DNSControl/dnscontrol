@@ -74,6 +74,7 @@ Jump to a section:
 | [NAMEOCEAN](nameocean.md) | ❌ | ✅ | ❌ |
 | [NETBIRD](netbird.md) | ❌ | ✅ | ❌ |
 | [NETCUP](netcup.md) | ❌ | ✅ | ❌ |
+| [NETCUP_V2](netcupv2.md) | ❌ | ✅ | ❌ |
 | [NETLIFY](netlify.md) | ❌ | ✅ | ❌ |
 | [NETNOD](netnod.md) | ❌ | ✅ | ❌ |
 | [NEXDNS](nexdns.md) | ❌ | ✅ | ❌ |
@@ -163,6 +164,7 @@ Jump to a section:
 | [NAMEOCEAN](nameocean.md) | ✅ | ❌ | ✅ | ✅ | ❔ |
 | [NETBIRD](netbird.md) | ✅ | ❌ | ✅ | ✅ | ❌ |
 | [NETCUP](netcup.md) | ✅ | ❌ | ❌ | ❌ | ❌ |
+| [NETCUP_V2](netcupv2.md) | ✅ | ❌ | ❌ | ✅ | ❌ |
 | [NETLIFY](netlify.md) | ✅ | ❌ | ❌ | ✅ | ❌ |
 | [NETNOD](netnod.md) | ✅ | ✅ | ✅ | ✅ | ❌ |
 | [NEXDNS](nexdns.md) | ✅ | ❌ | ✅ | ✅ | ❔ |
@@ -297,6 +299,7 @@ NOTE: "Unimplemented" means that the provider's API supports this record type bu
   - Not supported: [PTR](../language-reference/domain-modifiers/PTR.md) (NameOcean keys PTR records by IP address, not by DNS label)
 - [NETBIRD](netbird.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md)
 - [NETCUP](netcup.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
+- [NETCUP_V2](netcupv2.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [OPENPGPKEY](../language-reference/domain-modifiers/OPENPGPKEY.md) [SMIMEA](../language-reference/domain-modifiers/SMIMEA.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SSHFP](../language-reference/domain-modifiers/SSHFP.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [NETLIFY](netlify.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [NETNOD](netnod.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [CSYNC](../language-reference/domain-modifiers/CSYNC.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [MX](../language-reference/domain-modifiers/MX.md) [NAPTR](../language-reference/domain-modifiers/NAPTR.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SSHFP](../language-reference/domain-modifiers/SSHFP.md) [SVCB](../language-reference/domain-modifiers/SVCB.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 - [NEXDNS](nexdns.md): [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [DNAME](../language-reference/domain-modifiers/DNAME.md) [MX](../language-reference/domain-modifiers/MX.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SRV](../language-reference/domain-modifiers/SRV.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
