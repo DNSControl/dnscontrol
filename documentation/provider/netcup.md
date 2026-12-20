@@ -1,7 +1,12 @@
+{% hint style="info" %}
+This provider uses netcup's **legacy CCP DNS API** for domains that have not yet been migrated to CloudDNS.
+For domains migrated to netcup CloudDNS, use the [NETCUP_V2](netcupv2.md) provider instead.
+{% endhint %}
+
 ## Configuration
 
 To use this provider, add an entry to `creds.json` with `TYPE` set to `NETCUP`
-along with your [api key, password and your customer number](https://www.netcup-wiki.de/wiki/CCP_API#Authentifizierung).
+along with your [legacy API key, password and customer number](https://www.netcup.com/en/helpcenter/documentation/domain/our-api).
 
 Example:
 
