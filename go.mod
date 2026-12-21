@@ -1,6 +1,6 @@
 module github.com/DNSControl/dnscontrol/v5
 
-go 1.27.3
+go 1.27.5
 
 require (
 	charm.land/bubbles/v2 v2.2.2
@@ -44,7 +44,7 @@ require (
 	github.com/kylelemons/godebug v1.1.0
 	github.com/luadns/luadns-go v0.3.0
 	github.com/mattn/go-isatty v0.0.24
-	github.com/mittwald/api-client-go v0.2.265
+	github.com/mittwald/api-client-go v0.2.267
 	github.com/mittwald/go-powerdns v0.6.7
 	github.com/namecheap/go-spaceship-sdk v0.2.4
 	github.com/namedotcom/go/v4 v4.0.2
@@ -62,8 +62,8 @@ require (
 	github.com/scaleway/scaleway-sdk-go v1.44.0
 	github.com/softlayer/softlayer-go v1.2.1
 	github.com/stretchr/testify v1.12.1
-	github.com/tencentcloud/tencentcloud-sdk-go-intl-en v3.0.1547+incompatible
-	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.235
+	github.com/tencentcloud/tencentcloud-sdk-go-intl-en v3.0.1548+incompatible
+	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.236
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/dnspod v1.3.230
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/domain v1.3.66
 	github.com/transip/gotransip/v6 v6.30.0
