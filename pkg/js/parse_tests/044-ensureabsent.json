@@ -6,21 +6,23 @@
       "name": "example.com",
       "records": [
         {
-          "comparablev3": "2.2.2.2",
-          "filepos": "[line:3:5]",
-          "name": "helper",
-          "name_unicode": "helper",
-          "rdata": "2.2.2.2",
-          "ttl": 300,
-          "type": "A",
-          "typenum": 1
-        },
-        {
           "comparablev3": "1.1.1.1",
           "filepos": "[line:2:5]",
           "name": "normal",
           "name_unicode": "normal",
           "rdata": "1.1.1.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "recordsabsent": [
+        {
+          "comparablev3": "2.2.2.2",
+          "filepos": "[line:3:5]",
+          "name": "helper",
+          "name_unicode": "helper",
+          "rdata": "2.2.2.2",
           "ttl": 300,
           "type": "A",
           "typenum": 1

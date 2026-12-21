@@ -117,6 +117,7 @@
         * PowerDNS
             * [LUA](language-reference/domain-modifiers/LUA.md)
 * Record Modifiers
+    * [ENSURE_ABSENT_REC](language-reference/record-modifiers/ENSURE_ABSENT_REC.md)
     * [TTL](language-reference/record-modifiers/TTL.md)
     * Service Provider specific
         * Amazon Route 53

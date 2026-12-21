@@ -1424,6 +1424,45 @@ declare function DefaultTTL(ttl: Duration): DomainModifier;
 declare function DnsProvider(name: string, nsCount?: number): DomainModifier;
 
 /**
+ * `ENSURE_ABSENT_REC()` marks a record that must not exist. DNSControl does not
+ * create the record, and deletes it if it is in the zone. This works even when the
+ * domain uses [`NO_PURGE`](../domain-modifiers/NO_PURGE.md).
+ *
+ * Use it to delete a record from a domain that has `NO_PURGE`. In such a domain,
+ * removing a line from `dnsconfig.js` does not delete the record.
+ *
+ * In this example the zone has three A records for `pool`: 192.0.2.1, 192.0.2.2
+ * and 192.0.2.3. DNSControl deletes 192.0.2.2 and leaves the other two alone.
+ *
+ * ```javascript
+ * D("example.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"), NO_PURGE,
+ *     A("pool", "192.0.2.2", ENSURE_ABSENT_REC()),
+ * );
+ * ```
+ *
+ * A record is deleted only if its label, type and target all match. The target is
+ * all of the record's data, so for an [`MX`](../domain-modifiers/MX.md) record the
+ * preference must match too. The TTL is not compared.
+ *
+ * Without `NO_PURGE`, DNSControl already deletes every record that is not in
+ * `dnsconfig.js`. A line with `ENSURE_ABSENT_REC()` then has the same effect as no
+ * line at all.
+ *
+ * Some things to keep in mind:
+ *
+ * * [`IGNORE`](../domain-modifiers/IGNORE.md) wins. A record that matches an
+ *   `IGNORE` pattern is never deleted.
+ * * With `NO_PURGE`, DNSControl manages every label and type that appears in
+ *   `dnsconfig.js`. If the file also has `A("pool", "192.0.2.4")`, the records for
+ *   `pool` become exactly 192.0.2.4, so 192.0.2.1 and 192.0.2.3 are deleted too.
+ * * If the same record is also listed without `ENSURE_ABSENT_REC()`, the record is
+ *   kept.
+ *
+ * @see https://docs.dnscontrol.org/language-reference/record-modifiers/ensure_absent_rec
+ */
+declare function ENSURE_ABSENT_REC(): RecordModifier;
+
+/**
  * `FORSALE_BUILDER` creates the `_for-sale` [`TXT`](TXT.md) records of
  * [RFC 10023](https://www.rfc-editor.org/rfc/rfc10023), which signal that a
  * registered domain name is available for purchase.
@@ -3386,7 +3425,7 @@ declare function NAPTR(subdomain: string, order: number, preference: number, ter
  * );
  * ```
  *
- * The main caveat of `NO_PURGE` is that intentionally deleting records becomes more difficult. Suppose a `NO_PURGE` zone has an record such as A("ken", "1.2.3.4"). Removing the record from `dnsconfig.js` will not delete "ken" from the domain. DNSControl has no way of knowing the record was deleted from the file The DNS record must be removed manually. Users of `NO_PURGE` are prone to finding themselves with an accumulation of orphaned DNS records. That's easy to fix for a small zone but can be a big mess for large zones.
+ * The main caveat of `NO_PURGE` is that intentionally deleting records becomes more difficult. Suppose a `NO_PURGE` zone has an record such as A("ken", "1.2.3.4"). Removing the record from `dnsconfig.js` will not delete "ken" from the domain. DNSControl has no way of knowing the record was deleted from the file. To delete it, keep the line and add [`ENSURE_ABSENT_REC()`](../record-modifiers/ENSURE_ABSENT_REC.md): `A("ken", "1.2.3.4", ENSURE_ABSENT_REC())`. Otherwise the DNS record must be removed manually. Users of `NO_PURGE` are prone to finding themselves with an accumulation of orphaned DNS records. That's easy to fix for a small zone but can be a big mess for large zones.
  *
  * ## Support
  *
@@ -3398,6 +3437,7 @@ declare function NAPTR(subdomain: string, order: number, preference: number, ter
  *
  * * [`PURGE`](PURGE.md) is the default, thus this command is a no-op
  * * [`IGNORE`](IGNORE.md) is similar to `NO_PURGE` but is more selective
+ * * [`ENSURE_ABSENT_REC`](../record-modifiers/ENSURE_ABSENT_REC.md) deletes a specific record despite `NO_PURGE`
  *
  * @see https://docs.dnscontrol.org/language-reference/domain-modifiers/no_purge
  */

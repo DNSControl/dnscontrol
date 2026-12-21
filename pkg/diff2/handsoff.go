@@ -207,7 +207,10 @@ func reportSkips(recs models.Records, full bool) []string {
 func processIgnoreAndNoPurge(domain string, existing, desired, absences models.Records, unmanagedConfigs []*models.UnmanagedConfig, noPurge bool) (models.Records, models.Records, error) {
 	var ignorable, foreign models.Records
 	desiredDB := models.NewRecordDBFromRecords(desired, domain)
-	absentDB := models.NewRecordDBFromRecords(absences, domain)
+	absent := make(map[absentKey]struct{}, len(absences))
+	for _, rec := range absences {
+		absent[makeAbsentKey(rec)] = struct{}{}
+	}
 	if err := compileUnmanagedConfigs(unmanagedConfigs); err != nil {
 		return nil, nil, err
 	}
@@ -221,7 +224,7 @@ func processIgnoreAndNoPurge(domain string, existing, desired, absences models.R
 				// Is this a candidate for purging?
 				if !desiredDB.ContainsLT(rec) {
 					// Yes, but not if it is an exception!
-					if !absentDB.ContainsLT(rec) {
+					if _, ok := absent[makeAbsentKey(rec)]; !ok {
 						foreign = append(foreign, rec)
 					}
 				}
@@ -229,6 +232,16 @@ func processIgnoreAndNoPurge(domain string, existing, desired, absences models.R
 		}
 	}
 	return ignorable, foreign, nil
+}
+
+// absentKey identifies a record by label:type:target. The TTL is not included.
+type absentKey struct {
+	models.RecordKey
+	target string
+}
+
+func makeAbsentKey(rec *models.RecordConfig) absentKey {
+	return absentKey{rec.Key(), rec.ComparableV3}
 }
 
 // findConflicts takes a list of recs and a list of (compiled) UnmanagedConfigs
