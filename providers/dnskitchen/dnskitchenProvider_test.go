@@ -37,3 +37,33 @@ func TestToRCNames(t *testing.T) {
 		})
 	}
 }
+
+func TestALIASAndRPRoundTrip(t *testing.T) {
+	dc := models.MustNewDomainConfig("example.com")
+	tests := []struct {
+		name     string
+		rtype    string
+		data     string
+		wantData string
+	}{
+		{"@", "ALIAS", "target.example.net.", "target.example.net."},
+		{"@", "ALIAS", "www", "www.example.com."},
+		{"contact", "RP", "user.example.com. info.example.com.", "user.example.com. info.example.com."},
+		{"contact", "RP", "user info", "user.example.com. info.example.com."},
+	}
+	for _, tt := range tests {
+		t.Run(tt.rtype+"="+tt.data, func(t *testing.T) {
+			rc, err := toRC(dc, apiRecord{ID: "1", Name: tt.name, TTL: 300, Type: tt.rtype, Data: tt.data})
+			if err != nil {
+				t.Fatalf("toRC(%s %q): %v", tt.rtype, tt.data, err)
+			}
+			req := toNative(rc)
+			if req.Type != tt.rtype {
+				t.Errorf("toNative type = %q, want %q", req.Type, tt.rtype)
+			}
+			if req.Data != tt.wantData {
+				t.Errorf("toNative data = %q, want %q", req.Data, tt.wantData)
+			}
+		})
+	}
+}

@@ -10,6 +10,7 @@ import (
 // supported, an empty list is returned.
 func (*dnskitchenProvider) AuditRecords(records models.Records) []error {
 	a := rejectif.Auditor{}
+	a.Add("ALIAS", rejectif.LabelNotApex)
 	a.Add("TXT", rejectif.TxtHasDoubleQuotes)
 	return a.Audit(records)
 }
