@@ -71,6 +71,11 @@ type domainResponse struct {
 	ID          int      `json:"id"`
 	Domain      string   `json:"domain"`
 	Nameservers []string `json:"nameservers"`
+	Services    struct {
+		// DNS is whether Domainnameshop hosts DNS for the domain. It is a
+		// pointer so a response without the field is not read as false.
+		DNS *bool `json:"dns"`
+	} `json:"services"`
 }
 
 // The Actual fields are the values in the right format according to what is needed for RecordConfig.

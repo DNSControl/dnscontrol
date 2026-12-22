@@ -132,7 +132,7 @@ Jump to a section:
 | [DNSKITCHEN](dnskitchen.md) | ✅ | ❌ | ❌ | ✅ | ❌ |
 | [DNSMADEEASY](dnsmadeeasy.md) | ✅ | ✅ | ✅ | ✅ | ❌ |
 | [DNSOVERHTTPS](dnsoverhttps.md) | ✅ | ✅ | ❌ | ❌ | ❌ |
-| [DOMAINNAMESHOP](domainnameshop.md) | ✅ | ❔ | ❌ | ❌ | ❌ |
+| [DOMAINNAMESHOP](domainnameshop.md) | ✅ | ❔ | ❌ | ✅ | ❌ |
 | [DYNADOT](dynadot.md) | ✅ | ✅ | ❌ | ❌ | ❌ |
 | [DYNU](dynu.md) | ❌ | ✅ | ❌ | ❌ | ❌ |
 | [EASYNAME](easyname.md) | ✅ | ✅ | ❌ | ❌ | ❌ |

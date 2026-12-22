@@ -22,7 +22,11 @@ var rootAPIURI = "https://api.domeneshop.no/v0"
 var httpClient = &http.Client{Timeout: 60 * time.Second}
 
 func (api *domainNameShopProvider) getDomains(domainName string) ([]domainResponse, error) {
-	req, err := http.NewRequest(http.MethodGet, rootAPIURI+"/domains?domain="+domainName, nil)
+	uri := rootAPIURI + "/domains"
+	if domainName != "" {
+		uri += "?domain=" + url.QueryEscape(domainName)
+	}
+	req, err := http.NewRequest(http.MethodGet, uri, nil)
 	if err != nil {
 		return nil, err
 	}
