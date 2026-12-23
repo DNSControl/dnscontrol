@@ -792,29 +792,21 @@ function parseDMMCoordinatesString(inputString) {
         return null;
     }
 
-    var latDeg = Math.floor(parseFloat(lat[1]));
-    var latMin = Math.floor((parseFloat(lat[1]) - latDeg) * 60);
-    var latSec = Math.round(((parseFloat(lat[1]) - latDeg) * 60 - latMin) * 60);
-    var lonDeg = Math.floor(parseFloat(lon[1]));
-    var lonMin = Math.floor((parseFloat(lon[1]) - lonDeg) * 60);
-    var lonSec = Math.round(((parseFloat(lon[1]) - lonDeg) * 60 - lonMin) * 60);
-
-    var lati = {
-        dg: latDeg,
-        mn: latMin,
-        sc: latSec,
-        hemi: lat[3],
-    };
-    var long = {
-        dg: lonDeg,
-        mn: lonMin,
-        sc: lonSec,
-        hemi: lon[3],
-    };
-
     return {
-        lati: lati,
-        long: long,
+        lati: _decimalDegreesToDMS(lat[1], lat[3]),
+        long: _decimalDegreesToDMS(lon[1], lon[3]),
+    };
+}
+
+// _decimalDegreesToDMS rounds to whole seconds before it splits the value, so
+// that the seconds never become 60, as in "1.2" -> 1 11 60.
+function _decimalDegreesToDMS(degrees, hemi) {
+    var seconds = Math.round(parseFloat(degrees) * 3600);
+    return {
+        dg: Math.floor(seconds / 3600),
+        mn: Math.floor((seconds % 3600) / 60),
+        sc: seconds % 60,
+        hemi: hemi,
     };
 }
 
