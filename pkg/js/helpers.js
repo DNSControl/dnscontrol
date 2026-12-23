@@ -2100,7 +2100,8 @@ function DMARC_BUILDER(value) {
 }
 
 // builderOptions is the rawrecordBuilder() optionalsFn for Go builders that
-// take an options object: M365_BUILDER, FORSALE_BUILDER and MIGADU_BUILDER.
+// take an options object: ACME_PERSIST_BUILDER, FORSALE_BUILDER, M365_BUILDER
+// and MIGADU_BUILDER.
 //
 // It moves that object out of the metadata list and into the argument list.
 // Builders receive record.args only (see models.ImportRawRecords), so an
@@ -2339,6 +2340,13 @@ function rawrecordBuilder(type, noLabel, optionalsFn) {
 
 var A = rawrecordBuilder("A");
 var AAAA = rawrecordBuilder("AAAA");
+// The ACME dns-persist-01 "_validation-persist" record. The builder itself is
+// models.BuilderACMEPERSIST.
+var ACME_PERSIST_BUILDER = rawrecordBuilder(
+    "ACME_PERSIST_BUILDER",
+    false,
+    builderOptions
+);
 var ADGUARDHOME_AAAA_PASSTHROUGH = rawrecordBuilder(
     "ADGUARDHOME_AAAA_PASSTHROUGH"
 );
