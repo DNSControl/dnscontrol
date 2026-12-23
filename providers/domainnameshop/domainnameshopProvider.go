@@ -80,7 +80,7 @@ type domainResponse struct {
 type domainNameShopRecord struct {
 	ID             int    `json:"id"`
 	Host           string `json:"host"`
-	TTL            uint16 `json:"ttl,omitempty"`
+	TTL            uint32 `json:"ttl,omitempty"`
 	Type           string `json:"type"`
 	Data           string `json:"data"`
 	Priority       string `json:"priority,omitempty"`

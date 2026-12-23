@@ -162,7 +162,7 @@ func (api *domainNameShopProvider) getDNS(domainName string) ([]domainNameShopRe
 		}
 
 		// Normalize the TTL.
-		record.TTL = uint16(fixTTL(uint32(record.TTL)))
+		record.TTL = fixTTL(record.TTL)
 
 		// Add domain id
 		(&domainResponse[i]).DomainID = domainID

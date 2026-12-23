@@ -1,6 +1,10 @@
 package domainnameshop
 
 import (
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -60,4 +64,69 @@ func TestToRecordConfig(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestLongTTL checks that TTLs the API accepts but that don't fit in 16 bits
+// (it allows up to 604800) survive being read and written.
+func TestLongTTL(t *testing.T) {
+	var body []byte
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodPost:
+			body, _ = io.ReadAll(r.Body)
+			w.WriteHeader(http.StatusCreated)
+		case r.URL.Path == "/domains":
+			_, _ = io.WriteString(w, `[{"id":1,"domain":"example.com","nameservers":["ns1.hyp.net"]}]`)
+		case r.URL.Path == "/domains/1/dns":
+			_, _ = io.WriteString(w, `[{"id":10,"host":"www","ttl":86400,"type":"A","data":"192.0.2.1"}]`)
+		default:
+			_, _ = io.WriteString(w, `[]`)
+		}
+	}))
+	defer srv.Close()
+	oldURI := rootAPIURI
+	rootAPIURI = srv.URL
+	defer func() { rootAPIURI = oldURI }()
+
+	api := &domainNameShopProvider{Token: "t", Secret: "s"}
+
+	t.Run("read", func(t *testing.T) {
+		dc, err := models.NewDomainConfig("example.com")
+		if err != nil {
+			t.Fatal(err)
+		}
+		records, err := api.GetZoneRecords(dc)
+		if err != nil {
+			t.Fatalf("GetZoneRecords: %v", err)
+		}
+		if got := records[0].TTL; got != 86400 {
+			t.Errorf("TTL read = %d, want 86400", got)
+		}
+	})
+
+	t.Run("write", func(t *testing.T) {
+		dc, err := models.NewDomainConfig("example.com")
+		if err != nil {
+			t.Fatal(err)
+		}
+		dc.Records = models.Records{dc.MustNewRecordConfig("www", 86400, "A", "192.0.2.1")}
+		corrections, _, err := api.GetZoneRecordsCorrections(dc, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range corrections {
+			if err := c.F(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		var sent struct {
+			TTL uint32 `json:"ttl"`
+		}
+		if err := json.Unmarshal(body, &sent); err != nil {
+			t.Fatal(err)
+		}
+		if sent.TTL != 86400 {
+			t.Errorf("TTL sent = %d, want 86400", sent.TTL)
+		}
+	})
 }

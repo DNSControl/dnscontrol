@@ -23,7 +23,7 @@ func isForwardType(rtype string) bool {
 
 func toRecordConfig(dc *models.DomainConfig, currentRecord *domainNameShopRecord) (*models.RecordConfig, error) {
 	label := dc.LabelFromShort(currentRecord.Host)
-	ttl := fixTTL(uint32(currentRecord.TTL))
+	ttl := fixTTL(currentRecord.TTL)
 	target := currentRecord.Data
 
 	var rc *models.RecordConfig
@@ -67,7 +67,7 @@ func (api *domainNameShopProvider) fromRecordConfig(domainName string, rc *model
 	dnsR := &domainNameShopRecord{
 		ID:       0,
 		Host:     rc.GetLabel(),
-		TTL:      uint16(fixTTL(rc.TTL)),
+		TTL:      fixTTL(rc.TTL),
 		Type:     rc.Type,
 		DomainID: domainID,
 	}
