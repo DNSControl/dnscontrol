@@ -357,6 +357,13 @@ func GetZone(args GetZoneArgs) error {
 					}
 				}
 
+				// Route 53 metadata
+				for _, key := range []string{"r53_weight", "r53_set_identifier", "r53_health_check_id"} {
+					if v := rec.Metadata[key]; v != "" {
+						providerMeta += "," + key + "=" + v
+					}
+				}
+
 				if providerMeta != "" {
 					providerMeta = "\t" + providerMeta[1:] // Remove leading comma, add tab
 				}
@@ -463,12 +470,14 @@ func formatDsl(rec *models.RecordConfig, defaultTTL uint32) string {
 		}
 	}
 
+	r53routing := makeR53routing(rec)
+
 	fj, _ := models.RDtoFieldsJS(rec.GetRDATA())
 
 	var target string
 	switch rec.Type {
 	case "CAA":
-		return makeCaa(rec, ttlop)
+		return makeCaa(rec, r53routing+ttlop)
 	case "SOA":
 		rec.Type = "//SOA" // Most providers don't need an SOA. Users can remove comments if they want it.
 		noserial := append(fj[:2], fj[3:]...)
@@ -510,17 +519,17 @@ func formatDsl(rec *models.RecordConfig, defaultTTL uint32) string {
 		f := rec.AsSVCB()
 		target = fmt.Sprintf("%d, %s, %s", f.Priority, jsonQuoted(f.Target), jsonQuoted(models.Svcbv2ValueToString(f.Value)))
 	case "R53_ALIAS":
-		return makeR53alias(rec, ttl)
+		return makeR53alias(rec, r53routing, ttl)
 	case "UNKNOWN":
 		return makeUknown(rec, ttl)
 	default:
 		target = strings.Join(fj, ", ")
 	}
 
-	return fmt.Sprintf(`%s(%s, %s%s%s%s%s%s%s%s)`, rec.Type, jsonQuoted(rec.Name), target, cfproxy, cfflatten, cfcomment, cftags, mtmeta, hednsDynamic, ttlop)
+	return fmt.Sprintf(`%s(%s, %s%s%s%s%s%s%s%s%s)`, rec.Type, jsonQuoted(rec.Name), target, cfproxy, cfflatten, cfcomment, cftags, mtmeta, hednsDynamic, r53routing, ttlop)
 }
 
-func makeCaa(rec *models.RecordConfig, ttlop string) string {
+func makeCaa(rec *models.RecordConfig, modifiers string) string {
 	f := rec.AsCAA()
 	var target string
 	if f.Flag == 128 {
@@ -528,12 +537,26 @@ func makeCaa(rec *models.RecordConfig, ttlop string) string {
 	} else {
 		target = fmt.Sprintf(`%s, %s`, jsonQuoted(f.Tag), jsonQuoted(f.Value))
 	}
-	return fmt.Sprintf(`%s(%s, %s%s)`, rec.Type, jsonQuoted(rec.Name), target, ttlop)
+	return fmt.Sprintf(`%s(%s, %s%s)`, rec.Type, jsonQuoted(rec.Name), target, modifiers)
 
 	// TODO(tlim): Generate a CAA_BUILDER() instead?
 }
 
-func makeR53alias(rec *models.RecordConfig, ttl uint32) string {
+// makeR53routing returns the modifiers of a Route 53 weighted record.
+// There are no modifiers for the other routing policies.
+func makeR53routing(rec *models.RecordConfig) string {
+	weight := rec.Metadata["r53_weight"]
+	if weight == "" {
+		return ""
+	}
+	routing := fmt.Sprintf(", R53_WEIGHT(%s, %s)", weight, jsonQuoted(rec.Metadata["r53_set_identifier"]))
+	if id := rec.Metadata["r53_health_check_id"]; id != "" {
+		routing += fmt.Sprintf(", R53_HEALTH_CHECK_ID(%s)", jsonQuoted(id))
+	}
+	return routing
+}
+
+func makeR53alias(rec *models.RecordConfig, routing string, ttl uint32) string {
 	f := rec.AsR53ALIAS()
 	items := []string{
 		jsonQuoted(rec.Name),
@@ -549,7 +572,7 @@ func makeR53alias(rec *models.RecordConfig, ttl uint32) string {
 	if ttl != 0 {
 		items = append(items, fmt.Sprintf("TTL(%d)", ttl))
 	}
-	return rec.Type + "(" + strings.Join(items, ", ") + ")"
+	return rec.Type + "(" + strings.Join(items, ", ") + routing + ")"
 }
 
 func makeUknown(rc *models.RecordConfig, ttl uint32) string {
