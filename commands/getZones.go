@@ -292,10 +292,10 @@ func GetZone(args GetZoneArgs) error {
 				}
 			}
 			if hasComments {
-				o = append(o, "CF_MANAGE_COMMENTS // opt into comments syncing")
+				o = append(o, "CF_MANAGE_COMMENTS /* opt into comments syncing */")
 			}
 			if hasTags {
-				o = append(o, "CF_MANAGE_TAGS // opt into tags syncing")
+				o = append(o, "CF_MANAGE_TAGS /* opt into tags syncing */")
 			}
 
 			for _, rec := range recs {
