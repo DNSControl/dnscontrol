@@ -231,6 +231,8 @@ func TestDMARCBuilderValues(t *testing.T) {
 		{"bad nonexistentSubdomainPolicy", `{policy:"reject",nonexistentSubdomainPolicy:"quarentine"}`, "Invalid DMARC nonexistent-subdomain policy"},
 		{"bad publicSuffixDomain", `{policy:"reject",publicSuffixDomain:"yes"}`, "Invalid public-suffix-domain tag"},
 		{"bad testMode", `{policy:"reject",testMode:"yes"}`, "Invalid test-mode tag"},
+		{"bad alignmentDKIM", `{policy:"reject",alignmentDKIM:"x"}`, "Invalid DMARC DKIM alignment policy"},
+		{"bad alignmentSPF", `{policy:"reject",alignmentSPF:"x"}`, "Invalid DMARC SPF alignment policy"},
 	}
 	for _, tst := range tests {
 		t.Run(tst.desc, func(t *testing.T) {
