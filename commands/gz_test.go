@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -8,6 +9,7 @@ import (
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/js"
+	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 	_ "github.com/DNSControl/dnscontrol/v5/pkg/providers/_all"
 	"github.com/google/go-cmp/cmp"
 )
@@ -50,6 +52,68 @@ func TestGetZonesWithoutCredentialType(t *testing.T) {
 	}
 	if !strings.Contains(string(got), `NewDnsProvider("bind", "BIND")`) || !strings.Contains(string(got), "DnsProvider(DSP_IMPORTED)") {
 		t.Fatalf("missing legacy fallback for credentials without TYPE:\n%s", got)
+	}
+}
+
+const getZonesTestType = "TEST_GET_ZONES"
+
+// getZonesTestProvider has a zone with one record, with a Cloudflare comment and tags.
+type getZonesTestProvider struct {
+	syntaxTestProvider
+}
+
+func init() {
+	providers.Register[*getZonesTestProvider](getZonesTestType, providers.Definition{FriendlyName: "Get-zones test"})
+}
+
+func (*getZonesTestProvider) Initialize(map[string]string, json.RawMessage, *providers.CreateOptions) error {
+	return nil
+}
+
+func (*getZonesTestProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {
+	rc, err := dc.NewRecordConfig("www", 300, "A", "192.0.2.1")
+	if err != nil {
+		return nil, err
+	}
+	rc.Metadata = map[string]string{"cloudflare_comment": "web server", "cloudflare_tags": "env:prod,team:web"}
+	return models.Records{rc}, nil
+}
+
+// The generated file must be valid JavaScript, with the comments and tags in it.
+func TestGetZonesCloudflareCommentsAndTags(t *testing.T) {
+	credsFile := t.TempDir() + "/creds.json"
+	if err := os.WriteFile(credsFile, []byte(`{"account":{"TYPE":"`+getZonesTestType+`"}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, format := range []string{"js", "djs"} {
+		t.Run(format, func(t *testing.T) {
+			outputFile := t.TempDir() + "/zone.js"
+			if err := GetZone(GetZoneArgs{
+				ZoneNames:    []string{"example.com"},
+				OutputFormat: format,
+				OutputFile:   outputFile,
+				CredName:     "account",
+				CredsFile:    credsFile,
+			}); err != nil {
+				t.Fatal(err)
+			}
+			script, err := os.ReadFile(outputFile)
+			if err != nil {
+				t.Fatal(err)
+			}
+			conf, err := js.ExecuteJavascriptString(script, false, nil)
+			if err != nil {
+				t.Fatalf("generated file does not parse: %v\n%s", err, script)
+			}
+			domain := conf.Domains[0]
+			if domain.Metadata["cloudflare_manage_comments"] != "true" || domain.Metadata["cloudflare_manage_tags"] != "true" {
+				t.Errorf("comments and tags are not managed: %v", domain.Metadata)
+			}
+			record := domain.Records[0]
+			if record.Metadata["cloudflare_comment"] != "web server" || record.Metadata["cloudflare_tags"] != "env:prod,team:web" {
+				t.Errorf("wrong comment or tags: %v", record.Metadata)
+			}
+		})
 	}
 }
 
