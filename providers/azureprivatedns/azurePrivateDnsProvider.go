@@ -549,6 +549,7 @@ func (a *azurednsProvider) fetchRecordSets(zoneName string) ([]*adns.RecordSet, 
 					goto retry
 				}
 			}
+			return nil, err
 		}
 
 		records = append(records, nextResult.Value...)
