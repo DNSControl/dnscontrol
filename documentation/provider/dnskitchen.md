@@ -38,12 +38,17 @@ D("example.com", REGISTRAR(), SERVICE("dnskitchen"),
     TXT("@", "v=spf1 include:_spf.example.com ~all"),
     CAA("@", "issue", "letsencrypt.org"),
 END);
+
+D("example.net", REGISTRAR(), SERVICE("dnskitchen"),
+    ALIAS("@", "example.netlify.app."),
+    CNAME("www", "example.netlify.app."),
+END);
 ```
 {% endcode %}
 
 ## Activation
 
-Generate an API key on the [Kitchen Counter](https://dns.kitchen/countertop). The key can change every zone on the account.
+Create an API key on the [API keys](https://dns.kitchen/keys) page. A **Records** key limited to the zones you manage with DNSControl is all this provider needs.
 
 The provider does not create zones. Add a zone in DNS Kitchen before managing it with DNSControl.
 
@@ -51,7 +56,8 @@ The provider does not create zones. Add a zone in DNS Kitchen before managing it
 
 - DNS Kitchen manages the SOA record and the NS records at the zone apex (`ns1.dns.kitchen`, `ns2.dns.kitchen`, and `ns3.dns.kitchen`). DNSControl ignores them, so `NAMESERVER()` and `NAMESERVER_TTL()` are not needed.
 - DS records are supported for delegated subdomains only, and need NS records at the same name. The DS record for the zone itself belongs at your registrar. When DNSSEC is turned on, DNS Kitchen signs the zone.
-- Records of types DNSControl can't manage here (such as HINFO and RP) are left unchanged, and DNSControl prints a warning about each one.
+- `ALIAS` records at the zone apex are resolved by DNS Kitchen when the record is created, so the target must already have A or AAAA records. Anywhere else, DNSControl sends an `ALIAS` as a CNAME, so it can't share its name with other records.
+- Records of types DNSControl can't manage here (such as HINFO) are left unchanged, and DNSControl prints a warning about each one.
 - TXT records cannot contain double quotes.
 
 ## Feature Summary
@@ -68,5 +74,5 @@ The provider does not create zones. Add a zone in DNS Kitchen before managing it
   - [get-zones](../commands/get-zones.md): ✅
   - [AUTODNSSEC](../language-reference/domain-modifiers/AUTODNSSEC_ON.md): ❌
 - Supported Record Types
-  - [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [DNAME](../language-reference/domain-modifiers/DNAME.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [LOC](../language-reference/domain-modifiers/LOC.md) [MX](../language-reference/domain-modifiers/MX.md) [NAPTR](../language-reference/domain-modifiers/NAPTR.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [SMIMEA](../language-reference/domain-modifiers/SMIMEA.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SSHFP](../language-reference/domain-modifiers/SSHFP.md) [SVCB](../language-reference/domain-modifiers/SVCB.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
+  - [A](../language-reference/domain-modifiers/A.md) [AAAA](../language-reference/domain-modifiers/AAAA.md) [ALIAS](../language-reference/domain-modifiers/ALIAS.md) [CAA](../language-reference/domain-modifiers/CAA.md) [CNAME](../language-reference/domain-modifiers/CNAME.md) [DNAME](../language-reference/domain-modifiers/DNAME.md) [HTTPS](../language-reference/domain-modifiers/HTTPS.md) [LOC](../language-reference/domain-modifiers/LOC.md) [MX](../language-reference/domain-modifiers/MX.md) [NAPTR](../language-reference/domain-modifiers/NAPTR.md) [NS](../language-reference/domain-modifiers/NS.md) [PTR](../language-reference/domain-modifiers/PTR.md) [RP](../language-reference/domain-modifiers/RP.md) [SMIMEA](../language-reference/domain-modifiers/SMIMEA.md) [SRV](../language-reference/domain-modifiers/SRV.md) [SSHFP](../language-reference/domain-modifiers/SSHFP.md) [SVCB](../language-reference/domain-modifiers/SVCB.md) [TLSA](../language-reference/domain-modifiers/TLSA.md) [TXT](../language-reference/domain-modifiers/TXT.md)
 <!-- provider-features-end -->

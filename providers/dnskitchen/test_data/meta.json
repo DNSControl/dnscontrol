@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "recordings": [
+    {
+      "domain": "dnscontroltest-dnskitchen.com",
+      "to_rc": [
+        "toRC"
+      ],
+      "to_native": [
+        "toNative"
+      ]
+    }
+  ]
+}
