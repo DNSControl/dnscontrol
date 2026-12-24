@@ -1,6 +1,7 @@
 package diff2
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -519,5 +520,58 @@ func TestGetExternalDNSIgnoredRecords_PeriodFormatApex(t *testing.T) {
 		if found[key] {
 			t.Errorf("Record %q should NOT be ignored", key)
 		}
+	}
+}
+
+// TestGetExternalDNSIgnoredRecords_R53Alias tests the alias records that
+// external-dns creates on Route 53 when the target is a load balancer.
+func TestGetExternalDNSIgnoredRecords_R53Alias(t *testing.T) {
+	domain := "example.com"
+	heritage := "heritage=external-dns,external-dns/owner=default"
+	target := " lb-1234.us-east-1.elb.amazonaws.com. true Z35SXDOTRQ7X7K"
+
+	tests := []struct {
+		name      string
+		prefix    string
+		txtLabels []string
+		want      []string // Types of the alias records at "app" that are ignored.
+	}{
+		{"one TXT per type", "", []string{"a-app", "aaaa-app"}, []string{"A", "AAAA"}},
+		{"only A is managed", "", []string{"a-app"}, []string{"A"}},
+		{"only AAAA is managed", "", []string{"aaaa-app"}, []string{"AAAA"}},
+		{"cname prefix before v0.22", "", []string{"cname-app"}, []string{"A", "AAAA"}},
+		{"legacy format", "", []string{"app"}, []string{"A", "AAAA"}},
+		{"custom prefix", "extdns-", []string{"extdns-a-app"}, []string{"A"}},
+		{"custom prefix, period format", "extdns-", []string{"extdns-a.app"}, []string{"A"}},
+		{"another label is managed", "", []string{"a-other"}, nil},
+		{"another type is managed", "", []string{"txt-app"}, nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			existing := models.Records{
+				makeTestRecord("app", "R53_ALIAS", "A"+target, domain),
+				makeTestRecord("app", "R53_ALIAS", "AAAA"+target, domain),
+				// Not created by external-dns
+				makeTestRecord("static", "R53_ALIAS", "A"+target, domain),
+			}
+			for _, label := range tt.txtLabels {
+				existing = append(existing, makeTestRecord(label, "TXT", heritage, domain))
+			}
+
+			var got []string
+			for _, rec := range GetExternalDNSIgnoredRecords(existing, domain, tt.prefix) {
+				if rec.Type != "R53_ALIAS" {
+					continue
+				}
+				if rec.GetLabel() != "app" {
+					t.Errorf("Record %s:%s should NOT be ignored", rec.GetLabel(), rec.Type)
+				}
+				got = append(got, rec.AsR53ALIAS().AliasType)
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("Expected alias types %v to be ignored, got %v", tt.want, got)
+			}
+		})
 	}
 }
