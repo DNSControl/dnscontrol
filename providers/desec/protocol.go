@@ -107,6 +107,9 @@ func (c *desecProvider) fetchDomainIndex() (map[string]uint32, error) {
 	endpoint := "/domains/"
 	var domainIndex map[string]uint32
 	bodyString, resp, err := c.get(endpoint, "GET")
+	if resp == nil { // The request got no response.
+		return nil, fmt.Errorf("failed fetching domains: %w", err)
+	}
 	if resp.StatusCode == http.StatusBadRequest && resp.Header.Get("Link") != "" {
 		// pagination is required
 		links := convertLinks(resp.Header.Get("Link"))
@@ -188,6 +191,9 @@ func (c *desecProvider) getRecords(domain string) ([]resourceRecord, error) {
 	endpoint := "/domains/%s/rrsets/"
 	var rrsNew []resourceRecord
 	bodyString, resp, err := c.get(fmt.Sprintf(endpoint, domain), "GET")
+	if resp == nil { // The request got no response.
+		return rrsNew, fmt.Errorf("failed fetching records for domain %s (deSEC): %w", domain, err)
+	}
 	if resp.StatusCode == http.StatusBadRequest && resp.Header.Get("Link") != "" {
 		// pagination required
 		links := convertLinks(resp.Header.Get("Link"))
@@ -196,7 +202,7 @@ func (c *desecProvider) getRecords(domain string) ([]resourceRecord, error) {
 		for endpoint != "" {
 			bodyString, resp, err = c.get(endpoint, "GET")
 			if err != nil {
-				if resp.StatusCode == http.StatusNotFound {
+				if resp != nil && resp.StatusCode == http.StatusNotFound {
 					return rrsNew, nil
 				}
 				return rrsNew, fmt.Errorf("getRecords: failed fetching rrsets: %w", err)
