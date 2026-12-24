@@ -272,7 +272,7 @@ func (hp *hostingdeProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, 
 		}
 		zone.ZoneConfig.DNSSECMode = "automatic"
 		zoneChanged = true
-	} else if existingAutoDNSSecEnabled && !desiredAutoDNSSecEnabled {
+	} else if existingAutoDNSSecEnabled && dc.AutoDNSSEC == "off" {
 		currentDNSSecOptions, err := hp.getDNSSECOptions(zone.ZoneConfig.ID)
 		if err != nil {
 			return nil, 0, err
