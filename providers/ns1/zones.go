@@ -2,7 +2,6 @@ package ns1
 
 import (
 	"errors"
-	"net/http"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"gopkg.in/ns1/ns1-go.v2/rest"
@@ -14,7 +13,7 @@ func (n *nsone) ListZones() ([]string, error) {
 
 	for rtr := 0; ; rtr++ {
 		zs, httpResp, err := n.Zones.List()
-		if httpResp.StatusCode == http.StatusTooManyRequests && rtr < clientRetries {
+		if shouldRetry(httpResp, rtr) {
 			continue
 		}
 		if err != nil {
@@ -34,7 +33,7 @@ func (n *nsone) ListZones() ([]string, error) {
 func (n *nsone) GetZone(domain string) (*dns.Zone, error) {
 	for rtr := 0; ; rtr++ {
 		z, httpResp, err := n.Zones.Get(domain, true)
-		if httpResp.StatusCode == http.StatusTooManyRequests && rtr < clientRetries {
+		if shouldRetry(httpResp, rtr) {
 			continue
 		}
 		return z, err
@@ -52,7 +51,7 @@ func (n *nsone) EnsureZoneExists(dc *models.DomainConfig) error {
 			return nil
 		}
 		// too many requests - retry w/out waiting. We specified rate limit strategy creating the client
-		if httpResp.StatusCode == http.StatusTooManyRequests && rtr < clientRetries {
+		if shouldRetry(httpResp, rtr) {
 			continue
 		}
 		return err
