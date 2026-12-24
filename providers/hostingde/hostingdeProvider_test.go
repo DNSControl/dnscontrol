@@ -1,10 +1,36 @@
 package hostingde
 
 import (
+	"encoding/json"
+	"slices"
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 )
+
+// The documented form of default_ns has trailing dots. Both GetNameservers and
+// zone creation need the names without them.
+func TestInitializeDefaultNS(t *testing.T) {
+	hp := &hostingdeProvider{}
+	meta := json.RawMessage(`{"default_ns":["ns1.example.com.","ns2.example.com"]}`)
+	if err := hp.Initialize(map[string]string{"authToken": "test-token"}, meta, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{"ns1.example.com", "ns2.example.com"}
+	if !slices.Equal(hp.nameservers, want) {
+		t.Errorf("nameservers = %v, want %v", hp.nameservers, want)
+	}
+	if _, err := hp.GetNameservers("example.com"); err != nil {
+		t.Errorf("GetNameservers: %v", err)
+	}
+
+	for _, meta := range []string{`{"default_ns":[""]}`, `{"default_ns":["."]}`} {
+		if err := hp.Initialize(map[string]string{"authToken": "test-token"}, json.RawMessage(meta), nil); err == nil {
+			t.Errorf("Initialize(%s): want an error", meta)
+		}
+	}
+}
 
 // A zone without an SOA record in dnsconfig.js must not have its contact
 // address rewritten, so the placeholder has to carry an empty mailbox.
