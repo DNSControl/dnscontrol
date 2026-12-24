@@ -1926,6 +1926,8 @@ declare function IGNORE(labelSpec: string, typeSpec?: string, targetSpec?: strin
  *
  * For example, if external-dns creates an A record at `myapp.example.com`, it will also create a TXT record at `a-myapp.example.com` containing the heritage information.
  *
+ * On Route 53, external-dns creates alias records for AWS targets such as load balancers. DNSControl shows these as [`R53_ALIAS`](R53_ALIAS.md) records. They are ignored too, based on the type of the alias (`a-<name>` or `aaaa-<name>`). `cname-<name>`, used by external-dns versions before v0.22, is also recognized.
+ *
  * ## Usage
  *
  * ```javascript

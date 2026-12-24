@@ -211,13 +211,28 @@ func filterExternalDNSRecords(existing models.Records, domain string, customPref
 
 	var ignored models.Records
 	for _, rec := range existing {
-		key := rec.GetLabel() + ":" + rec.Type
-		if managedMap[key] {
+		if isManagedByExternalDNS(rec, managedMap) {
 			ignored = append(ignored, rec)
 		}
 	}
 
 	return ignored
+}
+
+// isManagedByExternalDNS reports whether rec is one of the records in managed,
+// which is keyed by "label:type" (see findExternalDNSManagedRecords).
+func isManagedByExternalDNS(rec *models.RecordConfig, managed map[string]bool) bool {
+	label := rec.GetLabel()
+	if rec.Type != "R53_ALIAS" {
+		return managed[label+":"+rec.Type]
+	}
+
+	// On Route 53, external-dns creates alias records for AWS targets such as
+	// load balancers. DNSControl calls those R53_ALIAS, but the ownership TXT
+	// record is named after the type of the alias ("a-", "aaaa-"). Before
+	// external-dns v0.22 an A alias had "cname-" instead, and in old versions
+	// that one TXT record also covered the AAAA alias next to it.
+	return managed[label+":"+rec.AsR53ALIAS().AliasType] || managed[label+":CNAME"]
 }
 
 // GetExternalDNSIgnoredRecords returns the records that should be ignored
