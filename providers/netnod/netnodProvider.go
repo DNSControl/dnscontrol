@@ -3,6 +3,7 @@ package netnod
 import (
 	"encoding/json"
 	"errors"
+	"sync"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
@@ -55,6 +56,11 @@ type netnodProvider struct {
 	AllowTransferKeys []string `json:"allow_transfer_keys"`
 
 	nameservers []*models.Nameserver
+
+	// deletedRRsets holds the record sets deleted by this process, so that a
+	// stale zone read doesn't bring them back. See rrsetKey for the key.
+	deletedRRsets   map[string]struct{}
+	deletedRRsetsMu sync.Mutex
 }
 
 // Initialize initializes a fresh provider instance.
