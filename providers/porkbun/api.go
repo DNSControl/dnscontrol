@@ -89,6 +89,8 @@ func (c *porkbunProvider) post(endpoint string, params requestParams) ([]byte, e
 		// retries faster than 1s.
 		WithBackoff(1200*time.Millisecond, 10*time.Second).
 		WithJitter(100 * time.Millisecond).
+		// Don't retry if there was no response. Porkbun may have made the change.
+		AbortIf(func(_ *http.Response, err error) bool { return err != nil }).
 		OnRetryScheduled(func(f failsafe.ExecutionScheduledEvent[*http.Response]) {
 			printer.Debugf("Porkbun API response code %d, waiting for %s until next attempt\n", f.LastResult().StatusCode, f.Delay)
 		})
