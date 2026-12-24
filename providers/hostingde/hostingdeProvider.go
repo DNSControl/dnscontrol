@@ -77,6 +77,13 @@ func (hp *hostingdeProvider) Initialize(m map[string]string, providermeta json.R
 		}
 
 		if len(pm.DefaultNS) > 0 {
+			// hosting.de names have no trailing dot, but default_ns is documented with one.
+			for i, ns := range pm.DefaultNS {
+				pm.DefaultNS[i] = strings.TrimSuffix(ns, ".")
+				if pm.DefaultNS[i] == "" {
+					return errors.New("hosting.de: default_ns must not contain an empty name")
+				}
+			}
 			hp.nameservers = pm.DefaultNS
 		}
 	}
