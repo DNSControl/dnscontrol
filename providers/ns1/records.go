@@ -3,7 +3,6 @@ package ns1
 import (
 	"errors"
 	"fmt"
-	"net/http"
 	"strconv"
 	"strings"
 
@@ -95,7 +94,7 @@ func (n *nsone) GetZoneRecordsCorrections(dc *models.DomainConfig, existingRecor
 func (n *nsone) add(recs models.Records, domain string) error {
 	for rtr := 0; ; rtr++ {
 		httpResp, err := n.Records.Create(buildRecord(recs, domain, ""))
-		if httpResp.StatusCode == http.StatusTooManyRequests && rtr < clientRetries {
+		if shouldRetry(httpResp, rtr) {
 			continue
 		}
 		return err
@@ -105,7 +104,7 @@ func (n *nsone) add(recs models.Records, domain string) error {
 func (n *nsone) remove(key models.RecordKey, domain string) error {
 	for rtr := 0; ; rtr++ {
 		httpResp, err := n.Records.Delete(domain, key.NameFQDN, key.Type)
-		if httpResp.StatusCode == http.StatusTooManyRequests && rtr < clientRetries {
+		if shouldRetry(httpResp, rtr) {
 			continue
 		}
 		return err
@@ -115,7 +114,7 @@ func (n *nsone) remove(key models.RecordKey, domain string) error {
 func (n *nsone) modify(recs models.Records, domain string) error {
 	for rtr := 0; ; rtr++ {
 		httpResp, err := n.Records.Update(buildRecord(recs, domain, ""))
-		if httpResp.StatusCode == http.StatusTooManyRequests && rtr < clientRetries {
+		if shouldRetry(httpResp, rtr) {
 			continue
 		}
 		return err
