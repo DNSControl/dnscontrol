@@ -702,3 +702,21 @@ func TestBuildCorrection(t *testing.T) {
 		})
 	}
 }
+
+func TestInitializeDefaultNS(t *testing.T) {
+	c := &axfrddnsProvider{}
+	err := c.Initialize(map[string]string{}, []byte(`{"default_ns":["ns1.example.com."]}`), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.master != "ns1.example.com:53" {
+		t.Errorf("master = %q, want %q", c.master, "ns1.example.com:53")
+	}
+
+	for _, metadata := range []string{`{"default_ns":["ns1.example.com"]}`, `{"default_ns":[""]}`} {
+		err := (&axfrddnsProvider{}).Initialize(map[string]string{}, []byte(metadata), nil)
+		if err == nil || !strings.Contains(err.Error(), "must end with a (.)") {
+			t.Errorf("%s: err = %v, want a trailing dot error", metadata, err)
+		}
+	}
+}
