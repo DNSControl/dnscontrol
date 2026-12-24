@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
+	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 )
 
 func TestToRCNames(t *testing.T) {
@@ -65,5 +66,76 @@ func TestALIASAndRPRoundTrip(t *testing.T) {
 				t.Errorf("toNative data = %q, want %q", req.Data, tt.wantData)
 			}
 		})
+	}
+}
+
+func TestIsManagedType(t *testing.T) {
+	def, ok := providers.GetDefinition("DNSKITCHEN")
+	if !ok {
+		t.Fatal("DNSKITCHEN is not registered")
+	}
+	tests := map[string]bool{
+		"A": true, "CNAME": true, "NS": true, "ALIAS": true, "RP": true, "TLSA": true, "DS": true,
+		"SOA": false, "DNSKEY": false, "SPF": false, "NOTATYPE": false,
+	}
+	for rtype, want := range tests {
+		if got := isManagedType(def, rtype); got != want {
+			t.Errorf("isManagedType(%s) = %v, want %v", rtype, got, want)
+		}
+	}
+}
+
+func mustRC(t *testing.T, dc *models.DomainConfig, name, rtype, data string) *models.RecordConfig {
+	t.Helper()
+	rc, err := toRC(dc, apiRecord{ID: "1", Name: name, TTL: 300, Type: rtype, Data: data})
+	if err != nil {
+		t.Fatalf("toRC(%s %s %q): %v", name, rtype, data, err)
+	}
+	return rc
+}
+
+func TestAuditALIAS(t *testing.T) {
+	dc := models.MustNewDomainConfig("example.com")
+	p := &dnskitchenProvider{}
+	tests := []struct {
+		name    string
+		records models.Records
+		want    int
+	}{
+		{"apex alone", models.Records{mustRC(t, dc, "@", "ALIAS", "target.example.net.")}, 0},
+		{"apex beside MX", models.Records{mustRC(t, dc, "@", "ALIAS", "target.example.net."), mustRC(t, dc, "@", "MX", "10 mx.example.net.")}, 0},
+		{"www alone", models.Records{mustRC(t, dc, "www", "ALIAS", "target.example.net."), mustRC(t, dc, "@", "A", "192.0.2.1")}, 0},
+		{"www beside TXT", models.Records{mustRC(t, dc, "www", "ALIAS", "target.example.net."), mustRC(t, dc, "www", "TXT", "hello")}, 1},
+		{"two at www", models.Records{mustRC(t, dc, "www", "ALIAS", "a.example.net."), mustRC(t, dc, "www", "ALIAS", "b.example.net.")}, 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := len(p.AuditRecords(tt.records)); got != tt.want {
+				t.Errorf("AuditRecords gave %d errors, want %d", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestALIASBelowApexBecomesCNAME(t *testing.T) {
+	dc := models.MustNewDomainConfig("example.com")
+	dc.Records = models.Records{
+		mustRC(t, dc, "@", "ALIAS", "target.example.net."),
+		mustRC(t, dc, "www", "ALIAS", "target.example.net."),
+	}
+	existing := models.Records{
+		mustRC(t, dc, "@", "ALIAS", "target.example.net."),
+		mustRC(t, dc, "www", "CNAME", "target.example.net."),
+	}
+	p := &dnskitchenProvider{}
+	corrections, count, err := p.GetZoneRecordsCorrections(dc, existing)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if count != 0 || len(corrections) != 0 {
+		t.Errorf("got %d changes and %d corrections, want none", count, len(corrections))
+	}
+	if dc.Records[0].Type != "ALIAS" || dc.Records[1].Type != "CNAME" {
+		t.Errorf("types are %s and %s, want ALIAS and CNAME", dc.Records[0].Type, dc.Records[1].Type)
 	}
 }

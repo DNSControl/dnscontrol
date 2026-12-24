@@ -2605,12 +2605,32 @@
       "name": "test.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
       "class": "IN",
+      "type": "CNAME",
+      "data": "foo.com."
+    }
+  },
+  {
+    "index": 262,
+    "value": {
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "class": "IN",
+      "type": "CNAME",
+      "data": "foo2.com."
+    }
+  },
+  {
+    "index": 263,
+    "value": {
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "class": "IN",
       "type": "DNAME",
       "data": "example.com."
     }
   },
   {
-    "index": 262,
+    "index": 264,
     "value": {
       "name": "test.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2620,7 +2640,7 @@
     }
   },
   {
-    "index": 263,
+    "index": 265,
     "value": {
       "name": "test.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2630,7 +2650,7 @@
     }
   },
   {
-    "index": 264,
+    "index": 266,
     "value": {
       "name": "test.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2640,7 +2660,7 @@
     }
   },
   {
-    "index": 265,
+    "index": 267,
     "value": {
       "name": "test.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2650,7 +2670,7 @@
     }
   },
   {
-    "index": 266,
+    "index": 268,
     "value": {
       "name": "test.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2660,7 +2680,7 @@
     }
   },
   {
-    "index": 267,
+    "index": 269,
     "value": {
       "name": "test.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2670,7 +2690,7 @@
     }
   },
   {
-    "index": 268,
+    "index": 270,
     "value": {
       "name": "test.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2680,7 +2700,7 @@
     }
   },
   {
-    "index": 269,
+    "index": 271,
     "value": {
       "name": "test.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2690,7 +2710,7 @@
     }
   },
   {
-    "index": 270,
+    "index": 272,
     "value": {
       "name": "test.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2700,7 +2720,7 @@
     }
   },
   {
-    "index": 271,
+    "index": 273,
     "value": {
       "name": "test.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2710,30 +2730,10 @@
     }
   },
   {
-    "index": 272,
-    "value": {
-      "name": "testa.dnscontroltest-dnskitchen.com.",
-      "ttl": 300,
-      "class": "IN",
-      "type": "A",
-      "data": "1.1.1.1"
-    }
-  },
-  {
-    "index": 273,
-    "value": {
-      "name": "testa.dnscontroltest-dnskitchen.com.",
-      "ttl": 300,
-      "class": "IN",
-      "type": "A",
-      "data": "3.3.3.3"
-    }
-  },
-  {
     "index": 274,
     "value": {
       "name": "testa.dnscontroltest-dnskitchen.com.",
-      "ttl": 333,
+      "ttl": 300,
       "class": "IN",
       "type": "A",
       "data": "1.1.1.1"
@@ -2743,6 +2743,26 @@
     "index": 275,
     "value": {
       "name": "testa.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "class": "IN",
+      "type": "A",
+      "data": "3.3.3.3"
+    }
+  },
+  {
+    "index": 276,
+    "value": {
+      "name": "testa.dnscontroltest-dnskitchen.com.",
+      "ttl": 333,
+      "class": "IN",
+      "type": "A",
+      "data": "1.1.1.1"
+    }
+  },
+  {
+    "index": 277,
+    "value": {
+      "name": "testa.dnscontroltest-dnskitchen.com.",
       "ttl": 999,
       "class": "IN",
       "type": "A",
@@ -2750,7 +2770,7 @@
     }
   },
   {
-    "index": 276,
+    "index": 278,
     "value": {
       "name": "testaaaa.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2760,7 +2780,7 @@
     }
   },
   {
-    "index": 277,
+    "index": 279,
     "value": {
       "name": "testaaaa.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2770,7 +2790,7 @@
     }
   },
   {
-    "index": 278,
+    "index": 280,
     "value": {
       "name": "testcname.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2780,7 +2800,7 @@
     }
   },
   {
-    "index": 279,
+    "index": 281,
     "value": {
       "name": "testcname.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2790,7 +2810,7 @@
     }
   },
   {
-    "index": 280,
+    "index": 282,
     "value": {
       "name": "testcname.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2800,7 +2820,7 @@
     }
   },
   {
-    "index": 281,
+    "index": 283,
     "value": {
       "name": "testdefined.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2810,7 +2830,7 @@
     }
   },
   {
-    "index": 282,
+    "index": 284,
     "value": {
       "name": "testdefined.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2820,7 +2840,7 @@
     }
   },
   {
-    "index": 283,
+    "index": 285,
     "value": {
       "name": "testignore.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2830,7 +2850,7 @@
     }
   },
   {
-    "index": 284,
+    "index": 286,
     "value": {
       "name": "testmx.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2840,7 +2860,7 @@
     }
   },
   {
-    "index": 285,
+    "index": 287,
     "value": {
       "name": "testmx.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2850,7 +2870,7 @@
     }
   },
   {
-    "index": 286,
+    "index": 288,
     "value": {
       "name": "testmx.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2860,7 +2880,7 @@
     }
   },
   {
-    "index": 287,
+    "index": 289,
     "value": {
       "name": "testmx.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2870,7 +2890,7 @@
     }
   },
   {
-    "index": 288,
+    "index": 290,
     "value": {
       "name": "testtxt.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2880,7 +2900,7 @@
     }
   },
   {
-    "index": 289,
+    "index": 291,
     "value": {
       "name": "testtxt.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2890,7 +2910,7 @@
     }
   },
   {
-    "index": 290,
+    "index": 292,
     "value": {
       "name": "www.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -2900,33 +2920,13 @@
     }
   },
   {
-    "index": 291,
-    "value": {
-      "name": "www.dnscontroltest-dnskitchen.com.",
-      "ttl": 300,
-      "class": "IN",
-      "type": "A",
-      "data": "1.2.3.4"
-    }
-  },
-  {
-    "index": 292,
-    "value": {
-      "name": "www.dnscontroltest-dnskitchen.com.",
-      "ttl": 300,
-      "class": "IN",
-      "type": "A",
-      "data": "1.2.3.8"
-    }
-  },
-  {
     "index": 293,
     "value": {
       "name": "www.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
       "class": "IN",
       "type": "A",
-      "data": "1.2.3.9"
+      "data": "1.2.3.4"
     }
   },
   {
@@ -2936,7 +2936,7 @@
       "ttl": 300,
       "class": "IN",
       "type": "A",
-      "data": "2.2.2.2"
+      "data": "1.2.3.8"
     }
   },
   {
@@ -2946,7 +2946,7 @@
       "ttl": 300,
       "class": "IN",
       "type": "A",
-      "data": "3.3.3.3"
+      "data": "1.2.3.9"
     }
   },
   {
@@ -2956,7 +2956,7 @@
       "ttl": 300,
       "class": "IN",
       "type": "A",
-      "data": "5.4.5.4"
+      "data": "2.2.2.2"
     }
   },
   {
@@ -2966,24 +2966,24 @@
       "ttl": 300,
       "class": "IN",
       "type": "A",
-      "data": "5.6.7.8"
+      "data": "3.3.3.3"
     }
   },
   {
     "index": 298,
     "value": {
       "name": "www.dnscontroltest-dnskitchen.com.",
-      "ttl": 400,
+      "ttl": 300,
       "class": "IN",
       "type": "A",
-      "data": "2.2.2.2"
+      "data": "5.4.5.4"
     }
   },
   {
     "index": 299,
     "value": {
       "name": "www.dnscontroltest-dnskitchen.com.",
-      "ttl": 400,
+      "ttl": 300,
       "class": "IN",
       "type": "A",
       "data": "5.6.7.8"
@@ -2993,6 +2993,26 @@
     "index": 300,
     "value": {
       "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 400,
+      "class": "IN",
+      "type": "A",
+      "data": "2.2.2.2"
+    }
+  },
+  {
+    "index": 301,
+    "value": {
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 400,
+      "class": "IN",
+      "type": "A",
+      "data": "5.6.7.8"
+    }
+  },
+  {
+    "index": 302,
+    "value": {
+      "name": "www.dnscontroltest-dnskitchen.com.",
       "ttl": 700,
       "class": "IN",
       "type": "A",
@@ -3000,7 +3020,7 @@
     }
   },
   {
-    "index": 301,
+    "index": 303,
     "value": {
       "name": "www.dnscontroltest-dnskitchen.com.",
       "ttl": 700,
@@ -3010,7 +3030,7 @@
     }
   },
   {
-    "index": 302,
+    "index": 304,
     "value": {
       "name": "xn--fiq228c.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -3020,7 +3040,7 @@
     }
   },
   {
-    "index": 303,
+    "index": 305,
     "value": {
       "name": "xn--ndaaa.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -3030,7 +3050,7 @@
     }
   },
   {
-    "index": 304,
+    "index": 306,
     "value": {
       "name": "xn--ndaaa.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -3040,7 +3060,7 @@
     }
   },
   {
-    "index": 305,
+    "index": 307,
     "value": {
       "name": "xn--o-0gab.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -3050,7 +3070,7 @@
     }
   },
   {
-    "index": 306,
+    "index": 308,
     "value": {
       "name": "zzz.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -3060,7 +3080,7 @@
     }
   },
   {
-    "index": 307,
+    "index": 309,
     "value": {
       "name": "zzz.dnscontroltest-dnskitchen.com.",
       "ttl": 300,
@@ -3070,7 +3090,7 @@
     }
   },
   {
-    "index": 308,
+    "index": 310,
     "value": {
       "name": "zzz.dnscontroltest-dnskitchen.com.",
       "ttl": 300,

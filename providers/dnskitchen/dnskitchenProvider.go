@@ -19,12 +19,6 @@ var defaultNameservers = []string{
 	"ns3.dns.kitchen",
 }
 
-var managedTypes = map[string]bool{
-	"A": true, "AAAA": true, "CAA": true, "CNAME": true, "MX": true, "NS": true, "SRV": true, "TXT": true,
-	"ALIAS": true, "DNAME": true, "DS": true, "HTTPS": true, "LOC": true, "NAPTR": true, "PTR": true, "RP": true,
-	"SMIMEA": true, "SSHFP": true, "SVCB": true, "TLSA": true,
-}
-
 type dnskitchenProvider struct {
 	client   *apiClient
 	observer providers.ConversionObserver
@@ -107,9 +101,10 @@ func (p *dnskitchenProvider) GetZoneRecords(dc *models.DomainConfig) (models.Rec
 		return nil, err
 	}
 
+	def, _ := providers.GetDefinition("DNSKITCHEN")
 	out := make(models.Records, 0, len(records))
 	for _, r := range records {
-		if !managedTypes[strings.ToUpper(r.Type)] {
+		if !isManagedType(def, strings.ToUpper(r.Type)) {
 			printer.Warnf("DNS Kitchen: leaving the %s record at %s alone, because DNSControl can't manage that type here.\n", r.Type, r.Name)
 			continue
 		}
@@ -179,6 +174,13 @@ func originalID(rc *models.RecordConfig) string {
 	return ""
 }
 
+func isManagedType(def *providers.Definition, rtype string) bool {
+	if rtype == "DS" {
+		return def.CanUseDSForChildren != nil && def.CanUseDSForChildren.HasFeature
+	}
+	return def.RecordTypeSupport(rtype).HasFeature
+}
+
 func isApexNS(dc *models.DomainConfig, rc *models.RecordConfig) bool {
 	return rc.Type == "NS" && rc.GetLabelFQDN() == dc.Name
 }
@@ -191,6 +193,9 @@ func recordSignature(rc *models.RecordConfig) string {
 func (p *dnskitchenProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, existing models.Records) ([]*models.Correction, int, error) {
 	desired := make(models.Records, 0, len(dc.Records))
 	for _, rc := range dc.Records {
+		if rc.Type == "ALIAS" && rc.GetLabel() != "@" {
+			rc.ChangeTypeToCNAME(dc, rc.AsALIAS().Target)
+		}
 		if !isApexNS(dc, rc) {
 			desired = append(desired, rc)
 		}

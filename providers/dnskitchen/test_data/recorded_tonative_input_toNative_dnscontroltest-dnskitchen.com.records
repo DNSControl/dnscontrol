@@ -258,51 +258,53 @@
 258	pager101-rec0098 300 IN A 1.2.3.4
 259	pager101-rec0099 300 IN A 1.2.3.4
 260	pager101-rec0100 300 IN A 1.2.3.4
-261	test 300 IN DNAME example.com.
-262	test 300 IN DNAME example.net.
-263	test 300 IN NAPTR 100 10 "U" "E2U+sip" "!^.*$!sip:customer-service@example.com!" .
-264	test 300 IN NAPTR 102 10 "U" "E2U+email" "!^.*$!mailto:information@example.com!" .
-265	test 300 IN NAPTR 103 10 "U" "E2U+email" "!^.*$!mailto:information@example.com!" .
-266	test 300 IN NAPTR 103 20 "A" "E2U+email" "!^.*$!mailto:information@example.com!" .
-267	test 300 IN NAPTR 103 20 "A" "E2U+sip" "!^.*$!mailto:information@example.com!" .
-268	test 300 IN NAPTR 103 20 "A" "E2U+sip" "!^.*$!sip:customer-service@example.com!" .
-269	test 300 IN NAPTR 103 20 "A" "E2U+sip" "" example.foo.com.
-270	test 300 IN NAPTR 103 20 "A" "E2U+sip" "" example2.foo.com.
-271	test 300 IN NAPTR 103 20 "U" "E2U+email" "!^.*$!mailto:information@example.com!" .
-272	testa 300 IN A 1.1.1.1
-273	testa 300 IN A 3.3.3.3
-274	testa 333 IN A 1.1.1.1
-275	testa 999 IN A 1.1.1.1
-276	testaaaa 300 IN AAAA 2607:f8b0:4006:820::2006
-277	testaaaa 300 IN AAAA 2607:f8b0:4006:820::2013
-278	testcname 300 IN CNAME foo.dnscontroltest-dnskitchen.com.
-279	testcname 300 IN CNAME www.google.com.
-280	testcname 300 IN CNAME www.yahoo.com.
-281	testdefined 300 IN A 2.2.2.2
-282	testdefined 300 IN A 9.9.9.9
-283	testignore 300 IN A 8.8.8.8
-284	testmx 300 IN MX 5 bar.com.
-285	testmx 300 IN MX 5 foo.com.
-286	testmx 300 IN MX 50 bar.com.
-287	testmx 300 IN MX 50 foo.com.
-288	testtxt 300 IN TXT "changed"
-289	testtxt 300 IN TXT "simple"
-290	www 300 IN A 1.1.1.1
-291	www 300 IN A 1.2.3.4
-292	www 300 IN A 1.2.3.8
-293	www 300 IN A 1.2.3.9
-294	www 300 IN A 2.2.2.2
-295	www 300 IN A 3.3.3.3
-296	www 300 IN A 5.4.5.4
-297	www 300 IN A 5.6.7.8
-298	www 400 IN A 2.2.2.2
-299	www 400 IN A 5.6.7.8
-300	www 700 IN A 1.2.3.4
-301	www 700 IN A 5.6.7.8
-302	xn--fiq228c 300 IN A 1.2.3.4
-303	xn--ndaaa 300 IN A 1.2.3.4
-304	xn--ndaaa 300 IN A 2.2.2.2
-305	xn--o-0gab 300 IN CNAME xn--ndaaa.xn--vhquv.
-306	zzz 300 IN A 3.3.3.3
-307	zzz 300 IN A 4.4.4.4
-308	zzz 300 IN AAAA 2003:dd:d7ff::fe71:cccc
+261	test 300 IN CNAME foo.com.
+262	test 300 IN CNAME foo2.com.
+263	test 300 IN DNAME example.com.
+264	test 300 IN DNAME example.net.
+265	test 300 IN NAPTR 100 10 "U" "E2U+sip" "!^.*$!sip:customer-service@example.com!" .
+266	test 300 IN NAPTR 102 10 "U" "E2U+email" "!^.*$!mailto:information@example.com!" .
+267	test 300 IN NAPTR 103 10 "U" "E2U+email" "!^.*$!mailto:information@example.com!" .
+268	test 300 IN NAPTR 103 20 "A" "E2U+email" "!^.*$!mailto:information@example.com!" .
+269	test 300 IN NAPTR 103 20 "A" "E2U+sip" "!^.*$!mailto:information@example.com!" .
+270	test 300 IN NAPTR 103 20 "A" "E2U+sip" "!^.*$!sip:customer-service@example.com!" .
+271	test 300 IN NAPTR 103 20 "A" "E2U+sip" "" example.foo.com.
+272	test 300 IN NAPTR 103 20 "A" "E2U+sip" "" example2.foo.com.
+273	test 300 IN NAPTR 103 20 "U" "E2U+email" "!^.*$!mailto:information@example.com!" .
+274	testa 300 IN A 1.1.1.1
+275	testa 300 IN A 3.3.3.3
+276	testa 333 IN A 1.1.1.1
+277	testa 999 IN A 1.1.1.1
+278	testaaaa 300 IN AAAA 2607:f8b0:4006:820::2006
+279	testaaaa 300 IN AAAA 2607:f8b0:4006:820::2013
+280	testcname 300 IN CNAME foo.dnscontroltest-dnskitchen.com.
+281	testcname 300 IN CNAME www.google.com.
+282	testcname 300 IN CNAME www.yahoo.com.
+283	testdefined 300 IN A 2.2.2.2
+284	testdefined 300 IN A 9.9.9.9
+285	testignore 300 IN A 8.8.8.8
+286	testmx 300 IN MX 5 bar.com.
+287	testmx 300 IN MX 5 foo.com.
+288	testmx 300 IN MX 50 bar.com.
+289	testmx 300 IN MX 50 foo.com.
+290	testtxt 300 IN TXT "changed"
+291	testtxt 300 IN TXT "simple"
+292	www 300 IN A 1.1.1.1
+293	www 300 IN A 1.2.3.4
+294	www 300 IN A 1.2.3.8
+295	www 300 IN A 1.2.3.9
+296	www 300 IN A 2.2.2.2
+297	www 300 IN A 3.3.3.3
+298	www 300 IN A 5.4.5.4
+299	www 300 IN A 5.6.7.8
+300	www 400 IN A 2.2.2.2
+301	www 400 IN A 5.6.7.8
+302	www 700 IN A 1.2.3.4
+303	www 700 IN A 5.6.7.8
+304	xn--fiq228c 300 IN A 1.2.3.4
+305	xn--ndaaa 300 IN A 1.2.3.4
+306	xn--ndaaa 300 IN A 2.2.2.2
+307	xn--o-0gab 300 IN CNAME xn--ndaaa.xn--vhquv.
+308	zzz 300 IN A 3.3.3.3
+309	zzz 300 IN A 4.4.4.4
+310	zzz 300 IN AAAA 2003:dd:d7ff::fe71:cccc

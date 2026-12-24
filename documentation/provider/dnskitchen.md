@@ -56,7 +56,7 @@ The provider does not create zones. Add a zone in DNS Kitchen before managing it
 
 - DNS Kitchen manages the SOA record and the NS records at the zone apex (`ns1.dns.kitchen`, `ns2.dns.kitchen`, and `ns3.dns.kitchen`). DNSControl ignores them, so `NAMESERVER()` and `NAMESERVER_TTL()` are not needed.
 - DS records are supported for delegated subdomains only, and need NS records at the same name. The DS record for the zone itself belongs at your registrar. When DNSSEC is turned on, DNS Kitchen signs the zone.
-- `ALIAS` records are supported at the zone apex only. DNS Kitchen resolves the target when the record is created, so the target must already have A or AAAA records.
+- `ALIAS` records at the zone apex are resolved by DNS Kitchen when the record is created, so the target must already have A or AAAA records. Anywhere else, DNSControl sends an `ALIAS` as a CNAME, so it can't share its name with other records.
 - Records of types DNSControl can't manage here (such as HINFO) are left unchanged, and DNSControl prints a warning about each one.
 - TXT records cannot contain double quotes.
 
