@@ -28,8 +28,6 @@ type azurednsProvider struct {
 	zones          map[string]*adns.PrivateZone
 	resourceGroup  *string
 	subscriptionID *string
-	rawRecords     map[string][]*adns.RecordSet
-	zoneName       map[string]string
 }
 
 func (a *azurednsProvider) SetConversionObserver(observer providers.ConversionObserver) {
@@ -80,8 +78,6 @@ func (a *azurednsProvider) Initialize(m map[string]string, _ json.RawMessage, op
 		recordsClient:  recordsClient,
 		resourceGroup:  new(rg),
 		subscriptionID: new(subID),
-		rawRecords:     map[string][]*adns.RecordSet{},
-		zoneName:       map[string]string{},
 	}
 	if err := a.getZones(); err != nil {
 		return err
@@ -234,9 +230,6 @@ func (a *azurednsProvider) getExistingRecords(dc *models.DomainConfig) (models.R
 		providers.EndToRC(a.observer, "nativeToRecords", before, set, records, nil)
 		existingRecords = append(existingRecords, records...)
 	}
-
-	a.rawRecords[domain] = rawRecords
-	a.zoneName[domain] = zoneName
 
 	return existingRecords, rawRecords, zoneName, nil
 }
