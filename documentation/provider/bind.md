@@ -128,7 +128,7 @@ Compatibility notes:
 
 # FYI: get-zones
 
-The DNSControl `get-zones all` subcommand scans the directory for any files named `*.zone` and assumes they are zone files.
+The DNSControl `get-zones all` subcommand scans the directory for any files named `*.zone` and assumes they are zone files. It also finds RFC 2317 zones such as `0/26.2.0.192.in-addr.arpa`, which are stored in subdirectories.
 
 ```shell
 dnscontrol get-zones --format=nameonly - BIND all

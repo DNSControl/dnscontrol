@@ -106,7 +106,8 @@ func validateDirName(dir, format string) error {
 }
 
 // extractZonesFromFilenames extracts the zone names from a list of filenames
-// based on the format string used to create the files. It is mathematically
+// based on the format string used to create the files. The filenames are
+// slash-separated and relative to the zone directory. It is mathematically
 // impossible to do this correctly for all format strings, but typical format
 // strings are supported.
 func extractZonesFromFilenames(format string, names []string) []string {
@@ -120,10 +121,8 @@ func extractZonesFromFilenames(format string, names []string) []string {
 	}
 	re := regexp.MustCompile(extractor)
 
-	//
 	for _, n := range names {
-		_, file := filepath.Split(n)
-		l := re.FindStringSubmatch(file)
+		l := re.FindStringSubmatch(n)
 		// l[1:] is a list of matches and null strings.  Pick the first non-null string.
 		if len(l) > 1 {
 			for _, s := range l[1:] {
