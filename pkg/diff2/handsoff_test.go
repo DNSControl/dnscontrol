@@ -484,3 +484,21 @@ func Test_ignore_external_dns_conflict(t *testing.T) {
 		t.Errorf("Expected exactly 1 myapp A record in result, got %d", myappCount)
 	}
 }
+
+// A record that IGNORE_EXTERNAL_DNS keeps, and IGNORE() or NO_PURGE too, is kept once.
+func Test_ignore_external_dns_keeps_once(t *testing.T) {
+	existing, err := parseZoneContents(`
+@    IN NS  ns1.example.net.
+@    IN TXT "heritage=external-dns,external-dns/owner=k8s"
+`, models.MustNewDomainConfig("f.com"), "no_file_name")
+	testifyrequire.NoError(t, err)
+
+	ignoreNS := []*models.UnmanagedConfig{{LabelPattern: "@", RTypePattern: "NS"}}
+	result, _, err := handsoff("f.com", existing, nil, nil, ignoreNS, false, false, true, "")
+	testifyrequire.NoError(t, err)
+	testifyrequire.Equal(t, showRecs(existing), showRecs(result))
+
+	result, _, err = handsoff("f.com", existing, nil, nil, nil, false, true, true, "")
+	testifyrequire.NoError(t, err)
+	testifyrequire.Equal(t, showRecs(existing), showRecs(result))
+}
