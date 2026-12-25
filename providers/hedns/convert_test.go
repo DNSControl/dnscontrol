@@ -5,6 +5,7 @@ import (
 
 	dnsv2 "codeberg.org/miekg/dns"
 	"github.com/DNSControl/dnscontrol/v5/models"
+	"github.com/DNSControl/dnscontrol/v5/pkg/privatetypes"
 )
 
 func TestRecordToRCUsesV3RecordConfig(t *testing.T) {
@@ -17,6 +18,7 @@ func TestRecordToRCUsesV3RecordConfig(t *testing.T) {
 		{"A", Record{Name: "www.example.com", Type: "A", Data: "192.0.2.1", TTL: 300}, dc.MustNewRecordConfig("www", 300, dnsv2.TypeA, "192.0.2.1")},
 		{"MX", Record{Name: "www.example.com", Type: "MX", Data: "mail.example.net", TTL: 300, Priority: 10}, dc.MustNewRecordConfig("www", 300, dnsv2.TypeMX, uint16(10), "mail.example.net.")},
 		{"SRV", Record{Name: "www.example.com", Type: "SRV", Data: "2 443 service.example.net.", TTL: 300, Priority: 1}, dc.MustNewRecordConfig("www", 300, dnsv2.TypeSRV, uint16(1), uint16(2), uint16(443), "service.example.net.")},
+		{"ALIAS without a dot", Record{Name: "example.com", Type: "ALIAS", Data: "target.example.net", TTL: 300}, dc.MustNewRecordConfig("@", 300, privatetypes.TypeALIAS, "target.example.net.")},
 		{"SPF becomes TXT", Record{Name: "www.example.com", Type: "SPF", Data: `"v=spf1 -all"`, TTL: 300}, dc.MustNewRecordConfig("www", 300, dnsv2.TypeTXT, "v=spf1 -all")},
 	}
 

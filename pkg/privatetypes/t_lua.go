@@ -9,7 +9,6 @@ import (
 	dnsv2 "codeberg.org/miekg/dns"
 	dnsutilv2 "codeberg.org/miekg/dns/dnsutil"
 	"github.com/DNSControl/dnscontrol/v5/pkg/mustbe"
-	"github.com/DNSControl/dnscontrol/v5/pkg/nrc"
 	privatetypesrdata "github.com/DNSControl/dnscontrol/v5/pkg/privatetypes/rdata"
 )
 
@@ -60,7 +59,8 @@ func (rr *LUA) Parse(tokens []string, s string) error {
 	if len(args) != 2 {
 		return fmt.Errorf("LUA requires exactly 2 arguments, got %d: %v", len(args), args)
 	}
-	targetHost0, err := mustbe.RRType("", nrc.Flags{}, args[0])
+	origin, isEnabled := parseOrigin(s)
+	targetHost0, err := mustbe.RRType(origin, isEnabled, args[0])
 	if err != nil {
 		return err
 	}
