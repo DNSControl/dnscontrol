@@ -118,7 +118,7 @@ func (c *gcoreProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records,
 // EnsureZoneExists creates a zone if it does not exist.
 func (c *gcoreProvider) EnsureZoneExists(dc *models.DomainConfig) error {
 	domain := dc.Name
-	zones, err := c.provider.Zones(c.ctx)
+	zones, err := c.provider.AllZones(c.ctx, nil)
 	if err != nil {
 		return err
 	}
@@ -243,7 +243,7 @@ func (c *gcoreProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, exist
 
 // ListZones return all the zones in the account.
 func (c *gcoreProvider) ListZones() ([]string, error) {
-	zones, err := c.provider.Zones(c.ctx)
+	zones, err := c.provider.AllZones(c.ctx, nil)
 	if err != nil {
 		return nil, err
 	}
