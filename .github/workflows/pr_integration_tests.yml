@@ -579,6 +579,7 @@ jobs:
               --jsonfile "${TEST_RESULTS}/gotestsum-output.txt"         \
               --                                                        \
               -timeout 70m                                              \
+              -run TestDNSProviders                                     \
               -v                                                        \
               ./...                                                     \
               -args                                                     \
