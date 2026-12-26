@@ -549,7 +549,7 @@ jobs:
 
           # BUDGET: once this much time has elapsed, no new testgroups are
           # started. The testgroup in progress is allowed to finish.
-          BUDGET=4m30s
+          BUDGET=3m30s
           if [[ "$TEST_TYPE" == "long" ]]; then
             BUDGET=30m
           fi
