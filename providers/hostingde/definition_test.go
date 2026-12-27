@@ -10,7 +10,7 @@ import (
 
 func TestDefinitionInitializesSeparateRolesAndMetadata(t *testing.T) {
 	config := map[string]string{"authToken": "test-token", "ownerAccountId": "owner", "filterAccountId": "filter", "baseURL": "https://example.invalid/"}
-	dns, err := providers.CreateDNSProvider("HOSTINGDE", config, json.RawMessage(`{"default_ns":["ns.example.com"]}`))
+	dns, err := providers.CreateDNSProvider("HOSTINGDE", config, json.RawMessage(`{"default_ns":["ns.example.com."]}`))
 	if err != nil {
 		t.Fatal(err)
 	}

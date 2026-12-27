@@ -8,11 +8,11 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/models"
 )
 
-// The documented form of default_ns has trailing dots. Both GetNameservers and
-// zone creation need the names without them.
+// default_ns names must end with a dot. Both GetNameservers and zone creation
+// need them without it.
 func TestInitializeDefaultNS(t *testing.T) {
 	hp := &hostingdeProvider{}
-	meta := json.RawMessage(`{"default_ns":["ns1.example.com.","ns2.example.com"]}`)
+	meta := json.RawMessage(`{"default_ns":["ns1.example.com.","ns2.example.com."]}`)
 	if err := hp.Initialize(map[string]string{"authToken": "test-token"}, meta, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -25,7 +25,7 @@ func TestInitializeDefaultNS(t *testing.T) {
 		t.Errorf("GetNameservers: %v", err)
 	}
 
-	for _, meta := range []string{`{"default_ns":[""]}`, `{"default_ns":["."]}`} {
+	for _, meta := range []string{`{"default_ns":["ns1.example.com"]}`, `{"default_ns":[""]}`, `{"default_ns":["."]}`} {
 		if err := hp.Initialize(map[string]string{"authToken": "test-token"}, json.RawMessage(meta), nil); err == nil {
 			t.Errorf("Initialize(%s): want an error", meta)
 		}
