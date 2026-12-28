@@ -105,6 +105,25 @@ func handsoffHelper(t *testing.T, existingZone, desiredJs string, noPurge bool, 
 	}
 }
 
+func TestByRecordSetWithResultsDesiredPlusOrder(t *testing.T) {
+	dc := models.MustNewDomainConfig("example.com")
+	dc.KeepUnknown = true
+	dc.Unmanaged = []*models.UnmanagedConfig{{LabelPattern: "ignored"}}
+	first := dc.MustNewRecordConfig("zzz", 300, dnsv2.TypeA, "192.0.2.1")
+	second := dc.MustNewRecordConfig("aaa", 300, dnsv2.TypeA, "192.0.2.2")
+	dc.AddRecordConfig(first)
+	dc.AddRecordConfig(second)
+	ignored := dc.MustNewRecordConfig("ignored", 300, dnsv2.TypeA, "192.0.2.3")
+	foreign := dc.MustNewRecordConfig("foreign", 300, dnsv2.TypeA, "192.0.2.4")
+	result, err := ByRecordSetWithResults(models.Records{foreign, ignored}, dc, nil)
+	testifyrequire.NoError(t, err)
+	// Route 53 uses this boundary to distinguish configured and protected sets.
+	testifyrequire.Len(t, dc.Records, 2)
+	testifyrequire.Len(t, result.DesiredPlus, 4)
+	testifyrequire.Equal(t, models.Records{first, second}, result.DesiredPlus[:len(dc.Records)])
+	testifyrequire.ElementsMatch(t, models.Records{ignored, foreign}, result.DesiredPlus[len(dc.Records):])
+}
+
 func Test_purge_empty(t *testing.T) {
 	existingZone := `
 foo1 IN A 1.1.1.1
