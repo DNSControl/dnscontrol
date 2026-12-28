@@ -219,6 +219,51 @@ func TestErrors(t *testing.T) {
 	}
 }
 
+func TestR53GeoErrors(t *testing.T) {
+	tests := []struct{ desc, args, wantErr string }{
+		{desc: "location is null", args: `null, "id"`, wantErr: "location must be an object"},
+		{desc: "location is string", args: `"DE", "id"`, wantErr: "location must be an object"},
+		{desc: "location is array", args: `["DE"], "id"`, wantErr: "location must be an object"},
+		{desc: "location is function", args: `function(){}, "id"`, wantErr: "location must be an object"},
+		{desc: "empty location", args: `{}, "id"`, wantErr: "location must specify continent or country"},
+		{desc: "unknown key", args: `{region: "eu"}, "id"`, wantErr: "unknown location key"},
+		{desc: "empty continent", args: `{continent: ""}, "id"`, wantErr: "continent must be a non-empty string"},
+		{desc: "non-string country", args: `{country: 42}, "id"`, wantErr: "country must be a non-empty string"},
+		{desc: "empty subdivision", args: `{country: "US", subdivision: ""}, "id"`, wantErr: "subdivision must be a non-empty string"},
+		{desc: "continent and country", args: `{continent: "EU", country: "DE"}, "id"`, wantErr: "continent cannot be combined with country or subdivision"},
+		{desc: "continent and subdivision", args: `{continent: "EU", subdivision: "CA"}, "id"`, wantErr: "continent cannot be combined with country or subdivision"},
+		{desc: "subdivision without country", args: `{subdivision: "CA"}, "id"`, wantErr: "subdivision requires country"},
+		{desc: "missing set_identifier", args: `{country: "DE"}`, wantErr: "set_identifier must be a non-empty string"},
+		{desc: "empty set_identifier", args: `{country: "DE"}, ""`, wantErr: "set_identifier must be a non-empty string"},
+		{desc: "non-string set_identifier", args: `{country: "DE"}, 123`, wantErr: "set_identifier must be a non-empty string"},
+	}
+	for _, tst := range tests {
+		t.Run(tst.desc, func(t *testing.T) {
+			script := `D("foo.com","none",A("www","192.0.2.1",R53_GEO(` + tst.args + `)))`
+			_, err := ExecuteJavascriptString([]byte(script), true, nil)
+			testifyrequire.ErrorContains(t, err, tst.wantErr)
+		})
+	}
+}
+
+func TestR53GeoOverride(t *testing.T) {
+	tests := []struct{ desc, first string }{
+		{"country clears continent", `{continent: "EU"}, "europe"`},
+		{"country clears subdivision", `{country: "US", subdivision: "CA"}, "california"`},
+	}
+	for _, tst := range tests {
+		t.Run(tst.desc, func(t *testing.T) {
+			script := `D("foo.com","none",A("www","192.0.2.1",R53_GEO(` + tst.first + `),R53_GEO({country: "DE"}, "germany")))`
+			conf, err := ExecuteJavascriptString([]byte(script), true, nil)
+			testifyrequire.NoError(t, err)
+			testifyrequire.Equal(t, map[string]string{
+				"r53_geo_country":    "DE",
+				"r53_set_identifier": "germany",
+			}, conf.Domains[0].Records[0].Metadata)
+		})
+	}
+}
+
 // TestDMARCBuilderValues runs the script text itself with
 // ExecuteJavascriptString, because TestErrors passes text to
 // ExecuteJavaScript, which expects a file name.
