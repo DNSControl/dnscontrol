@@ -5,7 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
+	"maps"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -22,12 +23,15 @@ import (
 	r53d "github.com/aws/aws-sdk-go-v2/service/route53domains"
 	r53dTypes "github.com/aws/aws-sdk-go-v2/service/route53domains/types"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
+	"github.com/gobwas/glob"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/diff2"
+	"github.com/DNSControl/dnscontrol/v5/pkg/dnssort"
 	"github.com/DNSControl/dnscontrol/v5/pkg/printer"
 	"github.com/DNSControl/dnscontrol/v5/pkg/privatetypes"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
+	"github.com/DNSControl/dnscontrol/v5/pkg/r53meta"
 )
 
 type route53Provider struct {
@@ -408,38 +412,85 @@ func (r *route53Provider) GetZoneRecordsCorrections(dc *models.DomainConfig, exi
 
 	// Amazon Route53 is a "ByRecordSet" API.
 	// At each label:rtype pair, we either delete all records or UPSERT the desired records.
-	instructions, actualChangeCount, err := diff2.ByRecordSet(existingRecords, dc, r53ComparableFunc)
+	diff, err := diff2.ByRecordSetWithResults(existingRecords, dc, r53ComparableFunc)
 	if err != nil {
 		return nil, 0, err
 	}
+	instructions, actualChangeCount := diff.Instructions, diff.ActualChangeCount
+	unsupported := map[routingGroupKey]string{}
+	for _, record := range existingRecords {
+		if policy := record.Metadata[r53UnsupportedPolicy]; policy != "" {
+			unsupported[routingGroup(record)] = policy
+		}
+	}
+	if len(unsupported) > 0 {
+		desiredGroups := map[routingGroupKey]bool{}
+		for _, want := range dc.Records {
+			desiredGroups[routingGroup(want)] = true
+		}
+		for _, inst := range instructions {
+			if inst.Type == diff2.REPORT {
+				continue
+			}
+			record := changeRecord(inst)
+			key := routingGroup(record)
+			policy, ok := unsupported[key]
+			if !ok || (inst.Type == diff2.DELETE && !desiredGroups[key]) {
+				continue
+			}
+			// IGNORE_NAME matches configuration types, so include every sibling
+			// in the effective AWS group, even those with supported policies.
+			recordTypes := map[string]bool{}
+			for _, existing := range existingRecords {
+				if routingGroup(existing) == key {
+					recordTypes[existing.Type] = true
+				}
+			}
+			types := strings.Join(slices.Sorted(maps.Keys(recordTypes)), ",")
+			return nil, 0, fmt.Errorf("cannot change %s %s: it uses Route53 %s routing, which DNSControl does not manage; remove the conflicting record from dnsconfig.js and add IGNORE_NAME(%q, %q)", key.name, key.typ, policy, glob.QuoteMeta(record.GetLabel()), types)
+		}
+	}
+	migrations, err := routingMigrations(dc, diff)
+	if err != nil {
+		return nil, 0, err
+	}
+	var steps []*r53ChangeStep
 	var reports []*models.Correction
+	var remaining map[routingGroupKey]bool
+	if len(migrations) > 0 && !diff2.DisableOrdering {
+		remaining = make(map[routingGroupKey]bool)
+		for _, r := range diff.DesiredPlus {
+			remaining[routingGroup(r)] = true
+		}
+	}
 
-	// wasReport := false
 	for _, inst := range instructions {
+		if inst.Type == diff2.REPORT {
+			reports = append(reports, &models.Correction{Msg: inst.MsgsJoined})
+			continue
+		}
 		instNameFQDN := inst.Key.NameFQDN
-		instType := inst.Key.Type
-
-		// Strip set identifier suffix added by Key() for weighted routing.
-		setIdentifier := ""
-		if idx := strings.Index(instType, "!"); idx != -1 {
-			setIdentifier = instType[idx+1:]
-			instType = instType[:idx]
+		instType, setIdentifier, _ := strings.Cut(inst.Key.Type, "!")
+		migration := migrations[routingGroup(changeRecord(inst))]
+		if !inMigration(inst) {
+			migration = nil
+		}
+		var deletion r53Types.Change
+		if inst.Type == diff2.DELETE || (migration != nil && len(inst.Old) > 0) {
+			if instType == "SOA" { // SOA may only be updated.
+				actualChangeCount--
+				continue
+			}
+			// AWS requires the entire original set for DELETE.
+			set, ok := inst.Old[0].Original.(r53Types.ResourceRecordSet)
+			if !ok {
+				return nil, 0, fmt.Errorf("cannot delete %s %s without original record set", instNameFQDN, instType)
+			}
+			deletion = r53Types.Change{Action: r53Types.ChangeActionDelete, ResourceRecordSet: &set}
 		}
 
-		var chg r53Types.Change
-
-		switch inst.Type {
-		case diff2.REPORT:
-			// REPORTs are held in a separate list so that they aren't part of the batching process.
-			reports = append(reports,
-				&models.Correction{
-					Msg: inst.MsgsJoined,
-				})
-			continue
-
-		case diff2.CREATE:
-			fallthrough
-		case diff2.CHANGE:
+		chg := deletion
+		if inst.Type == diff2.CREATE || inst.Type == diff2.CHANGE {
 			// To CREATE/CHANGE, build a new record set from the desired state and UPSERT it.
 
 			// Make the rrset to be UPSERTed:
@@ -447,7 +498,7 @@ func (r *route53Provider) GetZoneRecordsCorrections(dc *models.DomainConfig, exi
 			if instType == "R53_ALIAS" || strings.HasPrefix(instType, "R53_ALIAS_") {
 				// A R53_ALIAS_* requires ResourceRecordSet to a single item, not a list.
 				if len(inst.New) != 1 {
-					log.Fatal("Only one R53_ALIAS_ permitted on a label")
+					return nil, 0, fmt.Errorf("cannot apply %s at %s (set identifier %q): expected one alias target, got %d; check IGNORE rules", instType, instNameFQDN, setIdentifier, len(inst.New))
 				}
 				rrset = aliasToRRSet(zone, inst.New[0])
 				rrset.Name = aws.String(instNameFQDN)
@@ -458,17 +509,17 @@ func (r *route53Provider) GetZoneRecordsCorrections(dc *models.DomainConfig, exi
 					Type: r53Types.RRType(instType),
 				}
 
-				for _, r := range inst.New {
+				for _, rec := range inst.New {
 					rr := r53Types.ResourceRecord{
-						Value: aws.String(r.GetRDATA().String()),
+						Value: aws.String(rec.GetRDATA().String()),
 					}
 					rrset.ResourceRecords = append(rrset.ResourceRecords, rr)
-					i := int64(r.TTL)
-					rrset.TTL = &i
+					ttl := int64(rec.TTL)
+					rrset.TTL = &ttl
 				}
 			}
 
-			// Apply weighted routing policy fields from record metadata.
+			// Apply routing policy fields from record metadata.
 			if setIdentifier != "" {
 				rrset.SetIdentifier = aws.String(setIdentifier)
 				applyR53RoutingFieldsToRRSet(rrset, inst.New[0])
@@ -478,25 +529,64 @@ func (r *route53Provider) GetZoneRecordsCorrections(dc *models.DomainConfig, exi
 				Action:            r53Types.ChangeActionUpsert,
 				ResourceRecordSet: rrset,
 			}
-
-		case diff2.DELETE:
-			// SOA record can not be deleted, only updated
-			if instType == "SOA" {
-				actualChangeCount--
-				continue
-			}
-			rrset := inst.Old[0].Original.(r53Types.ResourceRecordSet) // The native record as downloaded via the API
-			chg = r53Types.Change{
-				Action:            r53Types.ChangeActionDelete,
-				ResourceRecordSet: &rrset,
-			}
-
-		default:
-			panic(fmt.Sprintf("unhandled inst.Type %s", inst.Type))
 		}
 
-		changes = append(changes, chg)
-		changeDesc = append(changeDesc, inst.MsgsJoined)
+		deps := routingDependencies(inst, remaining)
+		if migration == nil {
+			steps = append(steps, &r53ChangeStep{
+				name:       inst.GetName(),
+				recordType: r53meta.EffectiveType(changeRecord(inst)),
+				deps:       deps,
+				changes:    []r53Types.Change{chg},
+				descs:      []string{inst.MsgsJoined},
+			})
+			continue
+		}
+		if migration.step == nil {
+			migration.step = &r53ChangeStep{
+				atomic:     true,
+				name:       migration.key.name,
+				recordType: migration.key.typ,
+			}
+			steps = append(steps, migration.step)
+		}
+		migration.msgs = append(migration.msgs, inst.MsgsJoined)
+		migration.step.deps = append(migration.step.deps, deps...)
+		if deletion.ResourceRecordSet != nil {
+			migration.step.changes = append(migration.step.changes, deletion)
+		}
+		if inst.Type != diff2.DELETE {
+			chg.Action = r53Types.ChangeActionCreate
+			migration.creates = append(migration.creates, chg)
+		}
+	}
+
+	if len(migrations) > 0 {
+		for _, m := range migrations {
+			m.step.changes = append(m.step.changes, m.creates...)
+			m.step.descs = make([]string, len(m.step.changes))
+			m.step.descs[0] = strings.Join(m.msgs, "\n")
+		}
+		if !diff2.DisableOrdering {
+			steps = withUnchangedAliases(steps, diff, parseZoneID(aws.ToString(zone.Id)))
+			ordered := dnssort.SortUsingGraph(steps)
+			for _, step := range ordered.UnresolvedRecords {
+				if step.atomic {
+					return nil, 0, fmt.Errorf("cannot safely order Route53 routing migration for %s %s: unresolved dependencies", step.name, step.recordType)
+				}
+			}
+			steps = ordered.SortedRecords
+		}
+	}
+
+	atomicRanges := map[int]int{}
+	for _, step := range steps {
+		start := len(changes)
+		changes = append(changes, step.changes...)
+		changeDesc = append(changeDesc, step.descs...)
+		if step.atomic {
+			atomicRanges[start] = len(changes)
+		}
 	}
 
 	addCorrection := func(msg string, req *r53.ChangeResourceRecordSetsInput) {
@@ -516,21 +606,49 @@ func (r *route53Provider) GetZoneRecordsCorrections(dc *models.DomainConfig, exi
 	}
 
 	// Send the changes in as few API calls as possible.
-	batcher := newChangeBatcher(changes)
-	for batcher.Next() {
-		start, end := batcher.Batch()
-		batch := changes[start:end]
-		descBatchStr := strings.Join(changeDesc[start:end], "\n")
-		req := &r53.ChangeResourceRecordSetsInput{
-			ChangeBatch: &r53Types.ChangeBatch{Changes: batch},
+	for start := 0; start < len(changes); {
+		end, atomic := atomicRanges[start]
+		if !atomic {
+			end = start + 1
+			for end < len(changes) {
+				if _, ok := atomicRanges[end]; ok {
+					break
+				}
+				end++
+			}
 		}
-		addCorrection(descBatchStr, req)
-	}
-	if err := batcher.Err(); err != nil {
-		return nil, 0, err
+		batcher := newChangeBatcher(changes[start:end])
+		for batcher.Next() {
+			first, last := batcher.Batch()
+			if atomic && !batchCoversRange(first, last, end-start) {
+				return nil, 0, fmt.Errorf("route53: routing policy migration (%d changes) exceeds AWS change-batch limits and cannot be applied atomically", end-start)
+			}
+			batch := changes[start+first : start+last]
+			var descs []string
+			for _, desc := range changeDesc[start+first : start+last] {
+				if desc != "" {
+					descs = append(descs, desc)
+				}
+			}
+			descBatchStr := strings.Join(descs, "\n")
+			req := &r53.ChangeResourceRecordSetsInput{
+				ChangeBatch: &r53Types.ChangeBatch{Changes: batch},
+			}
+			addCorrection(descBatchStr, req)
+		}
+		if err := batcher.Err(); err != nil {
+			return nil, 0, err
+		}
+		start = end
 	}
 
 	return append(reports, corrections...), actualChangeCount, nil
+}
+
+// batchCoversRange reports whether a single batch [first,last) spans all n
+// changes. An atomic replacement is only safe if the batcher emitted it as one batch.
+func batchCoversRange(first, last, n int) bool {
+	return first == 0 && last == n
 }
 
 func nativeToRecords(dc *models.DomainConfig, set r53Types.ResourceRecordSet, origin string) (models.Records, error) {
@@ -617,48 +735,74 @@ func nativeToRecords(dc *models.DomainConfig, set r53Types.ResourceRecordSet, or
 }
 
 // applyR53RoutingMeta populates RecordConfig metadata from native Route 53
-// routing-policy fields (SetIdentifier, Weight, HealthCheckId).
+// routing-policy fields (SetIdentifier, Weight, HealthCheckId, GeoLocation,
+// and unsupported policies).
 func applyR53RoutingMeta(rc *models.RecordConfig, set r53Types.ResourceRecordSet) {
-	if set.SetIdentifier == nil {
+	unsupported := r53UnsupportedPolicies(set)
+	if set.SetIdentifier == nil && set.GeoLocation == nil && len(unsupported) == 0 {
 		return
 	}
 	if rc.Metadata == nil {
 		rc.Metadata = map[string]string{}
 	}
-	rc.Metadata["r53_set_identifier"] = aws.ToString(set.SetIdentifier)
+	if len(unsupported) != 0 {
+		rc.Metadata[r53UnsupportedPolicy] = strings.Join(unsupported, ", ")
+	}
+	if value := aws.ToString(set.SetIdentifier); value != "" {
+		rc.Metadata[r53meta.SetIdentifier] = value
+	}
 	if set.Weight != nil {
-		rc.Metadata["r53_weight"] = strconv.FormatInt(*set.Weight, 10)
+		rc.Metadata[r53meta.Weight] = strconv.FormatInt(*set.Weight, 10)
 	}
 	if set.HealthCheckId != nil {
-		rc.Metadata["r53_health_check_id"] = aws.ToString(set.HealthCheckId)
+		rc.Metadata[r53meta.HealthCheckID] = aws.ToString(set.HealthCheckId)
+	}
+	if geo := set.GeoLocation; geo != nil {
+		if value := aws.ToString(geo.CountryCode); value != "" {
+			rc.Metadata[r53meta.GeoCountry] = value
+		}
+		if value := aws.ToString(geo.ContinentCode); value != "" {
+			rc.Metadata[r53meta.GeoContinent] = value
+		}
+		if value := aws.ToString(geo.SubdivisionCode); value != "" {
+			rc.Metadata[r53meta.GeoSubdivision] = value
+		}
 	}
 }
 
 // r53ComparableFunc includes Route 53 routing-policy metadata in record
-// comparison so that changes to weight or health check are detected by the diff.
+// comparison so that changes to weight, health check, geolocation, or
+// unsupported policies are detected by the diff.
 func r53ComparableFunc(rc *models.RecordConfig) string {
 	var parts []string
-	if w, ok := rc.Metadata["r53_weight"]; ok && w != "" {
-		parts = append(parts, "r53_weight="+w)
+	if w, ok := rc.Metadata[r53meta.Weight]; ok && w != "" {
+		parts = append(parts, r53meta.Weight+"="+w)
 	}
-	if hc, ok := rc.Metadata["r53_health_check_id"]; ok && hc != "" {
-		parts = append(parts, "r53_health_check_id="+hc)
+	if hc, ok := rc.Metadata[r53meta.HealthCheckID]; ok && hc != "" {
+		parts = append(parts, r53meta.HealthCheckID+"="+hc)
+	}
+	if scope := r53meta.GeolocationScope(rc); scope != "" {
+		parts = append(parts, "geo="+scope)
+	}
+	if policy := rc.Metadata[r53UnsupportedPolicy]; policy != "" {
+		parts = append(parts, "unsupported="+policy)
 	}
 	return strings.Join(parts, ",")
 }
 
-// applyR53RoutingFieldsToRRSet sets the Route 53 weighted routing fields on a
+// applyR53RoutingFieldsToRRSet sets the Route 53 routing fields on a
 // ResourceRecordSet based on the RecordConfig metadata.
 func applyR53RoutingFieldsToRRSet(rrset *r53Types.ResourceRecordSet, rc *models.RecordConfig) {
-	if w, ok := rc.Metadata["r53_weight"]; ok && w != "" {
+	if w, ok := rc.Metadata[r53meta.Weight]; ok && w != "" {
 		weight, err := strconv.ParseInt(w, 10, 64)
 		if err == nil {
 			rrset.Weight = &weight
 		}
 	}
-	if hc, ok := rc.Metadata["r53_health_check_id"]; ok && hc != "" {
+	if hc, ok := rc.Metadata[r53meta.HealthCheckID]; ok && hc != "" {
 		rrset.HealthCheckId = aws.String(hc)
 	}
+	rrset.GeoLocation = r53GeoLocation(rc)
 }
 
 func aliasToRRSet(zone r53Types.HostedZone, r *models.RecordConfig) *r53Types.ResourceRecordSet {
