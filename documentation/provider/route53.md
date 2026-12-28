@@ -100,10 +100,13 @@ Notice that AWS ESC doesn't support domain registration endpoints. Currently you
 
 ## Metadata
 
-This provider supports the following record-level metadata, typically set via the [`R53_WEIGHT()`](../language-reference/record-modifiers/R53_WEIGHT.md) and [`R53_HEALTH_CHECK_ID()`](../language-reference/record-modifiers/R53_HEALTH_CHECK_ID.md) record modifiers:
+This provider supports the following record-level metadata, typically set via the [`R53_WEIGHT()`](../language-reference/record-modifiers/R53_WEIGHT.md), [`R53_GEO()`](../language-reference/record-modifiers/R53_GEO.md), and [`R53_HEALTH_CHECK_ID()`](../language-reference/record-modifiers/R53_HEALTH_CHECK_ID.md) record modifiers:
 
 - `r53_weight` (0-255): Route 53 weighted routing weight. Must be used with `r53_set_identifier`.
-- `r53_set_identifier` (string): Unique identifier for a weighted routing record set. Required when using `r53_weight`.
+- `r53_geo_continent` (string): Two-letter uppercase Route 53 continent code (e.g., `"EU"`). Must be used with `r53_set_identifier`. Mutually exclusive with `r53_geo_country` and `r53_geo_subdivision`.
+- `r53_geo_country` (string): Two-letter uppercase ISO 3166-1 country code (e.g., `"DE"`) or `"*"` for the default fallback location. Must be used with `r53_set_identifier`.
+- `r53_geo_subdivision` (string): Two-letter uppercase US state code (e.g., `"CA"`). Requires `r53_geo_country: "US"` and `r53_set_identifier`.
+- `r53_set_identifier` (string, 1–128 bytes): Unique identifier for a weighted or geolocation routing record set. Required when using `r53_weight` or `r53_geo_*`.
 - `r53_health_check_id` (string): Route 53 health check ID to associate with the record.
 
 ## Usage
@@ -151,6 +154,38 @@ D("example.com", REGISTRAR(), SERVICE("r53_main"),
 );
 ```
 {% endcode %}
+
+## Geolocation routing
+
+Route 53 [geolocation routing](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-geo.html) routes traffic based on the geographic location of your users. Use the [`R53_GEO()`](../language-reference/record-modifiers/R53_GEO.md) record modifier to configure geolocation routing with a unique `set_identifier` and a location object:
+
+- `{ continent: "EU" }`: Two-letter uppercase Route 53 continent code (`AF`, `AN`, `AS`, `EU`, `NA`, `OC`, `SA`).
+- `{ country: "DE" }` or `{ country: "*" }`: Two-letter uppercase ISO 3166-1 country code, or `"*"` for the default fallback location.
+- `{ country: "US", subdivision: "CA" }`: Two-letter uppercase US state code (requires `country: "US"`).
+
+Geolocation routing is supported on `A`, `AAAA`, `CAA`, `CNAME`, `HTTPS`, `MX`, `PTR`, `SRV`, `SSHFP`, `SVCB`, `TLSA`, `TXT`, and [`R53_ALIAS()`](../language-reference/domain-modifiers/R53_ALIAS.md) (for any AWS-supported geolocation type including `NAPTR` and `SPF`; excluding `NS`, `SOA`, and `DS`). At the zone apex (`@`), Route 53 prohibits both `CNAME` and `R53_ALIAS()` of type `CNAME`. You can optionally associate a health check with [`R53_HEALTH_CHECK_ID()`](../language-reference/record-modifiers/R53_HEALTH_CHECK_ID.md).
+
+{% code title="dnsconfig.js" %}
+```javascript
+D("example.com", REGISTRAR(), SERVICE("r53_main"),
+  CNAME("www", "de.example.net.", R53_GEO({ country: "DE" }, "germany")),
+  CNAME("www", "default.example.net.", R53_GEO({ country: "*" }, "default")),
+  A("service", "192.0.2.1", R53_GEO({ continent: "EU" }, "europe")),
+  A("service", "192.0.2.2", R53_GEO({ country: "US", subdivision: "CA" }, "california")),
+  A("service", "192.0.2.3", R53_GEO({ country: "*" }, "default")),
+);
+```
+{% endcode %}
+
+AWS recommends a default record (`{ country: "*" }`). Without it, unmatched locations and IP addresses that Route 53 cannot locate receive no answer. With [health checks](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-values-geo.html), Route 53 tries broader matching locations in order. If all applicable targets are unhealthy, it returns the most specific match.
+
+All sets at the same name and DNS type must use the same routing policy. DNSControl applies switches between geolocation and simple or weighted routing, location changes and swaps, identifier renames, and alias conversions as a single Route 53 change batch per name and type. These replacements delete sets, so DNSControl refuses them under `NO_PURGE` or when an `IGNORE*()` rule protects a record in the group. You can add an independent location alongside a protected set with a different identifier.
+
+JavaScript output from `get-zones` includes `R53_GEO()` and associated health check IDs for geolocation records, including aliases.
+
+Other AWS routing policies (such as latency, failover, multivalue answer, IP-based, non-US subdivisions, or records with a set identifier and an unmanaged policy) are not managed by DNSControl. If `dnsconfig.js` defines records at the same name and type as an existing record using one of these policies, DNSControl refuses to modify or overwrite it—remove the conflicting record from `dnsconfig.js` and add `IGNORE_NAME()`. Unmanaged records omitted from `dnsconfig.js` are purged normally unless `IGNORE_NAME()` or `NO_PURGE` is configured.
+
+`R53_GEO()` is Route 53-specific and intended for Route 53-only domains. If a domain also uses a non-Route 53 provider, that provider ignores `r53_*` metadata and receives the records as plain records, which can fail on multiple `CNAME`s or differing TTLs.
 
 ## Health checks
 
