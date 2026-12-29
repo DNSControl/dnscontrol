@@ -72,7 +72,10 @@ func (c *axfrddnsProvider) Initialize(config map[string]string, providermeta jso
 		nss = strings.Split(config["nameservers"], ",")
 	}
 	for _, ns := range param.DefaultNS {
-		nss = append(nss, ns[0:len(ns)-1])
+		if !strings.HasSuffix(ns, ".") {
+			return fmt.Errorf("default_ns (%v) must end with a (.) [https://docs.dnscontrol.org/language-reference/why-the-dot]", ns)
+		}
+		nss = append(nss, strings.TrimSuffix(ns, "."))
 	}
 	c.nameservers, err = models.ToNameservers(nss)
 	if err != nil {
