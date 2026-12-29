@@ -12,6 +12,12 @@ import (
 // clientRetries is the number of retries for API backend requests in case of StatusTooManyRequests responses.
 const clientRetries = 10
 
+// shouldRetry reports whether the API rate-limited the request and retries are
+// left. resp can be nil, for example when the request got no response.
+func shouldRetry(resp *http.Response, retries int) bool {
+	return resp != nil && resp.StatusCode == http.StatusTooManyRequests && retries < clientRetries
+}
+
 func init() {
 	providers.Register[*nsone]("NS1", providers.Definition{
 		FriendlyName: "NS1",

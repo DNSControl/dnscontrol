@@ -320,7 +320,7 @@ func TestSplit(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			res := rec.TXTSplit("_spf%d.stackex.com", overhead, txtMaxSize)
+			res := rec.TXTSplit("stackex.com", "_spf%d.stackex.com", overhead, txtMaxSize)
 			if res["@"][0] != tst[2] {
 				t.Fatalf("Root record wrong. \nExp %s\ngot %s", tst[2], res["@"][0])
 			}
@@ -400,11 +400,69 @@ func TestMultiStringSplit(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			got := rec.TXTSplit("_spf%d.stackex.com", 0, test.txtMaxSize)
+			got := rec.TXTSplit("stackex.com", "_spf%d.stackex.com", 0, test.txtMaxSize)
 
 			if !reflect.DeepEqual(got, test.want) {
 				t.Errorf("got %v want %v", got, test.want)
 			}
 		})
+	}
+}
+
+func TestFlattenKeepsDomain(t *testing.T) {
+	dnsres := fakeResolver{
+		"a.example.net": "v=spf1 a MX/24 ?a/24//64 ptr a:mail.example.net include:b.example.net ip4:1.2.3.4 -all",
+		"b.example.net": "v=spf1 +mx ~all",
+		"c.example.net": "v=spf1 mx -all",
+	}
+	tests := []struct {
+		description string
+		input       string
+		spec        string
+		want        string
+	}{
+		{
+			description: "mechanisms of an include keep the domain of the include",
+			input:       "v=spf1 a mx include:a.example.net -all",
+			spec:        "*",
+			want:        "v=spf1 a mx a:a.example.net MX:a.example.net/24 ?a:a.example.net/24//64 ptr:a.example.net a:mail.example.net +mx:b.example.net ip4:1.2.3.4 -all",
+		},
+		{
+			description: "mechanisms of a redirect keep the domain of the redirect",
+			input:       "v=spf1 redirect=c.example.net",
+			spec:        "*",
+			want:        "v=spf1 mx:c.example.net",
+		},
+		{
+			description: "an include that is not flattened is unchanged",
+			input:       "v=spf1 mx include:c.example.net -all",
+			spec:        "a.example.net",
+			want:        "v=spf1 mx include:c.example.net -all",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.description, func(t *testing.T) {
+			rec, err := Parse(test.input, dnsres)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := rec.Flatten(test.spec).TXT(); got != test.want {
+				t.Errorf("got %s want %s", got, test.want)
+			}
+		})
+	}
+}
+
+func TestSplitKeepsDomain(t *testing.T) {
+	rec, err := Parse("v=spf1 a ip4:192.0.2.1 ip4:192.0.2.2 ip4:192.0.2.3 mx ~all", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string][]string{
+		"@":                 {"v=spf1 a ip4:192.0.2.1 include:_spf1.example.com ~all"},
+		"_spf1.example.com": {"v=spf1 ip4:192.0.2.2 ip4:192.0.2.3 mx:example.com ~all"},
+	}
+	if got := rec.TXTSplit("example.com", "_spf%d.example.com", 0, 56); !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v want %v", got, want)
 	}
 }
