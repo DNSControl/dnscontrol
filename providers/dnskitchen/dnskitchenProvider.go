@@ -19,13 +19,14 @@ var defaultNameservers = []string{
 	"ns3.dns.kitchen",
 }
 
-var managedTypes = map[string]bool{
-	"A": true, "AAAA": true, "CAA": true, "CNAME": true, "MX": true, "NS": true, "SRV": true, "TXT": true,
-	"DNAME": true, "DS": true, "HTTPS": true, "LOC": true, "NAPTR": true, "PTR": true, "SMIMEA": true, "SSHFP": true, "SVCB": true, "TLSA": true,
+type dnskitchenProvider struct {
+	client   *apiClient
+	observer providers.ConversionObserver
 }
 
-type dnskitchenProvider struct {
-	client *apiClient
+// SetConversionObserver installs the observer that records conversions for golden tests.
+func (p *dnskitchenProvider) SetConversionObserver(observer providers.ConversionObserver) {
+	p.observer = observer
 }
 
 func init() {
@@ -34,11 +35,13 @@ func init() {
 		Maintainer:   "@newbold",
 		SupportedTypes: []string{
 			"Basic8",
+			"ALIAS",
 			"DNAME",
 			"HTTPS",
 			"LOC",
 			"NAPTR",
 			"PTR",
+			"RP",
 			"SMIMEA",
 			"SSHFP",
 			"SVCB",
@@ -67,7 +70,8 @@ func init() {
 }
 
 // Initialize sets up the provider from the creds.json fields.
-func (p *dnskitchenProvider) Initialize(m map[string]string, _ json.RawMessage, _ *providers.CreateOptions) error {
+func (p *dnskitchenProvider) Initialize(m map[string]string, _ json.RawMessage, options *providers.CreateOptions) error {
+	p.SetConversionObserver(options.WithDefaults().ConversionObserver)
 	token := strings.TrimSpace(m["api_token"])
 	if token == "" {
 		return errors.New("DNS Kitchen: missing api_token in creds.json")
@@ -97,13 +101,16 @@ func (p *dnskitchenProvider) GetZoneRecords(dc *models.DomainConfig) (models.Rec
 		return nil, err
 	}
 
+	def, _ := providers.GetDefinition("DNSKITCHEN")
 	out := make(models.Records, 0, len(records))
 	for _, r := range records {
-		if !managedTypes[strings.ToUpper(r.Type)] {
+		if !isManagedType(def, strings.ToUpper(r.Type)) {
 			printer.Warnf("DNS Kitchen: leaving the %s record at %s alone, because DNSControl can't manage that type here.\n", r.Type, r.Name)
 			continue
 		}
+		before := providers.BeginToRC(p.observer, "toRC", &r)
 		rc, err := toRC(dc, r)
+		providers.EndToRC(p.observer, "toRC", before, &r, models.Records{rc}, err)
 		if err != nil {
 			return nil, err
 		}
@@ -131,6 +138,9 @@ func toRC(dc *models.DomainConfig, r apiRecord) (*models.RecordConfig, error) {
 	if rtype != "TXT" {
 		data = strings.TrimSpace(data)
 	}
+	if rtype == "ALIAS" {
+		data = dc.ToFqdnWithDot(data)
+	}
 	rc, err := dc.NewRecordConfigParse(name, r.TTL, rtype, data)
 	if err != nil {
 		return nil, fmt.Errorf("DNS Kitchen: could not read the %s record %q at %q (ID %s): %w", rtype, r.Data, r.Name, r.ID, err)
@@ -149,11 +159,26 @@ func toNative(rc *models.RecordConfig) apiRecordRequest {
 	}
 }
 
+func (p *dnskitchenProvider) toNativeObserved(rc *models.RecordConfig) apiRecordRequest {
+	input := models.Records{rc}
+	before := providers.BeginToNative(p.observer, "toNative", input)
+	req := toNative(rc)
+	providers.EndToNative(p.observer, "toNative", before, input, req, nil)
+	return req
+}
+
 func originalID(rc *models.RecordConfig) string {
 	if r, ok := rc.Original.(apiRecord); ok {
 		return r.ID
 	}
 	return ""
+}
+
+func isManagedType(def *providers.Definition, rtype string) bool {
+	if rtype == "DS" {
+		return def.CanUseDSForChildren != nil && def.CanUseDSForChildren.HasFeature
+	}
+	return def.RecordTypeSupport(rtype).HasFeature
 }
 
 func isApexNS(dc *models.DomainConfig, rc *models.RecordConfig) bool {
@@ -168,6 +193,9 @@ func recordSignature(rc *models.RecordConfig) string {
 func (p *dnskitchenProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, existing models.Records) ([]*models.Correction, int, error) {
 	desired := make(models.Records, 0, len(dc.Records))
 	for _, rc := range dc.Records {
+		if rc.Type == "ALIAS" && rc.GetLabel() != "@" {
+			rc.ChangeTypeToCNAME(dc, rc.AsALIAS().Target)
+		}
 		if !isApexNS(dc, rc) {
 			desired = append(desired, rc)
 		}
@@ -227,7 +255,7 @@ func (p *dnskitchenProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, 
 
 		if len(removed) == 1 && len(added) == 1 && len(change.Old) == 1 {
 			id := originalID(removed[0])
-			req := toNative(added[0])
+			req := p.toNativeObserved(added[0])
 			updates = append(updates, func() error {
 				return p.client.updateRecord(zone, id, req)
 			})
@@ -236,7 +264,7 @@ func (p *dnskitchenProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, 
 				deletes = append(deletes, originalID(rc))
 			}
 			for _, rc := range added {
-				creates = append(creates, toNative(rc))
+				creates = append(creates, p.toNativeObserved(rc))
 			}
 		}
 
