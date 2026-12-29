@@ -192,6 +192,14 @@ func GetDNSConfig(args GetDNSConfigArgs) (*models.DNSConfig, error) {
 		// otherwise FQDN-based validation (checkDuplicates and friends)
 		// reports bogus errors for valid zones. See issue #4854.
 		for _, d := range cfg.Domains {
+			// NameUnicode, DisplayName and NameRaw are not serialized
+			// either. Rebuild them from the unique name ("name!tag"),
+			// which round-trips to the same Name, Tag and UniqueName.
+			if d.UniqueName != "" {
+				d.PopulateNamesFromRaw(d.UniqueName)
+			} else {
+				d.PopulateNamesFromRaw(d.Name)
+			}
 			for _, r := range d.Records {
 				if r != nil {
 					r.SetLabel(r.GetLabel(), d.Name)

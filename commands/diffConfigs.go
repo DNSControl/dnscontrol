@@ -19,19 +19,18 @@ var _ = cmd(catMain, func() *cli.Command {
 	var args DiffConfigsArgs
 	return &cli.Command{
 		Name:      "diffconfigs",
-		Usage:     "compare two dnsconfig.js files and report the changes, without accessing any providers",
-		ArgsUsage: "[OLDCONFIG [NEWCONFIG]]",
+		Usage:     "compare two dnsconfig.js (or print-ir .json) files and report the changes, without accessing any providers",
+		ArgsUsage: "OLDCONFIG NEWCONFIG",
 		Action: func(ctx context.Context, c *cli.Command) error {
-			// Positional arguments override the flags.
-			if c.NArg() > 2 {
-				return cli.Exit("diffconfigs takes at most 2 arguments: OLDCONFIG NEWCONFIG", 1)
+			// Both files are required, with no defaults: dnsconfig.js
+			// may be on either side, and swapping them by accident would
+			// turn every create into a delete and vice versa.
+			if c.NArg() != 2 {
+				_ = cli.ShowSubcommandHelp(c)
+				return cli.Exit("diffconfigs requires 2 arguments: OLDCONFIG NEWCONFIG", 1)
 			}
-			if c.NArg() >= 1 {
-				args.JSFile = c.Args().Get(0)
-			}
-			if c.NArg() == 2 {
-				args.NewJSFile = c.Args().Get(1)
-			}
+			args.OldFile = c.Args().Get(0)
+			args.NewFile = c.Args().Get(1)
 			return exit(DiffConfigs(args, printer.DefaultPrinter))
 		},
 		Flags: args.flags(),
@@ -39,21 +38,31 @@ var _ = cmd(catMain, func() *cli.Command {
 }())
 
 // DiffConfigsArgs contains all data/flags needed to run diffconfigs, independently of CLI.
+//
+// The file names are positional arguments, not flags, so this does not
+// embed ExecuteDSLArgs (which would add --config).
 type DiffConfigsArgs struct {
-	ExecuteDSLArgs        // The "old" configuration (--config).
-	NewJSFile      string // The "new" configuration.
-	Domains        string
-	WarnChanges    bool
-	Full           bool
+	OldFile     string // The "old" configuration (.js or .json).
+	NewFile     string // The "new" configuration (.js or .json).
+	DevMode     bool
+	Variable    []string
+	Domains     string
+	WarnChanges bool
+	Full        bool
 }
 
 func (args *DiffConfigsArgs) flags() []cli.Flag {
-	flags := args.ExecuteDSLArgs.flags()
-	flags = append(flags, &cli.StringFlag{
-		Name:        "new",
-		Value:       "newdnsconfig.js",
-		Destination: &args.NewJSFile,
-		Usage:       "File containing the new dns config in javascript DSL",
+	var flags []cli.Flag
+	flags = append(flags, &cli.BoolFlag{
+		Name:        "dev",
+		Destination: &args.DevMode,
+		Usage:       "Use helpers.js from disk instead of embedded copy",
+	})
+	flags = append(flags, &cli.StringSliceFlag{
+		Name:        "variable",
+		Aliases:     []string{"v"},
+		Destination: &args.Variable,
+		Usage:       "Add variable that is passed to JS",
 	})
 	flags = append(flags, &cli.StringFlag{
 		Name:        "domains",
@@ -82,17 +91,26 @@ func DiffConfigs(args DiffConfigsArgs, out printer.CLI) error {
 	printer.SkinnyReport = !args.Full
 	fullMode := args.Full
 
-	oldArgs := args.ExecuteDSLArgs
-	newArgs := args.ExecuteDSLArgs
-	newArgs.JSFile = args.NewJSFile
+	oldArgs := ExecuteDSLArgs{JSFile: args.OldFile, DevMode: args.DevMode, Variable: args.Variable}
+	newArgs := ExecuteDSLArgs{JSFile: args.NewFile, DevMode: args.DevMode, Variable: args.Variable}
+
+	// Check both file names before doing any work.
+	oldIsIR, err := isIRFile(oldArgs.JSFile)
+	if err != nil {
+		return err
+	}
+	newIsIR, err := isIRFile(newArgs.JSFile)
+	if err != nil {
+		return err
+	}
 
 	out.PrintfIf(fullMode, "Reading old config: %q\n", oldArgs.JSFile)
-	oldCfg, err := loadNormalizedConfig(oldArgs)
+	oldCfg, err := loadNormalizedConfig(oldArgs, oldIsIR)
 	if err != nil {
 		return fmt.Errorf("%s: %w", oldArgs.JSFile, err)
 	}
 	out.PrintfIf(fullMode, "Reading new config: %q\n", newArgs.JSFile)
-	newCfg, err := loadNormalizedConfig(newArgs)
+	newCfg, err := loadNormalizedConfig(newArgs, newIsIR)
 	if err != nil {
 		return fmt.Errorf("%s: %w", newArgs.JSFile, err)
 	}
@@ -153,7 +171,11 @@ func DiffConfigs(args DiffConfigsArgs, out printer.CLI) error {
 		}
 	}
 	out.Printf("Done. %d corrections.\n", totalCorrections)
-	out.Warnf("This process does not access the API of any providers. If changes were made outside of dnscontrol they will be invisible. Use `preview --config %s` to see those changes.\n", newArgs.JSFile)
+	previewFlag := "--config"
+	if newIsIR {
+		previewFlag = "--ir"
+	}
+	out.Warnf("This process does not access the API of any providers. If changes were made outside of dnscontrol they will be invisible. Use `preview %s %s` to see those changes.\n", previewFlag, newArgs.JSFile)
 
 	if anyErrors {
 		return errors.New("completed with errors")
@@ -164,11 +186,30 @@ func DiffConfigs(args DiffConfigsArgs, out printer.CLI) error {
 	return nil
 }
 
-// loadNormalizedConfig executes a dnsconfig.js file and validates/normalizes
-// the result, just as "check" does. Credentials are not read and no
-// provider is contacted.
-func loadNormalizedConfig(args ExecuteDSLArgs) (*models.DNSConfig, error) {
-	cfg, err := GetDNSConfig(GetDNSConfigArgs{ExecuteDSLArgs: args})
+// isIRFile reports whether filename is IR from print-ir (".json") rather
+// than javascript (".js"). Any other file name is an error. The test is
+// case sensitive.
+func isIRFile(filename string) (bool, error) {
+	switch {
+	case strings.HasSuffix(filename, ".json"):
+		return true, nil
+	case strings.HasSuffix(filename, ".js"):
+		return false, nil
+	default:
+		return false, fmt.Errorf("%q: file name must end with .js (dnsconfig.js) or .json (output of print-ir)", filename)
+	}
+}
+
+// loadNormalizedConfig executes a dnsconfig.js file, or reads IR from
+// print-ir if isIR is true, and validates/normalizes the result. IR is
+// normalized again, just as "preview --ir" does. Credentials are not read
+// and no provider is contacted.
+func loadNormalizedConfig(args ExecuteDSLArgs, isIR bool) (*models.DNSConfig, error) {
+	cfgArgs := GetDNSConfigArgs{ExecuteDSLArgs: args}
+	if isIR {
+		cfgArgs.JSONFile = args.JSFile
+	}
+	cfg, err := GetDNSConfig(cfgArgs)
 	if err != nil {
 		return nil, err
 	}

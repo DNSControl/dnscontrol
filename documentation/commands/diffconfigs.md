@@ -16,10 +16,8 @@ that only reorganizes the file should report `0 corrections`.
 ```text
 Syntax:
 
-   dnscontrol diffconfigs [command options] [OLDCONFIG [NEWCONFIG]]
+   dnscontrol diffconfigs [command options] OLDCONFIG NEWCONFIG
 
-   --config value             Old dns config in javascript DSL (default: "dnsconfig.js")
-   --new value                New dns config in javascript DSL (default: "newdnsconfig.js")
    --domains value            Comma separated list of domain names to include
    --expect-no-changes        set to true for non-zero return code if there are changes
    --full                     Add headings, notifications of no changes, etc
@@ -27,14 +25,50 @@ Syntax:
    --variable value, -v value Add variable that is passed to JS (applies to both files)
 ```
 
-The positional arguments, if given, override `--config` and `--new`.
+Both OLDCONFIG and NEWCONFIG are required. There are no default file
+names, because `dnsconfig.js` can be either one: the old file when you
+draft changes in a separate file, or the new file when you compare a
+saved snapshot with your edited `dnsconfig.js`.
+
+## File types
+
+Each file is read according to how its name ends. The test is case
+sensitive.
+
+* `.js`: a `dnsconfig.js` file, which is run as usual.
+* `.json`: the output of `dnscontrol print-ir`, read the same way as
+  `preview --ir`. It is validated and normalized again after it is read.
+* Any other name suffix is an error.
+
+The two files don't have to be the same type. For example, you can save
+the configuration you last pushed and later compare it with your current
+`dnsconfig.js`, even after `dnsconfig.js` or the files it includes have
+changed:
+
+```shell
+dnscontrol print-ir --out pushed.json
+# ... edit dnsconfig.js ...
+dnscontrol diffconfigs pushed.json dnsconfig.js
+```
+
+`--dev` and `--variable` only affect `.js` files. Use the same version
+of `dnscontrol` to write the `.json` file and to compare it. A different
+version may represent records differently, which can show up as changes
+that aren't real.
+
+{% hint style="warning" %}
+`.json` files don't work with `transform` metadata (the deprecated IP
+transform feature of `A()` records). Normalization applies the transform
+again to addresses that were already transformed, so the results can be
+wrong. Use `.js` files for configurations that use it.
+{% endhint %}
 
 ## Examples
 
 ```shell
-dnscontrol diffconfigs
 dnscontrol diffconfigs dnsconfig.js newdnsconfig.js
 dnscontrol diffconfigs --expect-no-changes old.js new.js
+dnscontrol diffconfigs pushed.json dnsconfig.js
 ```
 
 ```text
@@ -53,6 +87,9 @@ Domains in newdnsconfig.js that are not in dnsconfig.js (newly created):
 Done. 4 corrections.
 WARNING: This process does not access the API of any providers. If changes were made outside of dnscontrol they will be invisible. Use `preview --config newdnsconfig.js` to see those changes.
 ```
+
+If the new file is a `.json` file, the warning suggests
+`preview --ir FILE` instead of `preview --config FILE`.
 
 ## What is compared
 
