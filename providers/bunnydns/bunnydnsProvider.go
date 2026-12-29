@@ -11,12 +11,16 @@ import (
 
 type bunnydnsProvider struct {
 	apiKey string
-	// zonesMu guards zones, which is filled on first use and shared by every zone being processed.
+	// zonesMu guards zones and fetchedRecords, which are shared by every zone being processed.
 	zonesMu  sync.Mutex
-	zones    map[string]*zone
+	zones    map[string]*zone // domain -> zone, filled as zones are looked up
 	observer providers.ConversionObserver
 	scripts  map[int64]*script // script ID -> script, lazily loaded
 	codes    map[int64]string  // script ID -> code, lazily loaded
+
+	// fetchedRecords holds the records that came with a zone lookup until they are read,
+	// so that looking up a zone and then reading its records takes a single request.
+	fetchedRecords map[int64][]record // zone ID -> records
 }
 
 func (b *bunnydnsProvider) SetConversionObserver(observer providers.ConversionObserver) {

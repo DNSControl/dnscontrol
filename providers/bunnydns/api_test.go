@@ -2,6 +2,7 @@ package bunnydns
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -223,14 +224,12 @@ func TestEndToEndManagedScript(t *testing.T) {
 	var publishedScripts []int64
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/dnszone", func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(listZonesResponse{Items: []zone{{
-			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
-		}}, TotalItems: 1})
+	mux.HandleFunc("/dnszone/resolve", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(resolveZoneResponse{ID: zoneID})
 	})
 	mux.HandleFunc("/dnszone/42", func(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(getZoneResponse{
-			Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
+			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
 			Records: []record{
 				{ID: recordID, Type: recordTypeScript, Name: "cdn", TTL: 300, LinkName: "1"},
 			},
@@ -346,14 +345,12 @@ func TestEndToEndScriptNoChange(t *testing.T) {
 	codes := map[int64]string{1: "code1"}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/dnszone", func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(listZonesResponse{Items: []zone{{
-			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
-		}}, TotalItems: 1})
+	mux.HandleFunc("/dnszone/resolve", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(resolveZoneResponse{ID: zoneID})
 	})
 	mux.HandleFunc("/dnszone/42", func(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(getZoneResponse{
-			Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
+			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
 			Records: []record{
 				{ID: 7, Type: recordTypeScript, Name: "cdn", TTL: 300, LinkName: "1"},
 			},
@@ -412,14 +409,12 @@ func TestEndToEndScriptDelete(t *testing.T) {
 	var deletedScripts []int64
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/dnszone", func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(listZonesResponse{Items: []zone{{
-			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
-		}}, TotalItems: 1})
+	mux.HandleFunc("/dnszone/resolve", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(resolveZoneResponse{ID: zoneID})
 	})
 	mux.HandleFunc("/dnszone/42", func(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(getZoneResponse{
-			Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
+			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
 			Records: []record{
 				{ID: recordID, Type: recordTypeScript, Name: "cdn", TTL: 300, LinkName: "1"},
 			},
@@ -508,14 +503,12 @@ func TestEndToEndForeignScriptFails(t *testing.T) {
 	var writes []string
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/dnszone", func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(listZonesResponse{Items: []zone{{
-			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
-		}}, TotalItems: 1})
+	mux.HandleFunc("/dnszone/resolve", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(resolveZoneResponse{ID: zoneID})
 	})
 	mux.HandleFunc("/dnszone/42", func(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(getZoneResponse{
-			Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
+			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
 			Records: []record{
 				{ID: 7, Type: recordTypeScript, Name: "cdn", TTL: 300, LinkName: "1"},
 				{ID: 8, Type: recordTypeScript, Name: "api", TTL: 300, LinkName: "3"},
@@ -577,14 +570,12 @@ func TestEndToEndForeignScriptIgnored(t *testing.T) {
 	var writes []string
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/dnszone", func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(listZonesResponse{Items: []zone{{
-			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
-		}}, TotalItems: 1})
+	mux.HandleFunc("/dnszone/resolve", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(resolveZoneResponse{ID: zoneID})
 	})
 	mux.HandleFunc("/dnszone/42", func(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(getZoneResponse{
-			Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
+			ID: zoneID, Domain: "example.com", Nameserver1: "ns1.bunny.net", Nameserver2: "ns2.bunny.net",
 			Records: []record{
 				{ID: 7, Type: recordTypeScript, Name: "cdn", TTL: 300, LinkName: "1"},
 				{ID: 8, Type: recordTypeScript, Name: "api", TTL: 300, LinkName: "3"},
@@ -687,5 +678,182 @@ func TestModifyRecordSmartRoutingType(t *testing.T) {
 				t.Errorf("SmartRoutingType in %s = %q, want %q", body, got, tt.want)
 			}
 		})
+	}
+}
+
+// newZoneTestServer returns an httptest server that mocks the Bunny DNS zone API for the zone
+// example.com with ID 42. Resolving any other domain answers with resolveStatus.
+// The returned map counts the requests per method and path.
+func newZoneTestServer(t *testing.T, resolveStatus int) map[string]int {
+	t.Helper()
+
+	requests := map[string]int{}
+	count := func(r *http.Request) { requests[r.Method+" "+r.URL.Path]++ }
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/dnszone/resolve", func(w http.ResponseWriter, r *http.Request) {
+		count(r)
+		if r.URL.Query().Get("domain") != "example.com" {
+			w.WriteHeader(resolveStatus)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(resolveZoneResponse{ID: 42})
+	})
+	mux.HandleFunc("/dnszone/42", func(w http.ResponseWriter, r *http.Request) {
+		count(r)
+		_ = json.NewEncoder(w).Encode(getZoneResponse{
+			ID: 42, Domain: "example.com", Nameserver1: "kiki.bunny.net", Nameserver2: "coco.bunny.net", HasDNSSEC: true,
+			Records: []record{
+				{ID: 7, Type: recordTypeA, Name: "www", Value: "192.0.2.1", TTL: 300},
+			},
+		})
+	})
+	mux.HandleFunc("/dnszone", func(w http.ResponseWriter, r *http.Request) {
+		count(r)
+		if r.Method != http.MethodPost {
+			// A scoped API key limited to selected zones may not list all zones.
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		var req map[string]string
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			t.Errorf("decode create zone request: %v", err)
+			return
+		}
+		w.WriteHeader(http.StatusCreated)
+		_ = json.NewEncoder(w).Encode(zone{ID: 43, Domain: req["domain"], Nameserver1: "kiki.bunny.net", Nameserver2: "coco.bunny.net"})
+	})
+
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+
+	oldBaseURL := baseURL
+	baseURL = server.URL
+	t.Cleanup(func() { baseURL = oldBaseURL })
+
+	return requests
+}
+
+func TestFindZoneByDomain(t *testing.T) {
+	requests := newZoneTestServer(t, http.StatusNotFound)
+	b := &bunnydnsProvider{apiKey: "test"}
+
+	for range 2 {
+		zone, err := b.findZoneByDomain("example.com")
+		if err != nil {
+			t.Fatalf("findZoneByDomain returned error: %v", err)
+		}
+		if zone.ID != 42 || !zone.HasDNSSEC {
+			t.Fatalf("expected zone 42 with DNSSEC enabled; got=%+v", zone)
+		}
+		if got := strings.Join(zone.Nameservers(), ","); got != "kiki.bunny.net,coco.bunny.net" {
+			t.Fatalf("unexpected nameservers: %s", got)
+		}
+	}
+
+	// The second lookup is served from the cache, and all zones are never listed.
+	want := map[string]int{"GET /dnszone/resolve": 1, "GET /dnszone/42": 1}
+	if fmt.Sprint(requests) != fmt.Sprint(want) {
+		t.Fatalf("expected requests %v; got=%v", want, requests)
+	}
+}
+
+func TestGetZoneRecordsReusesZoneLookup(t *testing.T) {
+	requests := newZoneTestServer(t, http.StatusNotFound)
+	b := &bunnydnsProvider{apiKey: "test"}
+	dc := models.MustNewDomainConfig("example.com")
+
+	if _, err := b.GetNameservers("example.com"); err != nil {
+		t.Fatalf("GetNameservers returned error: %v", err)
+	}
+
+	// The first read uses the records that came with the zone lookup.
+	recs, err := b.GetZoneRecords(dc)
+	if err != nil {
+		t.Fatalf("GetZoneRecords returned error: %v", err)
+	}
+	if len(recs) != 1 || recs[0].GetLabel() != "www" {
+		t.Fatalf("expected the www record; got=%v", recs)
+	}
+	if requests["GET /dnszone/42"] != 1 {
+		t.Fatalf("expected 1 zone request after the first read; got=%d", requests["GET /dnszone/42"])
+	}
+
+	// Later reads must fetch the records again, as they may have been changed in between.
+	if _, err := b.GetZoneRecords(dc); err != nil {
+		t.Fatalf("GetZoneRecords returned error: %v", err)
+	}
+	if requests["GET /dnszone/42"] != 2 {
+		t.Fatalf("expected 2 zone requests after the second read; got=%d", requests["GET /dnszone/42"])
+	}
+	if requests["GET /dnszone/resolve"] != 1 {
+		t.Fatalf("expected the zone to be resolved once; got=%d", requests["GET /dnszone/resolve"])
+	}
+}
+
+func TestFindZoneByDomainNotFound(t *testing.T) {
+	newZoneTestServer(t, http.StatusNotFound)
+	b := &bunnydnsProvider{apiKey: "test"}
+
+	_, err := b.findZoneByDomain("missing.example")
+	if !errors.Is(err, errZoneNotFound) {
+		t.Fatalf("expected errZoneNotFound; got=%v", err)
+	}
+	if want := `"missing.example" is not a zone in this BUNNY_DNS account`; err.Error() != want {
+		t.Fatalf("expected error %q; got=%q", want, err.Error())
+	}
+}
+
+func TestFindZoneByDomainForbidden(t *testing.T) {
+	requests := newZoneTestServer(t, http.StatusForbidden)
+	b := &bunnydnsProvider{apiKey: "test"}
+
+	_, err := b.findZoneByDomain("other.example")
+	if err == nil || errors.Is(err, errZoneNotFound) {
+		t.Fatalf("expected an access error; got=%v", err)
+	}
+	for _, want := range []string{`"other.example"`, "DnsZone.Read", "DnsZone.Update"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("expected error to mention %s; got=%q", want, err.Error())
+		}
+	}
+
+	// A zone the key has no access to must not be mistaken for a missing zone and created.
+	if err := b.EnsureZoneExists(models.MustNewDomainConfig("other.example")); err == nil {
+		t.Fatal("expected EnsureZoneExists to return the access error")
+	}
+	if requests["POST /dnszone"] != 0 {
+		t.Fatalf("expected no zone to be created; got=%d create requests", requests["POST /dnszone"])
+	}
+}
+
+func TestEnsureZoneExists(t *testing.T) {
+	requests := newZoneTestServer(t, http.StatusNotFound)
+	b := &bunnydnsProvider{apiKey: "test"}
+
+	if err := b.EnsureZoneExists(models.MustNewDomainConfig("example.com")); err != nil {
+		t.Fatalf("EnsureZoneExists returned error for an existing zone: %v", err)
+	}
+	if requests["POST /dnszone"] != 0 {
+		t.Fatalf("expected an existing zone not to be created; got=%d create requests", requests["POST /dnszone"])
+	}
+
+	if err := b.EnsureZoneExists(models.MustNewDomainConfig("missing.example")); err != nil {
+		t.Fatalf("EnsureZoneExists returned error for a missing zone: %v", err)
+	}
+	if requests["POST /dnszone"] != 1 {
+		t.Fatalf("expected the missing zone to be created; got=%d create requests", requests["POST /dnszone"])
+	}
+
+	// The created zone is cached, so it is not resolved again.
+	zone, err := b.findZoneByDomain("missing.example")
+	if err != nil {
+		t.Fatalf("findZoneByDomain returned error for the created zone: %v", err)
+	}
+	if zone.ID != 43 {
+		t.Fatalf("expected the created zone 43; got=%d", zone.ID)
+	}
+	if requests["GET /dnszone/resolve"] != 2 {
+		t.Fatalf("expected 2 resolve requests; got=%d", requests["GET /dnszone/resolve"])
 	}
 }

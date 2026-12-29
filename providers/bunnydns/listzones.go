@@ -1,6 +1,8 @@
 package bunnydns
 
 import (
+	"errors"
+
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/printer"
 )
@@ -24,6 +26,9 @@ func (b *bunnydnsProvider) EnsureZoneExists(dc *models.DomainConfig) error {
 	_, err := b.findZoneByDomain(domain)
 	if err == nil {
 		return nil
+	}
+	if !errors.Is(err, errZoneNotFound) {
+		return err
 	}
 
 	zone, err := b.createZone(domain)
