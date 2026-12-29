@@ -22,7 +22,11 @@ var rootAPIURI = "https://api.domeneshop.no/v0"
 var httpClient = &http.Client{Timeout: 60 * time.Second}
 
 func (api *domainNameShopProvider) getDomains(domainName string) ([]domainResponse, error) {
-	req, err := http.NewRequest(http.MethodGet, rootAPIURI+"/domains?domain="+domainName, nil)
+	uri := rootAPIURI + "/domains"
+	if domainName != "" {
+		uri += "?domain=" + url.QueryEscape(domainName)
+	}
+	req, err := http.NewRequest(http.MethodGet, uri, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -41,15 +45,6 @@ func (api *domainNameShopProvider) getDomains(domainName string) ([]domainRespon
 	if err != nil {
 		return nil, err
 	}
-
-	if domainName != "" {
-		if len(domainResp) == 0 {
-			return nil, fmt.Errorf("domain %q not found", domainName)
-		}
-		if domainName != domainResp[0].Domain {
-			return nil, fmt.Errorf("invalid domain name: %q != %q", domainName, domainResp[0].Domain)
-		}
-	}
 	return domainResp, nil
 }
 
@@ -62,15 +57,33 @@ func (api *domainNameShopProvider) getDomain(domainName string) (domainResponse,
 	if d, ok := api.domains[domainName]; ok {
 		return d, nil
 	}
-	domainResp, err := api.getDomains(domainName)
+	// The ?domain= filter is a substring match ("example.no" also matches
+	// "myexample.no"), so it only narrows the list. Pick the exact match.
+	candidates, err := api.getDomains(domainName)
 	if err != nil {
 		return domainResponse{}, err
 	}
-	if api.domains == nil {
-		api.domains = map[string]domainResponse{}
+	for _, d := range candidates {
+		if sameDomain(d.Domain, domainName) {
+			if api.domains == nil {
+				api.domains = map[string]domainResponse{}
+			}
+			api.domains[domainName] = d
+			return d, nil
+		}
 	}
-	api.domains[domainName] = domainResp[0]
-	return domainResp[0], nil
+	return domainResponse{}, fmt.Errorf("domain %q not found in this Domainnameshop account", domainName)
+}
+
+// sameDomain compares domain names case-insensitively and across IDN forms
+// (blåbær.no and xn--blbr-roac.no are the same domain).
+func sameDomain(a, b string) bool {
+	if strings.EqualFold(a, b) {
+		return true
+	}
+	aa, errA := idna.ToASCII(a)
+	bb, errB := idna.ToASCII(b)
+	return errA == nil && errB == nil && strings.EqualFold(aa, bb)
 }
 
 func (api *domainNameShopProvider) getDomainID(domainName string) (string, error) {
@@ -162,7 +175,7 @@ func (api *domainNameShopProvider) getDNS(domainName string) ([]domainNameShopRe
 		}
 
 		// Normalize the TTL.
-		record.TTL = uint16(fixTTL(uint32(record.TTL)))
+		record.TTL = fixTTL(record.TTL)
 
 		// Add domain id
 		(&domainResponse[i]).DomainID = domainID

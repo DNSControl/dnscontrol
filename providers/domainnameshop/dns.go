@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
-	"strings"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/diff2"
@@ -91,9 +90,8 @@ func (api *domainNameShopProvider) GetZoneRecordsCorrections(dc *models.DomainCo
 				creates = append(creates, corr)
 				continue
 			}
-			// Retrieve the domain name that is targeted. I.e. example.com instead of sub.example.com
 			des := change.New[0]
-			domainName := strings.ReplaceAll(des.GetLabelFQDN(), des.GetLabel()+".", "")
+			domainName := dc.Name
 
 			dnsR, err := api.fromRecordConfig(domainName, des)
 			if err != nil {
@@ -114,7 +112,7 @@ func (api *domainNameShopProvider) GetZoneRecordsCorrections(dc *models.DomainCo
 				continue
 			}
 			des := change.New[0]
-			domainName := strings.ReplaceAll(des.GetLabelFQDN(), des.GetLabel()+".", "")
+			domainName := dc.Name
 
 			dnsR, err := api.fromRecordConfig(domainName, des)
 			if err != nil {

@@ -231,6 +231,8 @@ func TestDMARCBuilderValues(t *testing.T) {
 		{"bad nonexistentSubdomainPolicy", `{policy:"reject",nonexistentSubdomainPolicy:"quarentine"}`, "Invalid DMARC nonexistent-subdomain policy"},
 		{"bad publicSuffixDomain", `{policy:"reject",publicSuffixDomain:"yes"}`, "Invalid public-suffix-domain tag"},
 		{"bad testMode", `{policy:"reject",testMode:"yes"}`, "Invalid test-mode tag"},
+		{"bad alignmentDKIM", `{policy:"reject",alignmentDKIM:"x"}`, "Invalid DMARC DKIM alignment policy"},
+		{"bad alignmentSPF", `{policy:"reject",alignmentSPF:"x"}`, "Invalid DMARC SPF alignment policy"},
 	}
 	for _, tst := range tests {
 		t.Run(tst.desc, func(t *testing.T) {
@@ -301,6 +303,8 @@ func TestLOCBuilderSTRCoordinates(t *testing.T) {
 		{"DMS with symbols", "LOC_BUILDER_STR", `33°51′31″S 151°12′51″E`, "33 51 31.000 S 151 12 51.000 E 3m 0.00m 0.00m 0.00m", ""},
 		{"decimal degrees", "LOC_BUILDER_STR", `25.24°S 153.15°E`, "25 14 24.000 S 153 09 0.000 E 3m 0.00m 0.00m 0.00m", ""},
 		{"decimal degrees builder", "LOC_BUILDER_DMM_STR", `25.24°S 153.15°E`, "25 14 24.000 S 153 09 0.000 E 3m 0.00m 0.00m 0.00m", ""},
+		{"decimal degrees that round to a full minute", "LOC_BUILDER_STR", `1.2°N 8.7°E`, "01 12 0.000 N 08 42 0.000 E 3m 0.00m 0.00m 0.00m", ""},
+		{"decimal degrees that round to a full degree", "LOC_BUILDER_DMM_STR", `51.99999°N 0.99999°W`, "52 00 0.000 N 01 00 0.000 W 3m 0.00m 0.00m 0.00m", ""},
 		{"decimal degrees builder given DMS", "LOC_BUILDER_DMM_STR", `41 24 12.5 N 2 10 26.5 E`, "", "could not parse"},
 		{"no coordinates", "LOC_BUILDER_STR", `nowhere`, "", "could not parse"},
 	}
