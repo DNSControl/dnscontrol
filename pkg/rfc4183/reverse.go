@@ -34,13 +34,13 @@ func ReverseDomainName(cidr string) (string, error) {
 		return "", fmt.Errorf("mask fewer than 8 bits is unreasonable: %s", cidr)
 	}
 
+	// Zero out any host bits.
+	p = p.Masked()
+
 	// Handle IPv6 separately:
 	if p.Addr().Is6() {
 		return reverseIPv6(p.Addr().AsSlice(), p.Bits())
 	}
-
-	// Zero out any host bits.
-	p = p.Masked()
 
 	// IPv4: Implement the RFC4183 process:
 
