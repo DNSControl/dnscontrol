@@ -49,6 +49,7 @@ func (s *SPFRecord) TXT() string {
 const txtStringLength = 255
 
 // TXTSplit returns a set of txt records to use for SPF.
+// domain is the name that s belongs to.
 // pattern given is used to name all chained spf records.
 // patern should include %d, which will be replaced by a counter.
 // should result in fqdn after replacement
@@ -58,13 +59,13 @@ const txtStringLength = 255
 // overhead of that many bytes.  For example, if there are other txt
 // records and you wish to reduce the first SPF record size to prevent
 // DNS over TCP.
-func (s *SPFRecord) TXTSplit(pattern string, overhead int, txtMaxSize int) map[string][]string {
+func (s *SPFRecord) TXTSplit(domain string, pattern string, overhead int, txtMaxSize int) map[string][]string {
 	m := map[string][]string{}
-	s.split("@", pattern, 1, m, overhead, txtMaxSize)
+	s.split(domain, "@", pattern, 1, m, overhead, txtMaxSize)
 	return m
 }
 
-func (s *SPFRecord) split(thisfqdn string, pattern string, nextIdx int, m map[string][]string, overhead int, txtMaxSize int) {
+func (s *SPFRecord) split(domain string, thisfqdn string, pattern string, nextIdx int, m map[string][]string, overhead int, txtMaxSize int) {
 	maxLen := txtMaxSize - overhead
 
 	base := s.TXT()
@@ -99,12 +100,12 @@ func (s *SPFRecord) split(thisfqdn string, pattern string, nextIdx int, m map[st
 			}
 		}
 		if over {
-			newRec.Parts = append(newRec.Parts, part)
+			newRec.Parts = append(newRec.Parts, part.withDomain(domain))
 		}
 	}
 
 	m[thisfqdn] = Chunks(thisText+tail, txtStringLength)
-	newRec.split(nextFQDN, pattern, nextIdx+1, m, 0, txtMaxSize)
+	newRec.split(domain, nextFQDN, pattern, nextIdx+1, m, 0, txtMaxSize)
 }
 
 // FlattenOption alters the behavior of Flatten.
@@ -148,13 +149,32 @@ func (s *SPFRecord) flatten(spec string, opts flattenOptions) *SPFRecord {
 			if n := len(parts); n > 0 && isAllMechanism(parts[n-1].Text) {
 				parts = parts[:n-1]
 			}
-			newRec.Parts = append(newRec.Parts, parts...)
+			for _, part := range parts {
+				newRec.Parts = append(newRec.Parts, part.withDomain(p.IncludeDomain))
+			}
 		}
 	}
 	if !opts.keepIgnoredRedirects {
 		newRec.dropIgnoredRedirects()
 	}
 	return newRec
+}
+
+// withDomain returns p with domain added if p is an "a", "mx" or "ptr"
+// mechanism without one. RFC 7208 Section 4.8 lets such a mechanism use the
+// domain of its own record, so it would change its meaning in another record.
+func (p *SPFPart) withDomain(domain string) *SPFPart {
+	name, cidr := trimQualifier(p.Text), ""
+	if i := strings.IndexByte(name, '/'); i >= 0 {
+		name, cidr = name[:i], name[i:]
+	}
+	switch strings.ToLower(name) {
+	case "a", "mx", "ptr":
+		q := *p
+		q.Text = strings.TrimSuffix(p.Text, cidr) + ":" + domain + cidr
+		return &q
+	}
+	return p
 }
 
 // dropIgnoredRedirects removes the redirect= modifiers of s. RFC 7208 Section
