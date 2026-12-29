@@ -177,14 +177,7 @@ func (c *Change) CreateCorrectionWithMessage(msg string, correctionFunction func
 //
 // Examples include: AZURE_DNS, GCORE, NS1, ROUTE53, VULTR.
 func ByRecordSet(existing models.Records, dc *models.DomainConfig, compFunc ComparableFunc) (ChangeList, int, error) {
-	result, err := ByRecordSetWithResults(existing, dc, compFunc)
-	return result.Instructions, result.ActualChangeCount, err
-}
-
-// ByRecordSetWithResults also returns the effective desired records, including
-// records preserved by IGNORE* and NO_PURGE after the configured records.
-func ByRecordSetWithResults(existing models.Records, dc *models.DomainConfig, compFunc ComparableFunc) (ByResults, error) {
-	return byHelperStruct(analyzeByRecordSet, existing, dc, compFunc)
+	return byHelper(analyzeByRecordSet, existing, dc, compFunc)
 }
 
 // ByLabel takes two lists of records (existing and desired) and

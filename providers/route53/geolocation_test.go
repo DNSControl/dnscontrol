@@ -1,14 +1,19 @@
 package route53
 
 import (
-	"fmt"
+	"encoding/xml"
+	"io"
 	"maps"
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
 
 	dnsv2 "codeberg.org/miekg/dns"
 	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/credentials"
+	r53 "github.com/aws/aws-sdk-go-v2/service/route53"
 	r53Types "github.com/aws/aws-sdk-go-v2/service/route53/types"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -37,6 +42,133 @@ func geoRecord(t *testing.T, metadata map[string]string) *models.RecordConfig {
 
 func auditRoute53(records models.Records) []error {
 	return (&route53Provider{}).AuditRecords(records)
+}
+
+type capturedChange struct {
+	Action        string   `xml:"Action"`
+	Type          string   `xml:"ResourceRecordSet>Type"`
+	ID            string   `xml:"ResourceRecordSet>SetIdentifier"`
+	HealthCheckID string   `xml:"ResourceRecordSet>HealthCheckId"`
+	Country       string   `xml:"ResourceRecordSet>GeoLocation>CountryCode"`
+	Alias         string   `xml:"ResourceRecordSet>AliasTarget>DNSName"`
+	Values        []string `xml:"ResourceRecordSet>ResourceRecords>ResourceRecord>Value"`
+}
+
+// newCapturingProvider returns a provider whose change requests are recorded.
+func newCapturingProvider(t *testing.T) (*route53Provider, func() [][]capturedChange) {
+	t.Helper()
+	var bodies [][]byte
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		bodies = append(bodies, body)
+		w.Header().Set("Content-Type", "application/xml")
+		_, _ = io.WriteString(w, `<ChangeResourceRecordSetsResponse xmlns="https://route53.amazonaws.com/doc/2013-04-01/"><ChangeInfo><Id>/change/123</Id><Status>PENDING</Status><SubmittedAt>2026-11-06T00:00:00Z</SubmittedAt></ChangeInfo></ChangeResourceRecordSetsResponse>`)
+	}))
+	t.Cleanup(server.Close)
+	client := r53.New(r53.Options{
+		Region:       "us-east-1",
+		Credentials:  aws.NewCredentialsCache(credentials.NewStaticCredentialsProvider("key", "secret", "")),
+		BaseEndpoint: aws.String(server.URL),
+		HTTPClient:   server.Client(),
+	})
+	provider := &route53Provider{
+		client:        client,
+		zonesByDomain: map[string]r53Types.HostedZone{"example.com": {Id: aws.String("zone")}},
+	}
+	return provider, func() [][]capturedChange {
+		var batches [][]capturedChange
+		for _, body := range bodies {
+			var request struct {
+				Changes []capturedChange `xml:"ChangeBatch>Changes>Change"`
+			}
+			if err := xml.Unmarshal(body, &request); err != nil {
+				t.Fatalf("invalid request XML: %v: %s", err, body)
+			}
+			batches = append(batches, request.Changes)
+		}
+		return batches
+	}
+}
+
+func geoSet(id, country string, values ...string) r53Types.ResourceRecordSet {
+	set := r53Types.ResourceRecordSet{
+		Name:          aws.String("www.example.com."),
+		Type:          r53Types.RRTypeA,
+		TTL:           aws.Int64(300),
+		SetIdentifier: aws.String(id),
+		GeoLocation:   &r53Types.GeoLocation{CountryCode: aws.String(country)},
+	}
+	for _, value := range values {
+		set.ResourceRecords = append(set.ResourceRecords, r53Types.ResourceRecord{Value: aws.String(value)})
+	}
+	return set
+}
+
+func existingFromSets(t *testing.T, sets ...r53Types.ResourceRecordSet) models.Records {
+	t.Helper()
+	dc := models.MustNewDomainConfig("example.com")
+	var records models.Records
+	for _, set := range sets {
+		recs, err := nativeToRecords(dc, set, "example.com")
+		if err != nil {
+			t.Fatal(err)
+		}
+		records = append(records, recs...)
+	}
+	return records
+}
+
+func desiredGeo(t *testing.T, id, country, value string) *models.RecordConfig {
+	t.Helper()
+	dc := models.MustNewDomainConfig("example.com")
+	r := dc.MustNewRecordConfig("www", 300, dnsv2.TypeA, value)
+	r.Metadata = map[string]string{r53meta.SetIdentifier: id, r53meta.GeoCountry: country}
+	return r
+}
+
+func aliasGeoSet(id, country, target string) r53Types.ResourceRecordSet {
+	return r53Types.ResourceRecordSet{
+		Name:          aws.String("www.example.com."),
+		Type:          r53Types.RRTypeA,
+		SetIdentifier: aws.String(id),
+		GeoLocation:   &r53Types.GeoLocation{CountryCode: aws.String(country)},
+		AliasTarget:   &r53Types.AliasTarget{DNSName: aws.String(target), HostedZoneId: aws.String("Z1")},
+	}
+}
+
+func desiredGeoAlias(t *testing.T, id, country, target string) *models.RecordConfig {
+	t.Helper()
+	dc := models.MustNewDomainConfig("example.com")
+	r := dc.MustNewRecordConfig("www", 300, privatetypes.TypeR53ALIAS, "A", target, "false", "Z1")
+	r.Metadata = map[string]string{r53meta.SetIdentifier: id, r53meta.GeoCountry: country}
+	return r
+}
+
+func applyChanges(t *testing.T, existing models.Records, dc *models.DomainConfig) [][]capturedChange {
+	t.Helper()
+	provider, captured := newCapturingProvider(t)
+	corrections, _, err := provider.GetZoneRecordsCorrections(dc, existing)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range corrections {
+		if c.F == nil { // IGNORE and NO_PURGE reports
+			continue
+		}
+		if err := c.F(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return captured()
+}
+
+func singleBatch(t *testing.T, existing models.Records, dc *models.DomainConfig) []capturedChange {
+	t.Helper()
+	batches := applyChanges(t, existing, dc)
+	if len(batches) != 1 {
+		t.Fatalf("expected one batch: %+v", batches)
+	}
+	return batches[0]
 }
 
 func TestAuditWeightedRoutingMetadata(t *testing.T) {
@@ -72,6 +204,33 @@ func TestAuditWeightedRoutingMetadata(t *testing.T) {
 				t.Fatalf("errors = %v, want one containing %q", errs, test.want)
 			}
 		})
+	}
+}
+
+func TestGeolocationLocationOnlyUpdate(t *testing.T) {
+	existing := existingFromSets(t, geoSet("web", "DE", "192.0.2.1"))
+	desired := desiredGeo(t, "web", "FR", "192.0.2.1")
+	changes := singleBatch(t, existing, testDomain(desired))
+	if len(changes) != 1 || changes[0].Action != "UPSERT" || changes[0].ID != "web" || changes[0].Country != "FR" {
+		t.Fatalf("expected one UPSERT for the new location, got %+v", changes)
+	}
+}
+
+func TestGeolocationIgnoreExplicitTypes(t *testing.T) {
+	alias := aliasGeoSet("de", "DE", "de.example.com.")
+	alias.Type = r53Types.RRTypeCname
+	cname := geoSet("default", "*", "fallback.example.net.")
+	cname.Type = r53Types.RRTypeCname
+	for _, tc := range []struct {
+		types   string
+		deletes int
+	}{{"CNAME", 1}, {"R53_ALIAS,CNAME", 0}} {
+		dc := testDomain()
+		dc.Unmanaged = []*models.UnmanagedConfig{{LabelPattern: "www", RTypePattern: tc.types}}
+		batches := applyChanges(t, existingFromSets(t, alias, cname), dc)
+		if len(batches) != tc.deletes || (tc.deletes == 1 && (len(batches[0]) != 1 || batches[0][0].Action != "DELETE" || batches[0][0].ID != "de")) {
+			t.Fatalf("IGNORE_NAME(www, %s): unexpected changes %+v", tc.types, batches)
+		}
 	}
 }
 
@@ -113,7 +272,9 @@ func TestGeolocationNativeRoundTrip(t *testing.T) {
 				t.Fatalf("metadata = %#v, want %#v", got, test.metadata)
 			}
 			rrset := &r53Types.ResourceRecordSet{}
-			applyR53RoutingFieldsToRRSet(rrset, records[0])
+			if err := applyR53RoutingFieldsToRRSet(rrset, records); err != nil {
+				t.Fatal(err)
+			}
 			if rrset.GeoLocation == nil ||
 				aws.ToString(rrset.GeoLocation.CountryCode) != aws.ToString(test.geo.CountryCode) ||
 				aws.ToString(rrset.GeoLocation.ContinentCode) != aws.ToString(test.geo.ContinentCode) ||
@@ -127,291 +288,30 @@ func TestGeolocationNativeRoundTrip(t *testing.T) {
 	}
 }
 
-func unsupportedSet(mutate func(*r53Types.ResourceRecordSet)) r53Types.ResourceRecordSet {
-	set := r53Types.ResourceRecordSet{
-		Name:            aws.String("www.example.com."),
-		Type:            r53Types.RRTypeA,
-		TTL:             aws.Int64(300),
-		SetIdentifier:   aws.String("id"),
-		ResourceRecords: []r53Types.ResourceRecord{{Value: aws.String("192.0.2.1")}},
-	}
-	mutate(&set)
-	return set
-}
-
-func TestUnsupportedRoutingPoliciesAreDetected(t *testing.T) {
-	dc := models.MustNewDomainConfig("example.com")
-	tests := []struct {
-		name string
-		set  func(*r53Types.ResourceRecordSet)
-	}{
-		{"multivalue", func(s *r53Types.ResourceRecordSet) { s.MultiValueAnswer = aws.Bool(true) }},
-		{"geoproximity", func(s *r53Types.ResourceRecordSet) { s.GeoProximityLocation = &r53Types.GeoProximityLocation{} }},
-		{"cidr", func(s *r53Types.ResourceRecordSet) { s.CidrRoutingConfig = &r53Types.CidrRoutingConfig{} }},
-		{"latency", func(s *r53Types.ResourceRecordSet) { s.Region = "us-east-1" }},
-		{"failover", func(s *r53Types.ResourceRecordSet) { s.Failover = r53Types.ResourceRecordSetFailoverPrimary }},
-		// A set identifier is only meaningful together with a supported or recognized routing policy.
-		{"unrecognized", func(s *r53Types.ResourceRecordSet) {}},
-		// Only US subdivisions can be written (and validated) in a DNSControl config.
-		{"subdivision", func(s *r53Types.ResourceRecordSet) {
-			s.GeoLocation = &r53Types.GeoLocation{CountryCode: aws.String("UA"), SubdivisionCode: aws.String("43")}
-		}},
-		// CA is a valid US subdivision, but not under another country.
-		{"subdivision", func(s *r53Types.ResourceRecordSet) {
-			s.GeoLocation = &r53Types.GeoLocation{CountryCode: aws.String("DE"), SubdivisionCode: aws.String("CA")}
-		}},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			existing, err := nativeToRecords(dc, unsupportedSet(test.set), "example.com")
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got := existing[0].Metadata[r53UnsupportedPolicy]; got != test.name {
-				t.Fatalf("unsupported policy = %q, want %q", got, test.name)
-			}
-		})
-	}
-}
-
-func TestRoutingHealthChecks(t *testing.T) {
-	set := weightedSet("w", 10, "192.0.2.1")
-	set.HealthCheckId = aws.String("hc")
-	if m := existingFromSets(t, set)[0].Metadata; m[r53UnsupportedPolicy] != "" || m[r53meta.HealthCheckID] != "hc" || m[r53meta.Weight] != "10" {
-		t.Fatalf("unexpected weighted metadata: %v", m)
-	}
-	// Simple health checks remain unmanaged.
-	set.Weight, set.SetIdentifier = nil, nil
-	existing := existingFromSets(t, set)
-	if existing[0].Metadata[r53meta.HealthCheckID] != "" {
-		t.Fatal("unexpected simple health check")
-	}
-	provider, _ := newCapturingProvider(t)
-	if _, count, err := provider.GetZoneRecordsCorrections(testDomain(geoRecord(t, nil)), existing); err != nil || count != 0 {
-		t.Fatalf("unchanged simple record: count=%d err=%v", count, err)
-	}
-}
-
-// TestUnsupportedRoutingPoliciesAreProtected checks what happens to a set that
-// DNSControl does not manage: pure deletion purges it with its original
-// ResourceRecordSet, NO_PURGE/IGNORE_NAME leave it untouched, and any desired
-// record at the same (name, effectiveType) is refused.
-func TestUnsupportedRoutingPoliciesAreProtected(t *testing.T) {
-	latency := unsupportedSet(func(s *r53Types.ResourceRecordSet) { s.Region = "us-east-1" })
-	alias := aliasGeoSet("west", "DE", "lb.example.net.")
-	alias.GeoLocation, alias.Region = nil, "us-west-1"
-	multi := unsupportedSet(func(s *r53Types.ResourceRecordSet) { s.MultiValueAnswer = aws.Bool(true) })
-	subdivision := geoSet("id", "UA", "192.0.2.1")
-	subdivision.GeoLocation.SubdivisionCode = aws.String("43")
-	for _, tc := range []struct {
-		name, types string
-		sets        []r53Types.ResourceRecordSet
-	}{
-		{"latency", "A", []r53Types.ResourceRecordSet{latency}},
-		{"alias", "R53_ALIAS", []r53Types.ResourceRecordSet{alias}},
-		{"mixed", "A,R53_ALIAS", []r53Types.ResourceRecordSet{latency, alias}},
-		{"multivalue", "A", []r53Types.ResourceRecordSet{multi}},
-		{"subdivision", "A", []r53Types.ResourceRecordSet{subdivision}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			existing := existingFromSets(t, tc.sets...)
-			provider, captured := newCapturingProvider(t)
-			keep, ignore := testDomain(), testDomain()
-			keep.KeepUnknown = true
-			ignore.Unmanaged = []*models.UnmanagedConfig{{LabelPattern: "www", RTypePattern: tc.types}}
-			for _, dc := range []*models.DomainConfig{testDomain(existing...), keep, ignore} {
-				corrections, count, err := provider.GetZoneRecordsCorrections(dc, existing)
-				if err != nil || count != 0 {
-					t.Fatalf("expected no changes, count=%d err=%v", count, err)
-				}
-				for _, c := range corrections {
-					if c.F != nil {
-						t.Fatalf("unexpected correction: %s", c.Msg)
-					}
-				}
-			}
-			want := fmt.Sprintf(`IGNORE_NAME("www", %q)`, tc.types)
-			beside := testDomain(desiredGeo(t, "fr", "FR", "192.0.2.2"))
-			beside.Unmanaged = []*models.UnmanagedConfig{{TargetPattern: existing[0].GetTargetField()}}
-			for _, dc := range []*models.DomainConfig{
-				testDomain(geoRecord(t, nil)), testDomain(desiredGeo(t, "id", "DE", "192.0.2.1")),
-				testDomain(desiredWeighted(t, "w1", "50", "192.0.2.2")),
-				testDomain(desiredGeoAlias(t, "de", "DE", "lb2.example.net.")), beside,
-			} {
-				if _, _, err := provider.GetZoneRecordsCorrections(dc, existing); err == nil || !strings.Contains(err.Error(), want) {
-					t.Fatalf("expected %s for %s, got %v", want, dc.Records[0].Type, err)
-				}
-			}
-			corrections, count, err := provider.GetZoneRecordsCorrections(testDomain(), existing)
-			if err != nil || count != len(tc.sets) {
-				t.Fatalf("purge count=%d err=%v", count, err)
-			}
-			runCorrections(t, corrections)
-			batches := captured()
-			if len(batches) != 1 || len(batches[0]) != len(tc.sets) {
-				t.Fatalf("unexpected purge: %+v", batches)
-			}
-			for _, c := range batches[0] {
-				if c.Action != "DELETE" || c.Name != "www.example.com." || c.Type != "A" {
-					t.Fatalf("unexpected deletion: %+v", c)
-				}
-				if c.ID == "west" {
-					if c.Alias != "lb.example.net." || c.Region != "us-west-1" {
-						t.Fatalf("lost alias policy: %+v", c)
-					}
-					continue
-				}
-				if c.ID != "id" || !slices.Equal(c.Values, []string{"192.0.2.1"}) ||
-					(tc.name == "multivalue" && c.MultiValue != "true") ||
-					(tc.name == "subdivision" && (c.Country != "UA" || c.Subdivision != "43")) ||
-					((tc.name == "latency" || tc.name == "mixed") && c.Region != "us-east-1") {
-					t.Fatalf("lost original set: %+v", c)
-				}
-			}
-		})
-	}
-}
-
-// TestRoutingPolicyMigrationRejectsProtectedRecords verifies that an atomic
-// replacement refuses to run when NO_PURGE or an IGNORE rule protects any
-// record in the group.
-func TestRoutingPolicyMigrationRejectsProtectedRecords(t *testing.T) {
-	dc := models.MustNewDomainConfig("example.com")
-	plain := r53Types.ResourceRecordSet{
-		Name:            aws.String("www.example.com."),
-		Type:            r53Types.RRTypeA,
-		TTL:             aws.Int64(300),
-		ResourceRecords: []r53Types.ResourceRecord{{Value: aws.String("192.0.2.1")}},
-	}
-	alias := r53Types.ResourceRecordSet{
-		Name:        aws.String("www.example.com."),
-		Type:        r53Types.RRTypeA,
-		AliasTarget: &r53Types.AliasTarget{DNSName: aws.String("lb.example.net."), HostedZoneId: aws.String("Z1")},
-	}
-	desiredPlain := dc.MustNewRecordConfig("www", 300, dnsv2.TypeA, "192.0.2.2")
-	desiredPlain.Metadata = map[string]string{r53meta.SetIdentifier: "id", r53meta.GeoCountry: "DE"}
-
-	desiredAlias := dc.MustNewRecordConfig("www", 300, privatetypes.TypeR53ALIAS, "A", "lb2.example.net.", "false", "Z1")
-	desiredAlias.Metadata = map[string]string{r53meta.SetIdentifier: "de", r53meta.GeoCountry: "DE"}
-
-	noPurgeDC := testDomain(desiredPlain)
-	noPurgeDC.KeepUnknown = true
-
-	ignoreTargetDC := testDomain(desiredPlain)
-	ignoreTargetDC.Unmanaged = []*models.UnmanagedConfig{{TargetPattern: "192.0.2.1"}}
-
-	ignoreAliasDC := testDomain(desiredAlias)
-	ignoreAliasDC.UnmanagedUnsafe = true
-	ignoreAliasDC.Unmanaged = []*models.UnmanagedConfig{{LabelPattern: "*", RTypePattern: "R53_ALIAS", TargetPattern: "*"}}
-
-	multiPlain := r53Types.ResourceRecordSet{
-		Name: aws.String("www.example.com."),
-		Type: r53Types.RRTypeA,
-		TTL:  aws.Int64(300),
-		ResourceRecords: []r53Types.ResourceRecord{
-			{Value: aws.String("192.0.2.1")},
-			{Value: aws.String("192.0.2.2")},
-		},
-	}
-	multiPlainIgnoreTargetDC := testDomain(desiredGeo(t, "de", "DE", "192.0.2.1"))
-	multiPlainIgnoreTargetDC.Unmanaged = []*models.UnmanagedConfig{{TargetPattern: "192.0.2.2"}}
-
-	multiGeo := multiGeoSet("de", "DE", "192.0.2.1", "192.0.2.2")
-	multiGeoToSimpleIgnoreTargetDC := testDomain(geoRecord(t, nil))
-	multiGeoToSimpleIgnoreTargetDC.Unmanaged = []*models.UnmanagedConfig{{TargetPattern: "192.0.2.2"}}
-
-	provider := &route53Provider{zonesByDomain: map[string]r53Types.HostedZone{"example.com": {Id: aws.String("zone")}}}
-	for _, test := range []struct {
-		name     string
-		existing r53Types.ResourceRecordSet
-		dc       *models.DomainConfig
-		want     string
-	}{
-		{"NO_PURGE", plain, noPurgeDC, "NO_PURGE"},
-		{"IGNORE by target", plain, ignoreTargetDC, "protected by IGNORE"},
-		// IGNORE matches the record type as written in the config (R53_ALIAS), not
-		// the type the alias is served as (A); the check must follow the former.
-		{"IGNORE of R53_ALIAS", alias, ignoreAliasDC, "protected by IGNORE"},
-		{"multi-value simple to geo with IGNORE_TARGET", multiPlain, multiPlainIgnoreTargetDC, "protected by IGNORE"},
-		{"multi-value geo to simple with IGNORE_TARGET", multiGeo, multiGeoToSimpleIgnoreTargetDC, "protected by IGNORE"},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			existing, err := nativeToRecords(dc, test.existing, "example.com")
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, _, err := provider.GetZoneRecordsCorrections(test.dc, existing); err == nil || !strings.Contains(err.Error(), test.want) {
-				t.Fatalf("migration must refuse to delete a protected record, got %v", err)
-			}
-		})
-	}
-}
-
-func TestUnsupportedPolicyHintIncludesSupportedSiblings(t *testing.T) {
-	alias := aliasGeoSet("unsupported", "UA", "lb.example.net.")
-	alias.GeoLocation.SubdivisionCode = aws.String("43")
-	existing := existingFromSets(t, geoSet("de", "DE", "192.0.2.1"), alias)
-	provider, _ := newCapturingProvider(t)
-	_, _, err := provider.GetZoneRecordsCorrections(testDomain(geoRecord(t, nil)), existing)
-	if err == nil || !strings.Contains(err.Error(), `IGNORE_NAME("www", "A,R53_ALIAS")`) {
-		t.Fatalf("expected an ignore rule protecting both sets, got %v", err)
-	}
-}
-
-func TestUnsupportedWildcardHint(t *testing.T) {
-	set := unsupportedSet(func(s *r53Types.ResourceRecordSet) { s.Region = "us-east-1" })
-	set.Name = aws.String("*.example.com.")
-	provider, _ := newCapturingProvider(t)
-	dc := testDomain()
-	dc.AddRecordConfig(dc.MustNewRecordConfig("*", 300, dnsv2.TypeA, "192.0.2.2"))
-	_, _, err := provider.GetZoneRecordsCorrections(dc, existingFromSets(t, set))
-	if err == nil || !strings.Contains(err.Error(), `IGNORE_NAME("\\*", "A")`) {
-		t.Fatalf("expected a literal wildcard in the ignore rule, got %v", err)
-	}
-}
-
-func TestPreservedGeoSets(t *testing.T) {
-	for _, keep := range []bool{false, true} {
-		for _, country := range []string{"DE", "FR"} {
-			provider, captured := newCapturingProvider(t)
-			existing := existingFromSets(t, geoSet("de", "DE", "192.0.2.1"))
-			dc := testDomain(desiredGeo(t, "new", country, "192.0.2.2"))
-			dc.KeepUnknown = keep
-			if !keep {
-				dc.Unmanaged = []*models.UnmanagedConfig{{TargetPattern: "192.0.2.1"}}
-			}
-			corrections, _, err := provider.GetZoneRecordsCorrections(dc, existing)
-			if country == "DE" {
-				if err == nil || len(corrections) != 0 {
-					t.Errorf("NO_PURGE=%v: expected protected location conflict", keep)
-				}
-				continue
-			}
-			if err != nil {
-				t.Errorf("NO_PURGE=%v: independent location rejected: %v", keep, err)
-				continue
-			}
-			runCorrections(t, corrections)
-			if got := changeSummary(captured()); len(got) != 1 || got[0] != "UPSERT A new FR" {
-				t.Errorf("NO_PURGE=%v: expected only FR upsert, got %v", keep, got)
-			}
-		}
-	}
-}
-
 func TestIgnoredValueInGeoSet(t *testing.T) {
-	provider, captured := newCapturingProvider(t)
-	existing := existingFromSets(t, multiGeoSet("de", "DE", "192.0.2.1", "192.0.2.2"))
+	existing := existingFromSets(t, geoSet("de", "DE", "192.0.2.1", "192.0.2.2"))
 	dc := testDomain(desiredGeo(t, "de", "DE", "192.0.2.3"))
 	dc.Unmanaged = []*models.UnmanagedConfig{{TargetPattern: "192.0.2.1"}}
-	corrections, _, err := provider.GetZoneRecordsCorrections(dc, existing)
-	if err != nil {
-		t.Fatal(err)
+	changes := singleBatch(t, existing, dc)
+	if len(changes) != 1 {
+		t.Fatalf("expected one change, got %v", changes)
 	}
-	runCorrections(t, corrections)
-	got := captured()[0][0]
+	got := changes[0]
 	if got.Action != "UPSERT" || len(got.Values) != 2 || !slices.Contains(got.Values, "192.0.2.1") || !slices.Contains(got.Values, "192.0.2.3") {
 		t.Fatalf("expected preserved and new values, got %+v", got)
+	}
+}
+
+func TestGeolocationConflictingSetValues(t *testing.T) {
+	// A single AWS record set cannot encode two locations, even when the
+	// values come from different sources during reconciliation.
+	provider, _ := newCapturingProvider(t)
+	existing := existingFromSets(t, geoSet("web", "DE", "192.0.2.1"))
+	dc := testDomain(desiredGeo(t, "web", "FR", "192.0.2.2"))
+	dc.Unmanaged = []*models.UnmanagedConfig{{TargetPattern: "192.0.2.1"}}
+	corrections, _, err := provider.GetZoneRecordsCorrections(dc, existing)
+	if err == nil || !strings.Contains(err.Error(), "web") || len(corrections) != 0 {
+		t.Fatalf("expected a conflict for web, got %v and %d corrections", err, len(corrections))
 	}
 }
 
@@ -422,39 +322,6 @@ func TestIgnoredAliasTargetConflict(t *testing.T) {
 	dc.Unmanaged = []*models.UnmanagedConfig{{TargetPattern: "old.example.net."}}
 	if _, _, err := provider.GetZoneRecordsCorrections(dc, existing); err == nil || !strings.Contains(err.Error(), "www.example.com") {
 		t.Fatalf("expected alias conflict at www.example.com, got %v", err)
-	}
-}
-
-func TestRoutingPolicyMigrationRejectsOversizedBatch(t *testing.T) {
-	dc := models.MustNewDomainConfig("example.com")
-	set := r53Types.ResourceRecordSet{Name: aws.String("www.example.com."), Type: r53Types.RRTypeTxt, TTL: aws.Int64(300)}
-	chunk := `"` + strings.Repeat("a", 250) + `"`
-	// Each TXT value has 8 quoted 250-char strings (~2020 chars).
-	// 9 records deleted + 9 created > 32,000 Value characters.
-	for i := range 9 {
-		val := strings.Repeat(chunk+" ", 7) + fmt.Sprintf(`"%s%d"`, strings.Repeat("b", 240), i)
-		set.ResourceRecords = append(set.ResourceRecords, r53Types.ResourceRecord{Value: aws.String(val)})
-	}
-	existing, err := nativeToRecords(dc, set, "example.com")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var desired models.Records
-	countries := []string{"DE", "FR", "US", "GB", "CA", "AU", "JP", "BR", "IN"}
-	for i, record := range existing {
-		recCopy, err := record.Copy()
-		if err != nil {
-			t.Fatal(err)
-		}
-		recCopy.Metadata = map[string]string{r53meta.SetIdentifier: fmt.Sprintf("id-%d", i), r53meta.GeoCountry: countries[i]}
-		desired = append(desired, recCopy)
-	}
-	if errs := auditRoute53(desired); len(errs) != 0 {
-		t.Fatalf("invalid desired records: %v", errs)
-	}
-	provider := &route53Provider{zonesByDomain: map[string]r53Types.HostedZone{"example.com": {Id: aws.String("zone")}}}
-	if _, _, err := provider.GetZoneRecordsCorrections(testDomain(desired...), existing); err == nil || !strings.Contains(err.Error(), "batch limits") {
-		t.Fatalf("oversized atomic migration must fail before producing corrections, got %v", err)
 	}
 }
 
@@ -509,5 +376,93 @@ func TestGeolocationMultipleValuesRoundTripAndDiff(t *testing.T) {
 	changes, count, err = diff2.ByRecordSet(existing, testDomain(hcChanged...), r53ComparableFunc)
 	if err != nil || count != 2 || len(changes) != 1 {
 		t.Fatalf("health check change must produce 1 record-set change for 2 records: changes=%v count=%d err=%v", changes, count, err)
+	}
+}
+
+func TestGeolocatedCNAMEAndAliasCorrections(t *testing.T) {
+	dc := models.MustNewDomainConfig("example.com")
+	cname := func(id, country, target, hc string) *models.RecordConfig {
+		r := dc.MustNewRecordConfig("cdn", 300, dnsv2.TypeCNAME, target)
+		r.Metadata = map[string]string{r53meta.SetIdentifier: id, r53meta.GeoCountry: country}
+		if hc != "" {
+			r.Metadata[r53meta.HealthCheckID] = hc
+		}
+		return r
+	}
+	alias := desiredGeoAlias(t, "default", "*", "lb.example.net.")
+	desired := models.Records{
+		cname("de", "DE", "de.example.net.", "hc-de"),
+		cname("fr", "FR", "fr.example.net.", ""),
+		alias,
+	}
+	if errs := auditRoute53(desired); len(errs) != 0 {
+		t.Fatalf("audit: %v", errs)
+	}
+	got := map[string]capturedChange{}
+	for _, c := range singleBatch(t, nil, testDomain(desired...)) {
+		got[c.ID] = c
+	}
+	if c := got["de"]; c.Type != "CNAME" || c.Country != "DE" || c.HealthCheckID != "hc-de" || len(c.Values) != 1 || c.Values[0] != "de.example.net." {
+		t.Errorf("de CNAME: %+v", c)
+	}
+	if c := got["fr"]; c.Type != "CNAME" || c.Country != "FR" || c.HealthCheckID != "" {
+		t.Errorf("fr CNAME: %+v", c)
+	}
+	if c := got["default"]; c.Type != "A" || c.Country != "*" || c.Alias != "lb.example.net." {
+		t.Errorf("default alias: %+v", c)
+	}
+	// RecordConfig.Key() groups an alias by its effective type and set identifier.
+	if key := alias.Key().Type; key != "R53_ALIAS_A!default" {
+		t.Errorf("alias record set key = %q, want R53_ALIAS_A!default", key)
+	}
+}
+
+func TestUnchangedGeolocatedRecordsProduceNoCorrections(t *testing.T) {
+	geoHCSet := geoSet("de", "DE", "192.0.2.1")
+	geoHCSet.HealthCheckId = aws.String("hc-1")
+
+	tests := []struct {
+		name     string
+		existing []r53Types.ResourceRecordSet
+		desired  func() models.Records
+	}{
+		{"plain", []r53Types.ResourceRecordSet{geoSet("de", "DE", "192.0.2.1")}, func() models.Records { return models.Records{desiredGeo(t, "de", "DE", "192.0.2.1")} }},
+		{"alias", []r53Types.ResourceRecordSet{aliasGeoSet("de", "DE", "lb.example.net.")}, func() models.Records { return models.Records{desiredGeoAlias(t, "de", "DE", "lb.example.net.")} }},
+		{"plain with health check", []r53Types.ResourceRecordSet{geoHCSet}, func() models.Records {
+			r := desiredGeo(t, "de", "DE", "192.0.2.1")
+			r.Metadata[r53meta.HealthCheckID] = "hc-1"
+			return models.Records{r}
+		}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			provider, _ := newCapturingProvider(t)
+			corrections, count, err := provider.GetZoneRecordsCorrections(testDomain(test.desired()...), existingFromSets(t, test.existing...))
+			if err != nil || count != 0 || len(corrections) != 0 {
+				t.Fatalf("unchanged zone must be a no-op: corrections=%d count=%d err=%v", len(corrections), count, err)
+			}
+		})
+	}
+}
+
+func TestAddingAGeolocationSetOnlyUpsertsNewLocation(t *testing.T) {
+	existing := existingFromSets(t, geoSet("de", "DE", "192.0.2.1"))
+	desired := models.Records{desiredGeo(t, "de", "DE", "192.0.2.1"), desiredGeo(t, "fr", "FR", "192.0.2.2")}
+	changes := singleBatch(t, existing, testDomain(desired...))
+	if len(changes) != 1 || changes[0].Action+" "+changes[0].ID+" "+changes[0].Country != "UPSERT fr FR" {
+		t.Fatalf("changes = %+v, want exactly UPSERT fr FR", changes)
+	}
+}
+
+func TestRemovingAGeolocationSetBatchesWithOtherChanges(t *testing.T) {
+	existing := existingFromSets(t, geoSet("de", "DE", "192.0.2.1"), geoSet("fr", "FR", "192.0.2.2"))
+	desired := models.Records{desiredGeo(t, "de", "DE", "192.0.2.9")}
+	changes := singleBatch(t, existing, testDomain(desired...))
+	var got []string
+	for _, c := range changes {
+		got = append(got, c.Action+" "+c.ID+" "+c.Country)
+	}
+	if len(got) != 2 || ((got[0] != "UPSERT de DE" || got[1] != "DELETE fr FR") && (got[0] != "DELETE fr FR" || got[1] != "UPSERT de DE")) {
+		t.Fatalf("changes = %v", got)
 	}
 }

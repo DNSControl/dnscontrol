@@ -179,11 +179,11 @@ D("example.com", REGISTRAR(), SERVICE("r53_main"),
 
 AWS recommends a default record (`{ country: "*" }`). Without it, unmatched locations and IP addresses that Route 53 cannot locate receive no answer. With [health checks](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-values-geo.html), Route 53 tries broader matching locations in order. If all applicable targets are unhealthy, it returns the most specific match.
 
-All sets at the same name and DNS type must use the same routing policy. DNSControl applies switches between geolocation and simple or weighted routing, location changes and swaps, identifier renames, and alias conversions as a single Route 53 change batch per name and type. These replacements delete sets, so DNSControl refuses them under `NO_PURGE` or when an `IGNORE*()` rule protects a record in the group. You can add an independent location alongside a protected set with a different identifier.
+All sets at the same name and DNS type must use the same routing policy. DNSControl uses the same change batching as weighted records. Route 53 can reject a policy switch, location swap, or identifier rename if a conflicting set still exists. Review `dnscontrol preview` before changing an existing routing configuration.
 
 JavaScript output from `get-zones` includes `R53_GEO()` and associated health check IDs for geolocation records, including aliases.
 
-Other AWS routing policies (such as latency, failover, multivalue answer, IP-based, non-US subdivisions, or records with a set identifier and an unmanaged policy) are not managed by DNSControl. If `dnsconfig.js` defines records at the same name and type as an existing record using one of these policies, DNSControl refuses to modify or overwrite it—remove the conflicting record from `dnsconfig.js` and add `IGNORE_NAME()`. Unmanaged records omitted from `dnsconfig.js` are purged normally unless `IGNORE_NAME()` or `NO_PURGE` is configured.
+`IGNORE_NAME()` matches DNSControl record types. For example, use `IGNORE_NAME("www", "R53_ALIAS,CNAME")` to leave both aliases and ordinary CNAME records at `www` unmanaged. Ignoring only `CNAME` leaves `R53_ALIAS` records subject to normal reconciliation, even when their underlying DNS type is `CNAME`.
 
 `R53_GEO()` is Route 53-specific and intended for Route 53-only domains. If a domain also uses a non-Route 53 provider, that provider ignores `r53_*` metadata and receives the records as plain records, which can fail on multiple `CNAME`s or differing TTLs.
 
