@@ -1,0 +1,114 @@
+{
+  "dns_providers": [],
+  "domains": [
+    {
+      "dnsProviders": {},
+      "name": "foo.com",
+      "records": [
+        {
+          "comparablev3": "192.0.2.5",
+          "filepos": "[line:15:5]",
+          "meta": {
+            "r53_geo_country": "DE",
+            "r53_health_check_id": "12345678-1234-1234-1234-123456789012",
+            "r53_set_identifier": "api-de"
+          },
+          "name": "api",
+          "name_unicode": "api",
+          "rdata": "192.0.2.5",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "A alb-eu.eu-central-1.elb.amazonaws.com. false Z215JYRZR1TBD5",
+          "filepos": "[line:18:5]",
+          "meta": {
+            "r53_geo_continent": "EU",
+            "r53_set_identifier": "app-eu"
+          },
+          "name": "app",
+          "name_unicode": "app",
+          "rdata": "A alb-eu.eu-central-1.elb.amazonaws.com. false Z215JYRZR1TBD5",
+          "ttl": 300,
+          "type": "R53_ALIAS",
+          "typenum": 65298
+        },
+        {
+          "comparablev3": "eu.cdn.example.net.",
+          "filepos": "[line:21:5]",
+          "meta": {
+            "r53_geo_continent": "EU",
+            "r53_set_identifier": "cdn-eu"
+          },
+          "name": "cdn",
+          "name_unicode": "cdn",
+          "rdata": "eu.cdn.example.net.",
+          "ttl": 300,
+          "type": "CNAME",
+          "typenum": 5
+        },
+        {
+          "comparablev3": "192.0.2.1",
+          "filepos": "[line:2:5]",
+          "meta": {
+            "r53_geo_country": "DE",
+            "r53_set_identifier": "de"
+          },
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "192.0.2.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "192.0.2.2",
+          "filepos": "[line:5:5]",
+          "meta": {
+            "r53_geo_continent": "EU",
+            "r53_set_identifier": "eu"
+          },
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "192.0.2.2",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "192.0.2.3",
+          "filepos": "[line:8:5]",
+          "meta": {
+            "r53_geo_country": "US",
+            "r53_geo_subdivision": "CA",
+            "r53_set_identifier": "ca"
+          },
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "192.0.2.3",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "192.0.2.4",
+          "filepos": "[line:12:5]",
+          "meta": {
+            "r53_geo_country": "*",
+            "r53_set_identifier": "default"
+          },
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "192.0.2.4",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "foo.com"
+    }
+  ],
+  "registrars": []
+}

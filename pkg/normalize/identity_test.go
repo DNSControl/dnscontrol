@@ -7,8 +7,10 @@ import (
 	dnsv2 "codeberg.org/miekg/dns"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
+	"github.com/DNSControl/dnscontrol/v5/pkg/privatetypes"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/huaweicloud"
+	_ "github.com/DNSControl/dnscontrol/v5/providers/route53"
 	_ "github.com/DNSControl/dnscontrol/v5/providers/tencentdns"
 )
 
@@ -209,5 +211,61 @@ func TestMixedLineStylesPassValidation(t *testing.T) {
 
 	if errs := validateDomain(t, dc); len(errs) != 0 {
 		t.Fatalf("expected no validation errors, got %v", errs)
+	}
+}
+
+func TestRoute53GeolocationUsesRecordIdentity(t *testing.T) {
+	for _, provider := range []string{"ROUTE53", "-"} {
+		t.Run(provider, func(t *testing.T) {
+			dc := lineDomain(provider)
+			// Same target with independent TTLs, and a CNAME sharing a label with an alias.
+			add := func(rc *models.RecordConfig, meta geoMeta) {
+				rc.Metadata = meta
+				dc.AddRecordConfig(rc)
+			}
+			de, fr := geoCountry("de", "DE"), geoCountry("fr", "FR")
+			add(dc.MustNewRecordConfig("geo", 60, dnsv2.TypeA, "192.0.2.10"), de)
+			add(dc.MustNewRecordConfig("geo", 300, dnsv2.TypeA, "192.0.2.10"), fr)
+			add(dc.MustNewRecordConfig("cdn", 60, dnsv2.TypeCNAME, "de.example.net."), de)
+			add(dc.MustNewRecordConfig("cdn", 300, privatetypes.TypeR53ALIAS, "CNAME", "fr.example.net.", "false", "Z1"), fr)
+			if errs := validateDomain(t, dc); len(errs) != 0 {
+				t.Fatalf("unexpected validation errors: %v", errs)
+			}
+		})
+	}
+}
+
+func TestRoute53MixedWeightedAndSimple(t *testing.T) {
+	dc := lineDomain("ROUTE53")
+	weighted := dc.MustNewRecordConfig("cdn", 60, dnsv2.TypeCNAME, "one.example.net.")
+	weighted.Metadata = map[string]string{"r53_set_identifier": "blue", "r53_weight": "0"}
+	dc.AddRecordConfig(weighted)
+	dc.AddRecordConfig(dc.MustNewRecordConfig("cdn", 60, dnsv2.TypeCNAME, "two.example.net."))
+	if errs := validateDomain(t, dc); len(errs) != 1 || !strings.Contains(errs[0].Error(), "cannot mix R53 weighted and simple") {
+		t.Fatalf("expected a routing policy conflict, got %v", errs)
+	}
+}
+
+func TestRoute53RecordIdentityFallback(t *testing.T) {
+	de := geoCountry("de", "DE")
+	for _, tc := range []struct {
+		name, provider string
+		first, second  geoMeta
+	}{
+		{"duplicate identifier", "-", de, de},
+		{"plain CNAMEs", "-", nil, nil},
+		{"resolved provider without identity", plainProviderType, de, geoCountry("fr", "FR")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dc := lineDomain(tc.provider)
+			a := dc.MustNewRecordConfig("cdn", 60, dnsv2.TypeCNAME, "one.example.net.")
+			b := dc.MustNewRecordConfig("cdn", 60, dnsv2.TypeCNAME, "two.example.net.")
+			a.Metadata, b.Metadata = tc.first, tc.second
+			dc.AddRecordConfig(a)
+			dc.AddRecordConfig(b)
+			if errs := validateDomain(t, dc); len(errs) != 1 || !strings.Contains(errs[0].Error(), "cannot have multiple CNAMEs with same name") {
+				t.Fatalf("expected duplicate CNAME error, got %v", errs)
+			}
+		})
 	}
 }

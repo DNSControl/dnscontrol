@@ -11,6 +11,7 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/pkg/credsfile"
 	"github.com/DNSControl/dnscontrol/v5/pkg/prettyzone"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
+	"github.com/DNSControl/dnscontrol/v5/pkg/r53meta"
 	"github.com/urfave/cli/v3"
 )
 
@@ -358,7 +359,14 @@ func GetZone(args GetZoneArgs) error {
 				}
 
 				// Route 53 metadata
-				for _, key := range []string{"r53_weight", "r53_set_identifier", "r53_health_check_id"} {
+				for _, key := range []string{
+					r53meta.Weight,
+					r53meta.GeoContinent,
+					r53meta.GeoCountry,
+					r53meta.GeoSubdivision,
+					r53meta.SetIdentifier,
+					r53meta.HealthCheckID,
+				} {
 					if v := rec.Metadata[key]; v != "" {
 						providerMeta += "," + key + "=" + v
 					}
@@ -390,7 +398,7 @@ func GetZone(args GetZoneArgs) error {
 	return nil
 }
 
-// jsonQuoted returns a properly escaped JSON string (without quotes).
+// jsonQuoted returns a properly escaped JSON string (including quotes).
 func jsonQuoted(i string) string {
 	// https://stackoverflow.com/questions/51691901
 	b, err := json.Marshal(i)
@@ -542,15 +550,29 @@ func makeCaa(rec *models.RecordConfig, modifiers string) string {
 	// TODO(tlim): Generate a CAA_BUILDER() instead?
 }
 
-// makeR53routing returns the modifiers of a Route 53 weighted record.
-// There are no modifiers for the other routing policies.
+// makeR53routing returns the modifiers of a Route 53 weighted or geolocation
+// record. There are no modifiers for the other routing policies.
 func makeR53routing(rec *models.RecordConfig) string {
-	weight := rec.Metadata["r53_weight"]
-	if weight == "" {
+	var routing string
+	switch {
+	case r53meta.HasWeight(rec):
+		routing = fmt.Sprintf(", R53_WEIGHT(%s, %s)", rec.Metadata[r53meta.Weight], jsonQuoted(rec.Metadata[r53meta.SetIdentifier]))
+	case r53meta.HasGeolocation(rec):
+		var location []string
+		if v := rec.Metadata[r53meta.GeoContinent]; v != "" {
+			location = append(location, "continent: "+jsonQuoted(v))
+		}
+		if v := rec.Metadata[r53meta.GeoCountry]; v != "" {
+			location = append(location, "country: "+jsonQuoted(v))
+		}
+		if v := rec.Metadata[r53meta.GeoSubdivision]; v != "" {
+			location = append(location, "subdivision: "+jsonQuoted(v))
+		}
+		routing = fmt.Sprintf(", R53_GEO({%s}, %s)", strings.Join(location, ", "), jsonQuoted(rec.Metadata[r53meta.SetIdentifier]))
+	default:
 		return ""
 	}
-	routing := fmt.Sprintf(", R53_WEIGHT(%s, %s)", weight, jsonQuoted(rec.Metadata["r53_set_identifier"]))
-	if id := rec.Metadata["r53_health_check_id"]; id != "" {
+	if id := rec.Metadata[r53meta.HealthCheckID]; id != "" {
 		routing += fmt.Sprintf(", R53_HEALTH_CHECK_ID(%s)", jsonQuoted(id))
 	}
 	return routing
