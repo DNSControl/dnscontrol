@@ -183,6 +183,7 @@ dig +short stackoverflow.com txt | wc -c
 Since 582 is bigger than 255, it might not be possible to achieve the goal.  Any value larger than 255 will disable all flattening.  Try 170, then 180, 190 until you get the desired results.
 
 A validator such as [https://www.kitterman.com/spf/validate.html](https://www.kitterman.com/spf/validate.html) will tell you if the queries are being truncated and TCP was required to get the entire record. (Sadly it caches heavily.)
+You can also inspect a live SPF record or test a flattened draft locally before running `dnscontrol push` with [QuorumProof SPF Record Checker](https://quorumproof.com/tools/spf-checker/).
 
 ## Notes about the `spfcache.json`
 
