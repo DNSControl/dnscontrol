@@ -62,14 +62,17 @@ func flattenSPFs(cfg *models.DNSConfig) []error {
 					continue
 				}
 			}
-			for _, k := range sortedKeys(res.Split) {
-				v := res.Split[k]
-				if k == "@" {
-					if err := txt.SetTargetTXTs(v); err != nil {
+			for _, name := range sortedKeys(res.Split) {
+				txts := res.Split[name] // name is "@" or an FQDN.
+				if name == "@" {
+					if err := txt.SetTargetTXTs(txts); err != nil {
 						errs = append(errs, err)
 					}
 				} else {
-					rec, err := domain.NewRecordConfig(nameutil.ToShort(k, domain.Name), txt.TTL, dnsv2.TypeTXT, strings.Join(v, ""))
+					// txts is the record's text, already cut into strings of
+					// at most 255 bytes. NewRecordConfig takes the text whole
+					// and cuts it the same way.
+					rec, err := domain.NewRecordConfig(nameutil.ToShort(name, domain.Name), txt.TTL, dnsv2.TypeTXT, strings.Join(txts, ""))
 					if err != nil {
 						errs = append(errs, err)
 						continue
