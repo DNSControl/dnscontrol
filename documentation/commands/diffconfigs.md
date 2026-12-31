@@ -3,15 +3,21 @@
 `diffconfigs` compares two configuration files and reports the
 differences in the same format as `preview`.
 
-`preview` compares the records that a DNS provider currently serves with
-the records in `dnsconfig.js`. `diffconfigs` compares two configuration
-files instead. The old file plays the part of the provider's records, so
+`preview` compares the records that a DNS provider currently serves ("existing") with
+the records in `dnsconfig.js` ("desired"). `diffconfigs` compares two configuration
+files instead. The old file plays the part of the existing provider's records, so
 the output shows what would change if you replaced the old configuration
 with the new one.
 
 Credentials are not read and no provider is contacted. This makes it
 useful for reviewing a refactor of `dnsconfig.js`. For example, a change
 that only reorganizes the file should report `0 corrections`.
+
+It is also useful for reviewing proposed changes from an untrusted source, such
+as a PR from a fork repository. `diffconfigs` is more secure than `preview`,
+since it has no access to credentials. In theory, if someone were to find
+a vulnerabilty in `preview`, it is less likely that such a vunerability
+could be leveraged if `diffconfigs` was used instead.
 
 ```text
 Syntax:
@@ -25,15 +31,13 @@ Syntax:
    --variable value, -v value Add variable that is passed to JS (applies to both files)
 ```
 
-Both OLDCONFIG and NEWCONFIG are required. There are no default file
-names, because `dnsconfig.js` can be either one: the old file when you
-draft changes in a separate file, or the new file when you compare a
-saved snapshot with your edited `dnsconfig.js`.
+Both OLDCONFIG and NEWCONFIG are required. There are no default file names.
+
+The flags `--dev` and `--variable` only affect `.js` files.
 
 ## File types
 
-Each file is read according to how its name ends. The test is case
-sensitive.
+Each file is read according to its (case-sensitive) filename suffix:
 
 * `.js`: a `dnsconfig.js` file, which is run as usual.
 * `.json`: the output of `dnscontrol print-ir`, read the same way as
@@ -51,10 +55,8 @@ dnscontrol print-ir --out pushed.json
 dnscontrol diffconfigs pushed.json dnsconfig.js
 ```
 
-`--dev` and `--variable` only affect `.js` files. Use the same version
-of `dnscontrol` to write the `.json` file and to compare it. A different
-version may represent records differently, which can show up as changes
-that aren't real.
+Use the same version of `dnscontrol` to write the `.json` file and to compare
+it. The format of `print-ir` output is not guaranteed to be compatible.
 
 {% hint style="warning" %}
 `.json` files don't work with `transform` metadata (the deprecated IP
@@ -87,9 +89,6 @@ Domains in newdnsconfig.js that are not in dnsconfig.js (newly created):
 Done. 4 corrections.
 WARNING: This process does not access the API of any providers. If changes were made outside of dnscontrol they will be invisible. Use `preview --config newdnsconfig.js` to see those changes.
 ```
-
-If the new file is a `.json` file, the warning suggests
-`preview --ir FILE` instead of `preview --config FILE`.
 
 ## What is compared
 
