@@ -79,7 +79,7 @@ func importTransform(srcDomain, dstDomain *models.DomainConfig,
 				if err != nil {
 					return err
 				}
-				if err := r.SetLabel(l, dstDomain.Name); err != nil {
+				if err := r.Relabel(l, dstDomain.Name); err != nil {
 					return err
 				}
 
@@ -97,7 +97,7 @@ func importTransform(srcDomain, dstDomain *models.DomainConfig,
 			if err != nil {
 				return err
 			}
-			if err := r.SetLabel(l, dstDomain.Name); err != nil {
+			if err := r.Relabel(l, dstDomain.Name); err != nil {
 				return err
 			}
 

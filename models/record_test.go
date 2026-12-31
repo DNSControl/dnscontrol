@@ -237,7 +237,7 @@ func Test_makeLabelNameUnicode(t *testing.T) {
 	}
 }
 
-func TestSetLabel(t *testing.T) {
+func TestRelabel(t *testing.T) {
 	tests := []struct {
 		short, origin             string
 		name, nameUnicode         string
@@ -253,8 +253,8 @@ func TestSetLabel(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.short+"/"+tt.origin, func(t *testing.T) {
 			rc := &RecordConfig{}
-			if err := rc.SetLabel(tt.short, tt.origin); err != nil {
-				t.Fatalf("SetLabel: %v", err)
+			if err := rc.Relabel(tt.short, tt.origin); err != nil {
+				t.Fatalf("Relabel: %v", err)
 			}
 			got := []string{rc.Name, rc.NameUnicode, rc.NameFQDN, rc.NameFQDNUnicode}
 			want := []string{tt.name, tt.nameUnicode, tt.nameFQDN, tt.nameFQDNUnicode}

@@ -152,19 +152,18 @@ func (rc *RecordConfig) Copy() (*RecordConfig, error) {
 	return newR, err
 }
 
-// SetLabel sets the .Name/.NameFQDN/.NameUnicode/.NameFQDNUnicode fields
-// given a short name and origin.
+// Relabel moves an existing record to a new label, possibly in a new zone.
+// It sets the .Name/.NameFQDN/.NameUnicode/.NameFQDNUnicode fields given a
+// short name and origin.
 //
 // origin must not have a trailing dot: The entire code base maintains dc.Name
 // without the trailing dot. Finding a dot here means something is very wrong.
 //
 // short must not have a trailing dot: That would mean you have a FQDN, and
-// shouldn't be using SetLabel().
+// shouldn't be using Relabel().
 //
 // Prefer NewRecordConfig and NewRecordConfigParse when creating a record.
-// SetLabel is for changing the label of an existing record, or for
-// reconstructing the derived fields of a record that was deserialized.
-func (rc *RecordConfig) SetLabel(short, origin string) error {
+func (rc *RecordConfig) Relabel(short, origin string) error {
 	// Assertions that make sure the function is being used correctly:
 	if strings.HasSuffix(origin, ".") {
 		panic(fmt.Errorf("origin (%s) is not supposed to end with a dot", origin))

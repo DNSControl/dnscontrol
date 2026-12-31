@@ -26,7 +26,7 @@ func TestCNAMECloudflareProxied(t *testing.T) {
 	// A non-proxied CNAME should still fail.
 	dc2 := models.MustNewDomainConfig("example.com")
 	recCNAME2 := dc2.MustNewRecordConfig("mail", 0, dnsv2.TypeCNAME, "example.com.")
-	//recCNAME2.SetLabel("mail", "mail.example.com")
+	//recCNAME2.Relabel("mail", "mail.example.com")
 	recMX2 := dc2.MustNewRecordConfig("mail", 0, dnsv2.TypeMX, 10, "smtp.example.com.")
 	dc2.AddRecordConfig(recCNAME2)
 	dc2.AddRecordConfig(recMX2)
