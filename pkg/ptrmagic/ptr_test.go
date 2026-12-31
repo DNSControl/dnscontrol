@@ -98,7 +98,7 @@ func TestPtrMagic(t *testing.T) {
 	}
 	for _, tst := range tests {
 		t.Run(fmt.Sprintf("%s %s", tst.name, tst.domain), func(t *testing.T) {
-			o, errs := PtrNameMagic(tst.name, tst.domain)
+			o, errs := Label(tst.name, tst.domain)
 			if errs != nil && !tst.fail {
 				t.Errorf("Got error but expected none (%v)", errs)
 			} else if errs == nil && tst.fail {
