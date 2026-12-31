@@ -1,0 +1,290 @@
+{
+  "dns_providers": [
+    {
+      "name": "bind",
+      "type": "CLOUDFLAREAPI"
+    }
+  ],
+  "domains": [
+    {
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "minimal.com",
+      "records": [
+        {
+          "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "filepos": "[line:6:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "ttl": 300,
+          "type": "TXT",
+          "typenum": 16
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "minimal.com"
+    },
+    {
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "flatten.com",
+      "records": [
+        {
+          "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 ip4:198.51.100.0/24 ~all\"",
+          "filepos": "[line:14:5]",
+          "name": "_rawspf",
+          "name_unicode": "_rawspf",
+          "rdata": "\"v=spf1 ip4:192.0.2.0/24 ip4:198.51.100.0/24 ~all\"",
+          "ttl": 3600,
+          "type": "TXT",
+          "typenum": 16
+        },
+        {
+          "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 ip4:198.51.100.0/24 ~all\"",
+          "filepos": "[line:14:5]",
+          "meta": {
+            "flatten": "spf.example.net,spf2.example.net",
+            "keepIgnoredRedirects": "true"
+          },
+          "name": "mail",
+          "name_unicode": "mail",
+          "rdata": "\"v=spf1 ip4:192.0.2.0/24 ip4:198.51.100.0/24 ~all\"",
+          "ttl": 3600,
+          "type": "TXT",
+          "typenum": 16
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "flatten.com"
+    },
+    {
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "noraw.com",
+      "records": [
+        {
+          "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "filepos": "[line:25:5]",
+          "meta": {
+            "flatten": "spf.example.net"
+          },
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "ttl": 600,
+          "type": "TXT",
+          "typenum": 16
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "noraw.com"
+    },
+    {
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "customraw.com",
+      "records": [
+        {
+          "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "filepos": "[line:35:5]",
+          "meta": {
+            "flatten": "spf.example.net"
+          },
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "ttl": 300,
+          "type": "TXT",
+          "typenum": 16
+        },
+        {
+          "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "filepos": "[line:35:5]",
+          "name": "_myraw",
+          "name_unicode": "_myraw",
+          "rdata": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "ttl": 300,
+          "type": "TXT",
+          "typenum": 16
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "customraw.com"
+    },
+    {
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "split.com",
+      "records": [
+        {
+          "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 include:_spf1.split.com -all\"",
+          "filepos": "[line:44:5]",
+          "meta": {
+            "overhead1": "5",
+            "split": "_spf%d",
+            "txtMaxSize": "60"
+          },
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "\"v=spf1 ip4:192.0.2.0/24 include:_spf1.split.com -all\"",
+          "ttl": 300,
+          "type": "TXT",
+          "typenum": 16
+        },
+        {
+          "comparablev3": "\"v=spf1 ip4:198.51.100.0/24 ip4:203.0.113.0/24 -all\"",
+          "filepos": "[line:44:5]",
+          "meta": {
+            "overhead1": "5",
+            "split": "_spf%d",
+            "txtMaxSize": "60"
+          },
+          "name": "_spf1",
+          "name_unicode": "_spf1",
+          "rdata": "\"v=spf1 ip4:198.51.100.0/24 ip4:203.0.113.0/24 -all\"",
+          "ttl": 300,
+          "type": "TXT",
+          "typenum": 16
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "split.com"
+    },
+    {
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "shared1.com",
+      "records": [
+        {
+          "comparablev3": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
+          "filepos": "[line:53:18]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
+          "ttl": 300,
+          "type": "TXT",
+          "typenum": 16
+        },
+        {
+          "comparablev3": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
+          "filepos": "[line:53:18]",
+          "name": "sub",
+          "name_unicode": "sub",
+          "rdata": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
+          "subdomain": "sub",
+          "ttl": 300,
+          "type": "TXT",
+          "typenum": 16
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "shared1.com"
+    },
+    {
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "shared2.com",
+      "records": [
+        {
+          "comparablev3": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
+          "filepos": "[line:53:18]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
+          "ttl": 900,
+          "type": "TXT",
+          "typenum": 16
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "shared2.com"
+    },
+    {
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "splitnum.com",
+      "records": [
+        {
+          "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 include:_spf1.splitnum.com -all\"",
+          "filepos": "[line:63:5]",
+          "meta": {
+            "overhead1": "5",
+            "split": "_spf%d",
+            "txtMaxSize": "60"
+          },
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "\"v=spf1 ip4:192.0.2.0/24 include:_spf1.splitnum.com -all\"",
+          "ttl": 300,
+          "type": "TXT",
+          "typenum": 16
+        },
+        {
+          "comparablev3": "\"v=spf1 ip4:198.51.100.0/24 ip4:203.0.113.0/24 -all\"",
+          "filepos": "[line:63:5]",
+          "meta": {
+            "overhead1": "5",
+            "split": "_spf%d",
+            "txtMaxSize": "60"
+          },
+          "name": "_spf1",
+          "name_unicode": "_spf1",
+          "rdata": "\"v=spf1 ip4:198.51.100.0/24 ip4:203.0.113.0/24 -all\"",
+          "ttl": 300,
+          "type": "TXT",
+          "typenum": 16
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "splitnum.com"
+    },
+    {
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "nulls.com",
+      "records": [
+        {
+          "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "filepos": "[line:73:5]",
+          "meta": {
+            "flatten": "spf.example.net"
+          },
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "ttl": 300,
+          "type": "TXT",
+          "typenum": 16
+        },
+        {
+          "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "filepos": "[line:73:5]",
+          "name": "_rawspf",
+          "name_unicode": "_rawspf",
+          "rdata": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
+          "ttl": 300,
+          "type": "TXT",
+          "typenum": 16
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "nulls.com"
+    }
+  ],
+  "registrars": [
+    {
+      "name": "none",
+      "type": "-"
+    }
+  ]
+}
