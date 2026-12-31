@@ -153,10 +153,22 @@ func TestClient_deleteRecordString(t *testing.T) {
 				rc = dc.MustNewRecordConfigParse(dc.LabelFromShort(tt.host), tt.ttl, tt.rtype, tt.value)
 			}
 
-			got := deleteRecordString(rc)
+			got := deleteRecordString(rc, tt.value)
 			if got != tt.want {
 				t.Errorf("deleteRecordString() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestToRCDeletesStoredContent(t *testing.T) {
+	rc, err := toRC(models.MustNewDomainConfig("example.com"), map[string]string{
+		"NAME": "www", "TTL": "300", "TYPE": "SVCB", "CONTENT": "1 test.com. ipv4hint=192.0.2.1 port=80",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "www 300 IN SVCB 1 test.com. ipv4hint=192.0.2.1 port=80"; rc.Original != want {
+		t.Errorf("Original = %q, want %q", rc.Original, want)
 	}
 }

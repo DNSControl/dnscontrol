@@ -112,7 +112,7 @@
   {
     "index": 13,
     "value": {
-      "content": "16 svc.example.net. port=8443 alpn=h2",
+      "content": "16 svc.example.net. alpn=h2 port=8443",
       "name": "_8443._foo",
       "ttl": "600",
       "type": "SVCB"

@@ -516,6 +516,18 @@ func TestUpdateSectionEncoding(t *testing.T) {
 	}
 }
 
+func TestInsertUnsortedParams(t *testing.T) {
+	dc := models.MustNewDomainConfig("example.com")
+	for _, rtype := range []uint16{dnsv2.TypeHTTPS, dnsv2.TypeSVCB} {
+		rc := dc.MustNewRecordConfig("www", 300, rtype, 1, ".", "ipv4hint=123.123.123.123 alpn=h3,h2 port=443")
+		update := newUpdate(testZone)
+		insert(update, rc.ToRRv2())
+		if err := update.Pack(); err != nil {
+			t.Errorf("%s: Pack() error = %v", rc.Type, err)
+		}
+	}
+}
+
 func TestGetZoneRecordsCorrections(t *testing.T) {
 	addr, received := serveUpdate(t, dnsv2.RcodeSuccess, nil, nil)
 
