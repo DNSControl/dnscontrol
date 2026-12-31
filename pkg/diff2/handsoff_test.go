@@ -63,16 +63,6 @@ func handsoffHelper(t *testing.T, existingZone, desiredJs string, noPurge bool, 
 	desired := dc.Records
 	absences := dc.EnsureAbsent
 	unmanagedConfigs := dc.Unmanaged
-	// BUG(tlim): For some reason ExecuteJavascriptString() isn't setting the NameFQDN on records.
-	//            This fixes up the records. It is a crass workaround. We should find the real
-	//            cause and fix it.
-	for i, j := range desired {
-		desired[i].SetLabel(j.GetLabel(), "f.com")
-	}
-	for i, j := range absences {
-		absences[i].SetLabel(j.GetLabel(), "f.com")
-	}
-
 	ignored, purged, err := processIgnoreAndNoPurge(
 		"f.com",
 		existing, desired,

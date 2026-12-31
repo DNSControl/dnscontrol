@@ -1424,6 +1424,10 @@ declare function DefaultTTL(ttl: Duration): DomainModifier;
 declare function DnsProvider(name: string, nsCount?: number): DomainModifier;
 
 /**
+ * WARNING: This feature is NOT READY FOR PRODUCTION and should be used
+ * only with adult supervision. It probably doesn't work at all with some DNS
+ * providers. Please file bugs or comments.
+ *
  * `ENSURE_ABSENT_REC()` marks a record that must not exist. DNSControl does not
  * create the record, and deletes it if it is in the zone. This works even when the
  * domain uses [`NO_PURGE`](../domain-modifiers/NO_PURGE.md).
