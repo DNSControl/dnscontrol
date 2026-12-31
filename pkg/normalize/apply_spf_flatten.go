@@ -2,9 +2,11 @@ package normalize
 
 import (
 	"cmp"
+	"maps"
 	"slices"
 	"strings"
 
+	dnsv2 "codeberg.org/miekg/dns"
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/spflib"
 )
@@ -59,19 +61,24 @@ func flattenSPFs(cfg *models.DNSConfig) []error {
 					continue
 				}
 			}
-			for _, k := range sortedKeys(res.Split) {
-				v := res.Split[k]
-				if k == "@" {
-					if err := txt.SetTargetTXTs(v); err != nil {
+			for _, name := range sortedKeys(res.Split) {
+				txts := res.Split[name] // name is "@" or an FQDN without the final dot.
+				if name == "@" {
+					if err := txt.SetTargetTXTs(txts); err != nil {
 						errs = append(errs, err)
 					}
 				} else {
-					cp, _ := txt.Copy()
-					if err := cp.SetTargetTXTs(v); err != nil {
+					rec, err := domain.NewRecordConfig(domain.LabelFromFQDNNoDot(name), txt.TTL, dnsv2.TypeTXT, txts)
+					if err != nil {
 						errs = append(errs, err)
+						continue
 					}
-					cp.SetLabelFromFQDN(k, domain.Name)
-					domain.Records = append(domain.Records, cp)
+					// The split records carry the metadata and origin of the
+					// record they were split from.
+					rec.Metadata = maps.Clone(txt.Metadata)
+					rec.FilePos = txt.FilePos
+					rec.SubDomain = txt.SubDomain
+					domain.Records = append(domain.Records, rec)
 				}
 			}
 		}

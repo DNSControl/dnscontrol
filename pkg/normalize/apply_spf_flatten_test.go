@@ -49,6 +49,8 @@ func TestFlattenSPFs(t *testing.T) {
 	txt.Metadata["flatten"] = "_spf.example.net"
 	txt.Metadata["split"] = "_spf%d"
 	txt.Metadata["txtMaxSize"] = "60"
+	txt.FilePos = "[line:7:5]"
+	txt.SubDomain = "sub"
 
 	errs := flattenSPFs(&models.DNSConfig{Domains: []*models.DomainConfig{dc}})
 	if len(errs) != 0 {
@@ -65,6 +67,13 @@ func TestFlattenSPFs(t *testing.T) {
 	for _, rec := range dc.Records {
 		if got := rec.GetTargetTXTJoined(); got != want[rec.GetLabelFQDN()] {
 			t.Errorf("%s = %q, want %q", rec.GetLabelFQDN(), got, want[rec.GetLabelFQDN()])
+		}
+		// All four name fields must agree, or the IR does not round-trip.
+		if rec.NameUnicode != rec.GetLabel() || rec.NameFQDNUnicode != rec.GetLabelFQDN() {
+			t.Errorf("%s Unicode names = %q, %q; want %q, %q", rec.GetLabelFQDN(), rec.NameUnicode, rec.NameFQDNUnicode, rec.GetLabel(), rec.GetLabelFQDN())
+		}
+		if rec.Metadata["split"] != "_spf%d" || rec.FilePos != "[line:7:5]" || rec.SubDomain != "sub" {
+			t.Errorf("%s did not keep the original's metadata, FilePos and SubDomain: %v %q %q", rec.GetLabelFQDN(), rec.Metadata, rec.FilePos, rec.SubDomain)
 		}
 		if rec.TTL != 300 {
 			t.Errorf("%s TTL = %d, want 300", rec.GetLabelFQDN(), rec.TTL)
