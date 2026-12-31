@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
+	"github.com/DNSControl/dnscontrol/v5/pkg/r53meta"
 	"github.com/DNSControl/dnscontrol/v5/pkg/rejectif"
 )
 
@@ -36,8 +37,20 @@ func rejectifTargetEqualsLabel(rc *models.RecordConfig) error {
 // rejectifInvalidR53Weight validates Route 53 weighted routing metadata.
 func rejectifInvalidR53Weight(rc *models.RecordConfig) error {
 	// TODO(tlim): auditrecords.go shouldn't be used to validate data. This kind of validation should be moved to pkg/normalize/.
-	weight := rc.Metadata["r53_weight"]
-	setID := rc.Metadata["r53_set_identifier"]
+	if val, present := rc.Metadata[r53meta.Weight]; present && val == "" {
+		return fmt.Errorf("r53_weight must not be empty on %s %s", rc.Type, rc.GetLabelFQDN())
+	}
+	// Geolocation records (including empty r53_geo_* keys and weight+geolocation
+	// conflicts) are validated by pkg/normalize/checkzone_r53_geolocation.go.
+	if r53meta.HasGeolocationKey(rc) {
+		return nil
+	}
+	if val, present := rc.Metadata[r53meta.SetIdentifier]; present && val == "" {
+		return fmt.Errorf("r53_set_identifier must not be empty on %s %s", rc.Type, rc.GetLabelFQDN())
+	}
+
+	weight := rc.Metadata[r53meta.Weight]
+	setID := rc.Metadata[r53meta.SetIdentifier]
 
 	if weight == "" && setID == "" {
 		return nil
@@ -47,7 +60,7 @@ func rejectifInvalidR53Weight(rc *models.RecordConfig) error {
 		return fmt.Errorf("r53_weight is set but r53_set_identifier is missing on %s %s", rc.Type, rc.GetLabelFQDN())
 	}
 	if weight == "" && setID != "" {
-		return fmt.Errorf("r53_set_identifier is set but r53_weight is missing on %s %s", rc.Type, rc.GetLabelFQDN())
+		return fmt.Errorf("r53_set_identifier requires r53_weight or Route53 geolocation on %s %s", rc.Type, rc.GetLabelFQDN())
 	}
 
 	w, err := strconv.ParseInt(weight, 10, 64)

@@ -2,6 +2,7 @@ package normalize
 
 import (
 	"github.com/DNSControl/dnscontrol/v5/models"
+	"github.com/DNSControl/dnscontrol/v5/pkg/r53meta"
 )
 
 func checkCNAMEs(dc *models.DomainConfig, extra func(*models.RecordConfig) string) (errs []error) {
@@ -9,7 +10,7 @@ func checkCNAMEs(dc *models.DomainConfig, extra func(*models.RecordConfig) strin
 	proxiedCnames := map[string]bool{}
 	seenIdentity := map[string]bool{}
 	for _, r := range dc.Records {
-		if r.Type == "CNAME" {
+		if r53meta.EffectiveType(r) == "CNAME" {
 			// Without a provider-declared identity this is exactly the old
 			// rule: one CNAME per label. With one, two CNAMEs may share a
 			// label as long as the provider treats them as separate objects.
@@ -28,7 +29,7 @@ func checkCNAMEs(dc *models.DomainConfig, extra func(*models.RecordConfig) strin
 		}
 	}
 	for _, r := range dc.Records {
-		if cnames[r.GetLabel()] && r.Type != "CNAME" {
+		if cnames[r.GetLabel()] && r53meta.EffectiveType(r) != "CNAME" {
 			// Allow AKAMAICDN and CNAME to have same name
 			if r.Type == "AKAMAICDN" {
 				continue

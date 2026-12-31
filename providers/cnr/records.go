@@ -197,7 +197,7 @@ func toRC(dc *models.DomainConfig, data map[string]string) (*models.RecordConfig
 		return nil, fmt.Errorf("parse error: %w", err)
 	}
 
-	rc.Original = deleteRecordString(rc) // This is the code we'll need to delete the record.
+	rc.Original = deleteRecordString(rc, data["CONTENT"]) // This is the code we'll need to delete the record.
 
 	return rc, nil
 }
@@ -319,17 +319,17 @@ func (client *Client) createRecordString(rc *models.RecordConfig, domain string)
 	return fmt.Sprintf("%s %d%s %s %s", host, rc.TTL, ifIn, rc.Type, answer), nil
 }
 
-// deleteRecordString constructs the record string based on the provided Record.
-func deleteRecordString(rc *models.RecordConfig) string {
+// deleteRecordString constructs the record string based on the provided Record
+// and the content that the API returned for it.
+func deleteRecordString(rc *models.RecordConfig, content string) string {
 	switch rc.TypeNum {
 	case dnsv2.TypeMX:
 		return fmt.Sprintf("%s %d IN MX %s", rc.GetLabel(), rc.TTL, rc.AsMX().Mx)
 	case dnsv2.TypeNS:
 		return fmt.Sprintf("%s %d NS %s", rc.GetLabel(), rc.TTL, rc.AsNS().Ns)
 	case dnsv2.TypeSVCB, dnsv2.TypeHTTPS:
-		d := rc.GetRDATA().String()
-		d = strings.ReplaceAll(d, `"`, ``)
-		return fmt.Sprintf("%s %d IN %s %s", rc.GetLabel(), rc.TTL, rc.Type, d)
+		// The parameters in rc are sorted. The record is stored in the order of content.
+		return fmt.Sprintf("%s %d IN %s %s", rc.GetLabel(), rc.TTL, rc.Type, content)
 	case dnsv2.TypeTLSA:
 		d := rc.GetRDATA().String()
 		d = strings.ToLower(d)
