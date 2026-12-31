@@ -1,11 +1,42 @@
 package normalize
 
 import (
+	"strings"
 	"testing"
 
 	dnsv2 "codeberg.org/miekg/dns"
 	"github.com/DNSControl/dnscontrol/v5/models"
+	"github.com/DNSControl/dnscontrol/v5/pkg/r53meta"
 )
+
+func TestRoutingTTLs(t *testing.T) {
+	for _, tc := range []struct {
+		name, provider string
+		first, second  geoMeta
+		warn           bool
+	}{
+		{"weighted sets", "ROUTE53", geoMeta{r53meta.SetIdentifier: "blue", r53meta.Weight: "10"}, geoMeta{r53meta.SetIdentifier: "green", r53meta.Weight: "90"}, true},
+		{"same location", "ROUTE53", geoCountry("de", "DE"), geoCountry("de", "DE"), true},
+		{"distinct locations", "ROUTE53", geoCountry("de", "DE"), geoCountry("fr", "FR"), false},
+		{"other provider identity", "TENCENTDNS", geoMeta{"tencentdns_line_id": "0"}, geoMeta{"tencentdns_line_id": "10=1"}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dc := lineDomain(tc.provider)
+			a := dc.MustNewRecordConfig("www", 60, dnsv2.TypeA, "192.0.2.1")
+			b := dc.MustNewRecordConfig("www", 300, dnsv2.TypeA, "192.0.2.2")
+			a.Metadata, b.Metadata = tc.first, tc.second
+			dc.AddRecordConfig(a)
+			dc.AddRecordConfig(b)
+			errs := validateDomain(t, dc)
+			if !tc.warn && len(errs) == 0 {
+				return
+			}
+			if !tc.warn || len(errs) != 1 || !IsWarning(errs[0]) || !strings.Contains(errs[0].Error(), "inconsistent TTLs") {
+				t.Fatalf("errors = %v, want TTL warning: %v", errs, tc.warn)
+			}
+		})
+	}
+}
 
 func TestCheckRecordSetHasMultipleTTLs_err_1type_2ttl(t *testing.T) {
 	dc := models.MustNewDomainConfig("example.com")

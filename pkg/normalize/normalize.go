@@ -107,6 +107,8 @@ func checkZone(d *models.DomainConfig) (errs []error) {
 	errs = append(errs, checkRecordSetHasMultipleTTLs(d.Records)...)
 	// Check for inconsistent R53 weighted routing metadata within a group
 	errs = append(errs, checkR53WeightedGroupConsistency(d.Records)...)
+	// Check for inconsistent R53 geolocation routing metadata within a group
+	errs = append(errs, checkR53GeolocationGroupConsistency(d.Records)...)
 	// Verify AutoDNSSEC is valid.
 	errs = append(errs, checkAutoDNSSEC(d)...)
 	// Check that nameservers inside the zone have glue (A/AAAA) records

@@ -166,16 +166,16 @@ func (l *luadnsProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, reco
 	}
 
 	for _, change := range changes {
-		var recs models.Records
+		var pending pendingChange
 		switch change.Type {
 		case diff2.REPORT:
 			flush()
 			corrections = append(corrections, &models.Correction{Msg: change.MsgsJoined})
 			continue
 		case diff2.CREATE, diff2.CHANGE:
-			recs = change.New
+			pending = l.toPending(change.New, change.MsgsJoined)
 		case diff2.DELETE:
-			recs = change.Old
+			pending = pendingChange{rrs: storedRRs(change.Old), msg: change.MsgsJoined}
 		default:
 			panic(fmt.Sprintf("unhandled inst.Type %s", change.Type))
 		}
@@ -183,7 +183,7 @@ func (l *luadnsProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, reco
 			flush()
 			runVerb = change.Type
 		}
-		run = append(run, l.toPending(recs, change.MsgsJoined))
+		run = append(run, pending)
 	}
 	flush()
 	return corrections, actualChangeCount, nil
@@ -204,6 +204,17 @@ func (l *luadnsProvider) toPending(records models.Records, msg string) pendingCh
 	rrs := recordsToNative(records)
 	providers.EndToNative(l.observer, "recordsToNative", before, records, rrs, nil)
 	return pendingChange{rrs: rrs, msg: msg}
+}
+
+// storedRRs returns the records as LuaDNS sent them. DeleteManyRecords only
+// deletes exact matches.
+func storedRRs(records models.Records) []*api.RR {
+	var rrs []*api.RR
+	for _, rec := range records {
+		r := rec.Original.(*api.Record)
+		rrs = append(rrs, &api.RR{Name: r.Name, Type: r.Type, Content: r.Content, TTL: r.TTL})
+	}
+	return rrs
 }
 
 // chunkChanges packs changes, in order, into requests of at most limit RRs.

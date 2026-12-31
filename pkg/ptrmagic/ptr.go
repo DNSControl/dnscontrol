@@ -50,6 +50,11 @@ func ipv4magic(name, domain string) (string, error) {
 	}
 	result := strings.TrimSuffix(rev, "."+domain)
 
+	// A zone for this one address (a /32) has the record at its apex.
+	if rev == domain {
+		return "@", nil
+	}
+
 	// Are we in the right domain?
 	if strings.HasSuffix(rev, "."+domain) {
 		return result, nil
@@ -173,6 +178,10 @@ func ipv6magic(name, domain string) (string, error) {
 	rev, err := transform.ReverseDomainName(ip.String() + "/128")
 	if err != nil {
 		return name, err
+	}
+	// A zone for this one address (a /128) has the record at its apex.
+	if rev == domain {
+		return "@", nil
 	}
 	if !strings.HasSuffix(rev, "."+domain) {
 		err = fmt.Errorf("PTR record %v in wrong IPv6 domain (%v)", name, domain)

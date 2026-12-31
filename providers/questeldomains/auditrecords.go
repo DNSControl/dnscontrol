@@ -16,6 +16,13 @@ func (*questeldomainsProvider) AuditRecords(records models.Records) []error {
 
 	a.Add("TXT", rejectif.TxtIsEmpty) // Last verified 2026-12-04
 
+	// The API does not decode RFC 1035 escapes on input (it stores `\\` as two
+	// backslashes and `\"` as backslash+quote) but does encode them on output,
+	// so such values are published wrong and never converge. An interior `"`
+	// cannot be sent in any form (HTTP 422).
+	a.Add("TXT", rejectif.TxtHasBackslash)    // Last verified 2026-12-31
+	a.Add("TXT", rejectif.TxtHasDoubleQuotes) // Last verified 2026-12-31
+
 	a.Add("SMIMEA", smimeaLabelNotHashed) // Last verified 2026-12-04
 
 	return a.Audit(records)

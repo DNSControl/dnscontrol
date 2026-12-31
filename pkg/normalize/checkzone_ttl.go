@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
+	"github.com/DNSControl/dnscontrol/v5/pkg/r53meta"
 )
 
 func checkRecordSetHasMultipleTTLs(records models.Records) (errs []error) {
@@ -28,6 +29,10 @@ func checkRecordSetHasMultipleTTLs(records models.Records) (errs []error) {
 		label := r.GetLabelFQDN()
 		ttl := r.TTL
 		rtype := r.Type
+		// Geolocation sets may have independent TTLs. Weighted sets must agree.
+		if sid := r.Metadata[r53meta.SetIdentifier]; sid != "" && r53meta.HasGeolocation(r) {
+			rtype += "!" + sid
+		}
 
 		if _, ok := m[label]; !ok {
 			m[label] = make(map[uint32]map[string]bool)

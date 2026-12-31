@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
 	"sort"
 	"strconv"
 	"strings"
@@ -28,6 +27,7 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/pkg/printer"
 	"github.com/DNSControl/dnscontrol/v5/pkg/privatetypes"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
+	"github.com/DNSControl/dnscontrol/v5/pkg/r53meta"
 )
 
 type route53Provider struct {
@@ -193,8 +193,9 @@ func init() {
 				Help:  "Existing Route 53 reusable delegation set ID (the value after /delegationset/). Only applied when creating new domains.",
 			},
 		},
-		PortalURL: "https://console.aws.amazon.com/route53/",
-		Notes:     "Route53 supports several auth methods: a named profile from ~/.aws/config (including AWS IAM Identity Center / SSO), static access keys, or the SDK's default credential chain (environment variables, EC2 instance role, etc.). RoleArn can be layered on top of any of these.",
+		PortalURL:      "https://console.aws.amazon.com/route53/",
+		Notes:          "Route53 supports several auth methods: a named profile from ~/.aws/config (including AWS IAM Identity Center / SSO), static access keys, or the SDK's default credential chain (environment variables, EC2 instance role, etc.). RoleArn can be layered on top of any of these.",
+		RecordIdentity: r53RecordIdentity,
 	})
 }
 
@@ -418,7 +419,7 @@ func (r *route53Provider) GetZoneRecordsCorrections(dc *models.DomainConfig, exi
 		instNameFQDN := inst.Key.NameFQDN
 		instType := inst.Key.Type
 
-		// Strip set identifier suffix added by Key() for weighted routing.
+		// Strip set identifier suffix added by Key() for routed records.
 		setIdentifier := ""
 		if idx := strings.Index(instType, "!"); idx != -1 {
 			setIdentifier = instType[idx+1:]
@@ -446,7 +447,7 @@ func (r *route53Provider) GetZoneRecordsCorrections(dc *models.DomainConfig, exi
 			if instType == "R53_ALIAS" || strings.HasPrefix(instType, "R53_ALIAS_") {
 				// A R53_ALIAS_* requires ResourceRecordSet to a single item, not a list.
 				if len(inst.New) != 1 {
-					log.Fatal("Only one R53_ALIAS_ permitted on a label")
+					return nil, 0, fmt.Errorf("expected one alias target for %s %s (set identifier %q), got %d", instNameFQDN, instType, setIdentifier, len(inst.New))
 				}
 				rrset = aliasToRRSet(zone, inst.New[0])
 				rrset.Name = aws.String(instNameFQDN)
@@ -467,10 +468,12 @@ func (r *route53Provider) GetZoneRecordsCorrections(dc *models.DomainConfig, exi
 				}
 			}
 
-			// Apply weighted routing policy fields from record metadata.
+			// Apply routing policy fields from record metadata.
 			if setIdentifier != "" {
 				rrset.SetIdentifier = aws.String(setIdentifier)
-				applyR53RoutingFieldsToRRSet(rrset, inst.New[0])
+				if err := applyR53RoutingFieldsToRRSet(rrset, inst.New); err != nil {
+					return nil, 0, err
+				}
 			}
 
 			chg = r53Types.Change{
@@ -616,7 +619,7 @@ func nativeToRecords(dc *models.DomainConfig, set r53Types.ResourceRecordSet, or
 }
 
 // applyR53RoutingMeta populates RecordConfig metadata from native Route 53
-// routing-policy fields (SetIdentifier, Weight, HealthCheckId).
+// routing-policy fields (SetIdentifier, Weight, HealthCheckId, GeoLocation).
 func applyR53RoutingMeta(rc *models.RecordConfig, set r53Types.ResourceRecordSet) {
 	if set.SetIdentifier == nil {
 		return
@@ -624,40 +627,62 @@ func applyR53RoutingMeta(rc *models.RecordConfig, set r53Types.ResourceRecordSet
 	if rc.Metadata == nil {
 		rc.Metadata = map[string]string{}
 	}
-	rc.Metadata["r53_set_identifier"] = aws.ToString(set.SetIdentifier)
+	rc.Metadata[r53meta.SetIdentifier] = aws.ToString(set.SetIdentifier)
 	if set.Weight != nil {
-		rc.Metadata["r53_weight"] = strconv.FormatInt(*set.Weight, 10)
+		rc.Metadata[r53meta.Weight] = strconv.FormatInt(*set.Weight, 10)
 	}
 	if set.HealthCheckId != nil {
-		rc.Metadata["r53_health_check_id"] = aws.ToString(set.HealthCheckId)
+		rc.Metadata[r53meta.HealthCheckID] = aws.ToString(set.HealthCheckId)
+	}
+	if geo := set.GeoLocation; geo != nil {
+		if value := aws.ToString(geo.CountryCode); value != "" {
+			rc.Metadata[r53meta.GeoCountry] = value
+		}
+		if value := aws.ToString(geo.ContinentCode); value != "" {
+			rc.Metadata[r53meta.GeoContinent] = value
+		}
+		if value := aws.ToString(geo.SubdivisionCode); value != "" {
+			rc.Metadata[r53meta.GeoSubdivision] = value
+		}
 	}
 }
 
 // r53ComparableFunc includes Route 53 routing-policy metadata in record
-// comparison so that changes to weight or health check are detected by the diff.
+// comparison so that changes to weight, health check, or geolocation are detected by the diff.
 func r53ComparableFunc(rc *models.RecordConfig) string {
 	var parts []string
-	if w, ok := rc.Metadata["r53_weight"]; ok && w != "" {
-		parts = append(parts, "r53_weight="+w)
+	if w, ok := rc.Metadata[r53meta.Weight]; ok && w != "" {
+		parts = append(parts, r53meta.Weight+"="+w)
 	}
-	if hc, ok := rc.Metadata["r53_health_check_id"]; ok && hc != "" {
-		parts = append(parts, "r53_health_check_id="+hc)
+	if hc, ok := rc.Metadata[r53meta.HealthCheckID]; ok && hc != "" {
+		parts = append(parts, r53meta.HealthCheckID+"="+hc)
+	}
+	if scope := r53meta.GeolocationScope(rc); scope != "" {
+		parts = append(parts, "geo="+scope)
 	}
 	return strings.Join(parts, ",")
 }
 
-// applyR53RoutingFieldsToRRSet sets the Route 53 weighted routing fields on a
-// ResourceRecordSet based on the RecordConfig metadata.
-func applyR53RoutingFieldsToRRSet(rrset *r53Types.ResourceRecordSet, rc *models.RecordConfig) {
-	if w, ok := rc.Metadata["r53_weight"]; ok && w != "" {
+// Route 53 stores one routing policy per set. Check the final values from
+// diff2 before using the first value's metadata for the whole set.
+func applyR53RoutingFieldsToRRSet(rrset *r53Types.ResourceRecordSet, records models.Records) error {
+	rc := records[0]
+	for _, other := range records[1:] {
+		if r53ComparableFunc(other) != r53ComparableFunc(rc) {
+			return fmt.Errorf("conflicting routing metadata for %s %s (set identifier %q)", rc.GetLabelFQDN(), rc.Type, rc.Metadata[r53meta.SetIdentifier])
+		}
+	}
+	if w, ok := rc.Metadata[r53meta.Weight]; ok && w != "" {
 		weight, err := strconv.ParseInt(w, 10, 64)
 		if err == nil {
 			rrset.Weight = &weight
 		}
 	}
-	if hc, ok := rc.Metadata["r53_health_check_id"]; ok && hc != "" {
+	if hc, ok := rc.Metadata[r53meta.HealthCheckID]; ok && hc != "" {
 		rrset.HealthCheckId = aws.String(hc)
 	}
+	rrset.GeoLocation = r53GeoLocation(rc)
+	return nil
 }
 
 func aliasToRRSet(zone r53Types.HostedZone, r *models.RecordConfig) *r53Types.ResourceRecordSet {
