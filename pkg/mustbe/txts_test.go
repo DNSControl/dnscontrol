@@ -36,6 +36,16 @@ func TestTxts(t *testing.T) {
 			strings.Repeat("e", 255),
 			strings.Repeat("e", (513 - 255 - 255)),
 		}},
+		{"no args", []any{}, []string{""}},
+		{"bool", []any{true}, []string{"true"}},
+		{"named string type", []any{myString("named")}, []string{"named"}},
+		// A single []string is joined, like RecordConfig.SetTargetTXTs.
+		{"[]string", []any{[]string{"v=spf1 ip4:192.0.2.0/24", " -all"}}, []string{"v=spf1 ip4:192.0.2.0/24 -all"}},
+		{"[]string, empty", []any{[]string{}}, []string{""}},
+		{"[]string, recut at 255", []any{[]string{strings.Repeat("g", 200), strings.Repeat("g", 100)}}, []string{
+			strings.Repeat("g", 255),
+			strings.Repeat("g", 45),
+		}},
 		{"200 200 200", []any{
 			strings.Repeat("f", 200),
 			strings.Repeat("f", 200),
@@ -52,6 +62,41 @@ func TestTxts(t *testing.T) {
 			if !slices.Equal(got, tt.want) {
 				t.Errorf("Txts() = %v, want %v", got, tt.want)
 			}
+		})
+	}
+}
+
+type myString string
+
+// TestTxtsRejects checks that values Txts cannot convert faithfully panic
+// with a *mustbe.ConversionError, instead of putting Go syntax into the
+// record.
+func TestTxtsRejects(t *testing.T) {
+	tests := []struct {
+		name string
+		args []any
+	}{
+		{"nil", []any{nil}},
+		{"[]any", []any{[]any{"a", "b"}}},
+		{"[]byte", []any{[]byte("abc")}},
+		{"map", []any{map[string]string{"a": "b"}}},
+		{"struct", []any{struct{}{}}},
+		{"pointer", []any{new(string)}},
+		{"[]string with another arg", []any{[]string{"a"}, "b"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			defer func() {
+				r := recover()
+				if r == nil {
+					t.Fatal("did not panic")
+				}
+				if _, ok := r.(*mustbe.ConversionError); !ok {
+					t.Fatalf("panicked with %T (%v), want *mustbe.ConversionError", r, r)
+				}
+			}()
+			got := mustbe.Txts(tt.args...)
+			t.Errorf("Txts() = %q", got)
 		})
 	}
 }
