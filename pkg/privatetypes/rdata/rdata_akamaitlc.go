@@ -33,9 +33,6 @@ func MakeAKAMAITLC(origin string, _ map[string]string, isEnabled nrc.Flags, args
 	if len(args) != 2 {
 		return nil, fmt.Errorf("AKAMAITLC expects 2 arguments, got %d: %+v", len(args), args)
 	}
-	if isEnabled.TargetIsFqdnNoDot {
-		origin = "."
-	}
 	targetHost1, err := mustbe.TargetHost(origin, isEnabled, args[1])
 	if err != nil {
 		return nil, err

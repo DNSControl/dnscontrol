@@ -1,6 +1,7 @@
 package mustbe_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/pkg/mustbe"
@@ -18,7 +19,6 @@ func TestTargetHost(t *testing.T) {
 	}{
 		// Examples in the docs:
 		{"a1", "domain.com", "@", "domain.com.", ""},
-		{"a2", "domain.com", "", "domain.com.", ""},
 		{"a3", "domain.com", "foo.domain.com.", "foo.domain.com.", ""},
 		{"a4", "domain.com", "domain.com.", "domain.com.", ""},
 		{"a5", "domain.com", "other.com.", "other.com.", ""},
@@ -31,14 +31,12 @@ func TestTargetHost(t *testing.T) {
 		{"b5", "domain.com", "other.com.", "other.com.", ""},
 		// Doc examples with origin as Punycode:
 		{"c1", "xn--mnchen-3ya.com", "@", "xn--mnchen-3ya.com.", ""},
-		{"c2", "xn--mnchen-3ya.com", "", "xn--mnchen-3ya.com.", ""},
 		{"c3", "xn--mnchen-3ya.com", "foo.xn--mnchen-3ya.com.", "foo.xn--mnchen-3ya.com.", ""},
 		{"c4", "xn--mnchen-3ya.com", "xn--mnchen-3ya.com.", "xn--mnchen-3ya.com.", ""},
 		{"c5", "xn--mnchen-3ya.com", "other.com.", "other.com.", ""},
 		{"c6", "xn--mnchen-3ya.com", "short", "short.xn--mnchen-3ya.com.", "short."},
 		// Doc examples with origin as Punycode and name in Unicode:
 		{"d1", "xn--mnchen-3ya.com", "@", "xn--mnchen-3ya.com.", ""},
-		{"d2", "xn--mnchen-3ya.com", "", "xn--mnchen-3ya.com.", ""},
 		{"d3", "xn--mnchen-3ya.com", "foo.München.com.", "foo.xn--mnchen-3ya.com.", ""},
 		{"d4", "xn--mnchen-3ya.com", "München", "xn--mnchen-3ya.xn--mnchen-3ya.com.", "xn--mnchen-3ya."},
 		{"d5", "xn--mnchen-3ya.com", "München.com.", "xn--mnchen-3ya.com.", "xn--mnchen-3ya.com."},
@@ -78,6 +76,20 @@ func TestTargetHost(t *testing.T) {
 				t.Errorf("Host(ENABLED) = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestTargetHostEmpty(t *testing.T) {
+	for _, origin := range []string{"domain.com", "xn--mnchen-3ya.com", ""} {
+		for _, flags := range []nrc.Flags{{}, {TargetIsFqdnNoDot: true}, {StrictParamChecking: true, EnforceOneDotPolicy: true}} {
+			got, err := mustbe.TargetHost(origin, flags, "")
+			if !errors.Is(err, mustbe.ErrEmptyTarget) {
+				t.Errorf("TargetHost(%q, %+v, \"\") err = %v, want ErrEmptyTarget", origin, flags, err)
+			}
+			if got != "" {
+				t.Errorf("TargetHost(%q, %+v, \"\") = %q on error, want empty string", origin, flags, got)
+			}
+		}
 	}
 }
 
