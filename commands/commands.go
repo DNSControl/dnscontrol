@@ -194,12 +194,16 @@ func GetDNSConfig(args GetDNSConfigArgs) (*models.DNSConfig, error) {
 		for _, d := range cfg.Domains {
 			for _, r := range d.Records {
 				if r != nil {
-					r.SetLabel(r.GetLabel(), d.Name)
+					if err := r.SetLabel(r.GetLabel(), d.Name); err != nil {
+						return nil, err
+					}
 				}
 			}
 			for _, r := range d.EnsureAbsent {
 				if r != nil {
-					r.SetLabel(r.GetLabel(), d.Name)
+					if err := r.SetLabel(r.GetLabel(), d.Name); err != nil {
+						return nil, err
+					}
 				}
 			}
 		}

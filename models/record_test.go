@@ -236,3 +236,31 @@ func Test_makeLabelNameUnicode(t *testing.T) {
 		})
 	}
 }
+
+func TestSetLabel(t *testing.T) {
+	tests := []struct {
+		short, origin             string
+		name, nameUnicode         string
+		nameFQDN, nameFQDNUnicode string
+	}{
+		{"@", "example.com", "@", "@", "example.com", "example.com"},
+		{"", "example.com", "@", "@", "example.com", "example.com"},
+		{"WWW", "Example.COM", "www", "www", "www.example.com", "www.example.com"},
+		{"xn--bcher-kva", "example.com", "xn--bcher-kva", "bücher", "xn--bcher-kva.example.com", "bücher.example.com"},
+		{"bücher", "example.com", "xn--bcher-kva", "bücher", "xn--bcher-kva.example.com", "bücher.example.com"},
+		{"www", "xn--bcher-kva.example", "www", "www", "www.xn--bcher-kva.example", "www.bücher.example"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.short+"/"+tt.origin, func(t *testing.T) {
+			rc := &RecordConfig{}
+			if err := rc.SetLabel(tt.short, tt.origin); err != nil {
+				t.Fatalf("SetLabel: %v", err)
+			}
+			got := []string{rc.Name, rc.NameUnicode, rc.NameFQDN, rc.NameFQDNUnicode}
+			want := []string{tt.name, tt.nameUnicode, tt.nameFQDN, tt.nameFQDNUnicode}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("got %q, want %q", got, want)
+			}
+		})
+	}
+}
