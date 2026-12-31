@@ -30,9 +30,6 @@ func MakeAKAMAICDN(origin string, _ map[string]string, isEnabled nrc.Flags, args
 	if len(args) != 1 {
 		return nil, fmt.Errorf("AKAMAICDN expects 1 arguments, got %d: %+v", len(args), args)
 	}
-	if isEnabled.TargetIsFqdnNoDot {
-		origin = "."
-	}
 	targetHost0, err := mustbe.TargetHost(origin, isEnabled, args[0])
 	if err != nil {
 		return nil, err
