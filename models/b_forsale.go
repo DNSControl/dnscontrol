@@ -11,7 +11,6 @@ import (
 	"unicode"
 
 	dnsv2 "codeberg.org/miekg/dns"
-	"golang.org/x/net/idna"
 )
 
 func init() {
@@ -84,17 +83,7 @@ func BuilderFORSALE(dc *DomainConfig, ttl uint32, args []any, subdomain string) 
 		return nil, err
 	}
 
-	// See BuilderM365: the D_EXTEND() subdomain arrives unconverted.
-	subdomainASCII := subdomain
-	if subdomainASCII != "" {
-		subdomainASCII, err = idna.ToASCII(subdomainASCII)
-		if err != nil {
-			return nil, fmt.Errorf("%sthe D_EXTEND() subdomain %q is not a valid IDNA name: %w", errPrefix, subdomain, err)
-		}
-		subdomainASCII = strings.ToLower(subdomainASCII)
-	}
-
-	name, err := dc.LabelFromDnsconfigjs(label, subdomainASCII)
+	name, err := dc.LabelFromDnsconfigjs(label, subdomain)
 	if err != nil {
 		return nil, fmt.Errorf("%s%w", errPrefix, err)
 	}
@@ -117,7 +106,6 @@ func BuilderFORSALE(dc *DomainConfig, ttl uint32, args []any, subdomain string) 
 		if err != nil {
 			return nil, fmt.Errorf("%scannot create the TXT record %q: %w", errPrefix, forSaleVersion+content, err)
 		}
-		rec.SubDomain = subdomainASCII
 		records = append(records, rec)
 	}
 	return records, nil

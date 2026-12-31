@@ -28,6 +28,7 @@
           "name": "loctest2.ssub",
           "name_unicode": "loctest2.ssub",
           "rdata": "42 21 54.000 N 71 06 18.000 W -24m 30m 0.00m 0.00m",
+          "subdomain": "ssub",
           "ttl": 300,
           "type": "LOC",
           "typenum": 29

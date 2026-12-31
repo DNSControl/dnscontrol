@@ -242,9 +242,10 @@ func BuilderROBERT(dc *DomainConfig, ttl uint32, args []any, subdomain string) (
 - `args`: the arguments passed to the function in `dnsconfig.js`. Each should be passed through a `mustbe.*` function before use.
 - `subdomain`: If the builder was used in a `D_EXTEND()`, the subdomain will be non-empty.
   - If `D("example.com")` is followed by `D_EXTEND("foo.example.com")`, subdomain will be `foo`.
-  - The builder receives the subdomain as it was written in `dnsconfig.js`, not in IDNA form. Convert it with `idna.ToASCII()` and `strings.ToLower()` before passing it on, and use the converted value for `RecordConfig.SubDomain` as well.
-  - To calculate the label: `name, _ := dc.LabelFromDnsconfigjs(args[0].(string), subdomainASCII)`
-  - To calculate a target name: `name, _ := mustbe.TargetHost(targetOrigin, isEnabled, name)`, where `targetOrigin` is `dc.Name`, or `subdomainASCII + "." + dc.Name` if the builder was used in a `D_EXTEND()`.
+  - The subdomain is already in IDNA form (punycode, lower case), so it can be used as is.
+  - To calculate the label: `name, _ := dc.LabelFromDnsconfigjs(args[0].(string), subdomain)`
+  - To calculate a target name: `name, _ := mustbe.TargetHost(targetOrigin, isEnabled, name)`, where `targetOrigin` is `dc.Name`, or `subdomain + "." + dc.Name` if the builder was used in a `D_EXTEND()`.
+- There is no need to set `.FilePos` or `.SubDomain` on the records the builder returns. The caller sets both.
 
 A builder does not receive the `{foo: "foo"}` (Javascript objects) passed to the
 function in `dnsconfig.js`: `RecordBuilderFn` has no metadata parameter. A
