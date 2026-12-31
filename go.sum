@@ -12,8 +12,8 @@ cloud.google.com/go/auth/oauth2adapt v0.3.1 h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7n
 cloud.google.com/go/auth/oauth2adapt v0.3.1/go.mod h1:B1nM4FJDxoDqAt3PXFG4IflUoQ5kvWAOOM3R+5wAszg=
 cloud.google.com/go/compute/metadata v0.10.0 h1:pyKMUQSwchgkIBBJGdILqQbs/BNJXqwSA7Ej6LAvvtY=
 cloud.google.com/go/compute/metadata v0.10.0/go.mod h1:rGFHRrIif570kSibjFTMbt6/4/tzgJWFGI/HVol4GIk=
-codeberg.org/TomOnTime/dns v0.6.116-0.20261205151104-0f78013a0ade h1:AOOSPwq6AnCM+C4usOLoIpQDWuvEe8j5YyDAydiDFt4=
-codeberg.org/TomOnTime/dns v0.6.116-0.20261205151104-0f78013a0ade/go.mod h1:GZQYwBsgLFxE+NImBtNZH/eph/CHD8oHuFVGOLHuaos=
+codeberg.org/TomOnTime/dns v0.6.116-0.20261231134847-0378556849c9 h1:dX/XwyKTx72QwUVBOIHjM7u/smUoOBd0ycYNK4GWBgA=
+codeberg.org/TomOnTime/dns v0.6.116-0.20261231134847-0378556849c9/go.mod h1:GZQYwBsgLFxE+NImBtNZH/eph/CHD8oHuFVGOLHuaos=
 dmitri.shuralyov.com/gpu/mtl v0.0.0-20190408044501-666a987793e9/go.mod h1:H6x//7gZCb22OMCxBHrMx7a5I7Hp++hsVxbQ4BYO7hU=
 github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.1 h1:lXRYKiej2DNtsYxZ5bPbhbSXnJU+unSgIYN0bCFjwpk=
 github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.1/go.mod h1:ntYFd5FkF24ISlWmMdQ/PEL9v01Qyrr9LULKL/gTni4=

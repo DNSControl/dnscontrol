@@ -45,8 +45,8 @@ func TestNSAtRoot(t *testing.T) {
 	if len(errs) > 0 {
 		t.Error("Expect no error with ns record on subdomain")
 	}
-	rec.SetLabel("@", "foo.com")
-	errs = checkTargets(rec, "foo.com")
+	apex := dc.MustNewRecordConfig("@", 0, dnsv2.TypeNS, "ns1.name.com.")
+	errs = checkTargets(apex, "foo.com")
 	if len(errs) != 1 {
 		t.Error("Expect error with ns record on @")
 	}

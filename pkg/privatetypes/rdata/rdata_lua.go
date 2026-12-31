@@ -33,9 +33,6 @@ func MakeLUA(origin string, _ map[string]string, isEnabled nrc.Flags, args ...an
 	if len(args) != 2 {
 		return nil, fmt.Errorf("LUA expects 2 arguments, got %d: %+v", len(args), args)
 	}
-	if isEnabled.TargetIsFqdnNoDot {
-		origin = "."
-	}
 	targetHost0, err := mustbe.RRType(origin, isEnabled, args[0])
 	if err != nil {
 		return nil, err

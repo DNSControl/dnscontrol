@@ -47,8 +47,6 @@ to debug. It could probably be reworked to be more simple and easier to debug.
 
 * External providers: It should be possible to add a provider without updating the source code to "dnscontrol". Terraform does it, why can't we?
 
-* mustbe.TargetHost() accepts "" or "." as a special flag. This can probably be replaced by nrc.Flags{}
-
 * models.SetLabel() should be removed (it's only used in a few places) or enhanced to also create the .NameUnicode/.NameFQDNUnicode fields. Then de-duplicate the code that does this for NewRecordConfig().
 
 * deSEC: BUG: It mutates RecordConfigs, which will create problems if the same zone is sent to multiple providers.

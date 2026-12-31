@@ -63,16 +63,6 @@ func handsoffHelper(t *testing.T, existingZone, desiredJs string, noPurge bool, 
 	desired := dc.Records
 	absences := dc.EnsureAbsent
 	unmanagedConfigs := dc.Unmanaged
-	// BUG(tlim): For some reason ExecuteJavascriptString() isn't setting the NameFQDN on records.
-	//            This fixes up the records. It is a crass workaround. We should find the real
-	//            cause and fix it.
-	for i, j := range desired {
-		desired[i].SetLabel(j.GetLabel(), "f.com")
-	}
-	for i, j := range absences {
-		absences[i].SetLabel(j.GetLabel(), "f.com")
-	}
-
 	ignored, purged, err := processIgnoreAndNoPurge(
 		"f.com",
 		existing, desired,
@@ -175,6 +165,38 @@ D("f.com", "none",
 	handsoffHelper(t, existingZone, desiredJs, false, `
 IGNORED:
 FOREIGN:
+	`)
+}
+
+func Test_absent_nopurge(t *testing.T) {
+	existingZone := `
+foo1 IN A 1.1.1.1
+foo2 IN A 2.2.2.2
+foo3 IN A 3.3.3.3
+foo3 IN A 4.4.4.4
+foo3 IN TXT "three"
+foo4 IN MX 10 mx.example.com.
+foo4 IN MX 20 mx.example.com.
+foo6 IN A 3.3.3.3
+`
+	desiredJs := `
+D("f.com", "none",
+	A("foo1", "1.1.1.1"),
+	A("foo3", "3.3.3.3", ENSURE_ABSENT_REC(), TTL(999)),
+	MX("foo4", 10, "mx.example.com.", ENSURE_ABSENT_REC()),
+	A("foo5", "5.5.5.5", ENSURE_ABSENT_REC()),
+{})
+`
+	// Only the exact records listed as absent are left out of the foreign
+	// list (i.e. deleted). The others at the same label and type are kept.
+	handsoffHelper(t, existingZone, desiredJs, true, `
+IGNORED:
+FOREIGN:
+foo2 A 2.2.2.2
+foo3 A 4.4.4.4
+foo3 TXT "three"
+foo4 MX 20 mx.example.com.
+foo6 A 3.3.3.3
 	`)
 }
 

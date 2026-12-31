@@ -637,9 +637,6 @@ func generateRdataFile(t *TypeDef) error {
 	if len(t.Fields) == 0 {
 		fmt.Fprintf(&buf, "\treturn %s{}, nil\n", typeName)
 	} else {
-		if needsNrc(t.Fields) || needsNrc(t.OptionalFields) || needsNrc(t.RuntimeFields) {
-			fmt.Fprint(&buf, "\tif isEnabled.TargetIsFqdnNoDot {\n\t\torigin = \".\"\n\t}\n")
-		}
 		for i, f := range append(t.Fields, t.OptionalFields...) {
 			if info(f.Type).NeedsOrigin {
 				fmt.Fprintf(&buf, "\ttargetHost%d, err := mustbe.%s(origin, isEnabled, args[%d])\n", i, f.Type, i)

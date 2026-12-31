@@ -472,22 +472,6 @@ func TestRecordToNative_MetadataOnStandardTypes(t *testing.T) {
 	assertStr(t, "Comment", nr.Comment, "my comment")
 }
 
-// NB(tlim): Commenting this out because bogus types shouldn't happen in the new
-// v5. world. However, in the future when we support the RFCs for UNKNOWN types,
-// we might bring this test back.
-//
-// func TestRecordToNative_UnsupportedType(t *testing.T) {
-// 	rc := new(models.RecordConfig)
-// 	rc.SetLabel("@", "example.com")
-// 	rc.Type = "BOGUS"
-// 	_ = rc.Set Target("whatever")
-
-// 	_, err := recordToNative(rc)
-// 	if err == nil {
-// 		t.Error("expected error for unsupported type")
-// 	}
-// }
-
 // --- Round-trip conversion ---
 
 func TestNativeRoundTrip_A(t *testing.T) {

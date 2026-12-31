@@ -40,9 +40,6 @@ func MakeR53ALIAS(origin string, _ map[string]string, isEnabled nrc.Flags, args 
 	for len(args) < 4 {
 		args = append(args, "")
 	}
-	if isEnabled.TargetIsFqdnNoDot {
-		origin = "."
-	}
 	targetHost1, err := mustbe.TargetHost(origin, isEnabled, args[1])
 	if err != nil {
 		return nil, err

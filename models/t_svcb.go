@@ -9,6 +9,7 @@ import (
 
 	dnsv2 "codeberg.org/miekg/dns"
 	svcbv2 "codeberg.org/miekg/dns/svcb"
+	"codeberg.org/miekg/dns/svcb/svcbutil"
 )
 
 // stringToSvcbv2Values converts a string to a SVCB value list.
@@ -20,13 +21,13 @@ func stringToSvcbv2Values(origin string, contents string) ([]svcbv2.Pair, error)
 
 	for _, field := range fields {
 		key, v, found := strings.Cut(field, "=")
-		knum := svcbv2.StringToKey(key)
+		knum := svcbutil.StringToKey(key)
 		if !found && !svcbKeyWithoutValue(knum) {
 			return nil, fmt.Errorf("invalid svcb.Pair: %q", field)
 		}
 
 		// Make the pair.
-		pairFn := svcbv2.KeyToPair(knum)
+		pairFn := svcbutil.KeyToPair(knum)
 		pair := pairFn()
 
 		// Strip the value of any quotes:
@@ -74,7 +75,7 @@ func svcbSortParams(pairs []svcbv2.Pair) []svcbv2.Pair {
 }
 
 func compareSvcbKeys(a, b svcbv2.Pair) int {
-	return cmp.Compare(svcbv2.PairToKey(a), svcbv2.PairToKey(b))
+	return cmp.Compare(svcbutil.PairToKey(a), svcbutil.PairToKey(b))
 }
 
 // Svcbv2ValueToString converts a SVCB value list to a string.
@@ -86,8 +87,8 @@ func Svcbv2ValueToString(pairs []svcbv2.Pair) string {
 		if i > 0 {
 			sb.WriteString(" ")
 		}
-		knum := svcbv2.PairToKey(p)
-		k := svcbv2.KeyToString(knum)
+		knum := svcbutil.PairToKey(p)
+		k := svcbutil.KeyToString(knum)
 		if svcbKeyWithoutValue(knum) {
 			sb.WriteString(k)
 			continue
@@ -141,7 +142,7 @@ func svcbEncKey(rec *RecordConfig) string {
 func svcbEncValue(rec *RecordConfig) []byte {
 	rd := rec.AsSVCB()
 	for _, pair := range rd.Value {
-		kNum := svcbv2.PairToKey(pair)
+		kNum := svcbutil.PairToKey(pair)
 		if kNum != svcbv2.KeyEchConfig {
 			continue
 		}
