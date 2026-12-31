@@ -3,7 +3,6 @@ package normalize
 import (
 	"cmp"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -21,89 +20,58 @@ func sortedKeys[K cmp.Ordered, V any](m map[K]V) []K {
 	return keys
 }
 
-// flattenSPFs flattens SPF records.
+// newSPFCache returns the resolver used to flatten SPF records. Tests replace it
+// so that they do not use the network.
+var newSPFCache = func() (spflib.CachingResolver, error) {
+	return spflib.NewCache("spfcache.json")
+}
+
+// flattenSPFs flattens and splits the TXT records whose metadata asks for it
+// (see spflib.Process).
 func flattenSPFs(cfg *models.DNSConfig) []error {
 	var cache spflib.CachingResolver
 	var errs []error
 	var err error
 	for _, domain := range cfg.Domains {
-		txtRecords := domain.Records.GetByType("TXT")
-		// flatten all spf records that have the "flatten" metadata
-		for _, txt := range txtRecords {
-			var rec *spflib.SPFRecord
-			txtTarget := txt.GetTargetTXTJoined()
-			if txt.Metadata["flatten"] != "" || txt.Metadata["split"] != "" {
-				if cache == nil {
-					cache, err = spflib.NewCache("spfcache.json")
-					if err != nil {
-						return []error{err}
-					}
-				}
-				rec, err = spflib.Parse(txtTarget, cache)
+		for _, txt := range domain.Records.GetByType("TXT") {
+			if txt.Metadata["flatten"] == "" && txt.Metadata["split"] == "" {
+				continue
+			}
+			if cache == nil {
+				cache, err = newSPFCache()
 				if err != nil {
+					return []error{err}
+				}
+			}
+
+			res, warnings, err := spflib.Process(txt.GetTargetTXTJoined(), txt.GetLabelFQDN(), domain.Name, txt.Metadata, cache)
+			for _, w := range warnings {
+				errs = append(errs, warningf("%w", w))
+			}
+			if err != nil {
+				errs = append(errs, err)
+				continue
+			}
+
+			if res.Flattened != "" {
+				if err := txt.SetTargetTXT(res.Flattened); err != nil {
 					errs = append(errs, err)
 					continue
 				}
 			}
-			if flatten, ok := txt.Metadata["flatten"]; ok && strings.HasPrefix(txtTarget, "v=spf1") {
-				var opts []spflib.FlattenOption
-				if txt.Metadata["keepIgnoredRedirects"] == "true" {
-					opts = append(opts, spflib.KeepIgnoredRedirects())
-				}
-				rec = rec.Flatten(flatten, opts...)
-				err = txt.SetTargetTXT(rec.TXT())
-				if err != nil {
-					errs = append(errs, err)
-					continue
-				}
-			}
-			// now split if needed
-			if split, ok := txt.Metadata["split"]; ok {
-				overhead1 := 0
-				// overhead1: The first segment of the SPF record
-				// needs to be shorter than the others due to the overhead of
-				// other (non-SPF) txt records.  If there are (for example) 50
-				// bytes of txt records also on this domain record, setting
-				// overhead1=50 reduces the maxLen by 50. It only affects the
-				// first part of the split.
-				if oh, ok := txt.Metadata["overhead1"]; ok {
-					i, err := strconv.Atoi(oh)
-					if err != nil {
-						errs = append(errs, warningf("split overhead1 %q is not an int", oh))
+			for _, k := range sortedKeys(res.Split) {
+				v := res.Split[k]
+				if k == "@" {
+					if err := txt.SetTargetTXTs(v); err != nil {
+						errs = append(errs, err)
 					}
-					overhead1 = i
-				}
-
-				// Default txtMaxSize will not result in multiple TXT strings
-				txtMaxSize := 255
-				if oh, ok := txt.Metadata["txtMaxSize"]; ok {
-					i, err := strconv.Atoi(oh)
-					if err != nil {
-						errs = append(errs, warningf("split txtMaxSize %q is not an int", oh))
+				} else {
+					cp, _ := txt.Copy()
+					if err := cp.SetTargetTXTs(v); err != nil {
+						errs = append(errs, err)
 					}
-					txtMaxSize = i
-				}
-
-				if !strings.Contains(split, "%d") {
-					errs = append(errs, warningf("split format `%s` in `%s` is not proper format (missing %%d)", split, txt.GetLabelFQDN()))
-					continue
-				}
-				recs := rec.TXTSplit(txt.GetLabelFQDN(), split+"."+domain.Name, overhead1, txtMaxSize)
-
-				for _, k := range sortedKeys(recs) {
-					v := recs[k]
-					if k == "@" {
-						if err := txt.SetTargetTXTs(v); err != nil {
-							errs = append(errs, err)
-						}
-					} else {
-						cp, _ := txt.Copy()
-						if err := cp.SetTargetTXTs(v); err != nil {
-							errs = append(errs, err)
-						}
-						cp.SetLabelFromFQDN(k, domain.Name)
-						domain.Records = append(domain.Records, cp)
-					}
+					cp.SetLabelFromFQDN(k, domain.Name)
+					domain.Records = append(domain.Records, cp)
 				}
 			}
 		}
