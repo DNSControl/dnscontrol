@@ -41,7 +41,7 @@ type apiPagination struct {
 type apiDomain struct {
 	ID           int    `json:"id"`
 	FQDN         string `json:"fqdn"`
-	IsDNSManaged bool   `json:"isDnsManaged"`
+	IsDnsManaged bool   `json:"isDnsManaged"`
 }
 
 type apiRevision struct {
