@@ -191,35 +191,50 @@ func (dc *DomainConfig) newRecordConfigFromDnsconfigjs(name string, ttl uint32, 
 // All valid RecordConfig structs come through this function. Everything else is questionable.
 func newRecordConfigHelper(origin, name string, ttl uint32, typeNum uint16, rd dnsv2.RDATA, metadata map[string]string) (*RecordConfig, error) {
 
-	nameASCII, err := makeLabelName(name)
-	if err != nil {
-		return nil, err
-	}
-	nameUnicode, err := makeLabelNameUnicode(nameASCII)
-	if err != nil {
-		return nil, err
-	}
-	nameFQDNASCII := makeLabelNameFQDN(origin, nameASCII)
-	nameFQDNUnicode, err := makeNameFQDNUnicode(nameFQDNASCII)
-	if err != nil {
-		return nil, err
-	}
-
 	rc := &RecordConfig{
-		Type:            dnsutilv2.TypeToString(typeNum),
-		TypeNum:         typeNum,
-		Name:            nameASCII,
-		NameUnicode:     nameUnicode,
-		NameFQDN:        nameFQDNASCII,
-		NameFQDNUnicode: nameFQDNUnicode,
-		TTL:             ttl,
-		Metadata:        metadata,
+		Type:     dnsutilv2.TypeToString(typeNum),
+		TypeNum:  typeNum,
+		TTL:      ttl,
+		Metadata: metadata,
+	}
+	if err := rc.setLabelNames(origin, name); err != nil {
+		return nil, err
 	}
 	if rc.Metadata == nil {
 		rc.Metadata = map[string]string{}
 	}
 	rc.SetRDATA(rd)
 	return rc, nil
+}
+
+// setLabelNames sets .Name, .NameUnicode, .NameFQDN and .NameFQDNUnicode from a
+// label (relative to origin) and origin. The label may be ASCII or Unicode;
+// "" and "@" mean the apex.
+func (rc *RecordConfig) setLabelNames(origin, name string) error {
+	if name == "" {
+		name = "@"
+	}
+	origin = strings.ToLower(origin)
+
+	nameASCII, err := makeLabelName(name)
+	if err != nil {
+		return err
+	}
+	nameUnicode, err := makeLabelNameUnicode(nameASCII)
+	if err != nil {
+		return err
+	}
+	nameFQDNASCII := makeLabelNameFQDN(origin, nameASCII)
+	nameFQDNUnicode, err := makeNameFQDNUnicode(nameFQDNASCII)
+	if err != nil {
+		return err
+	}
+
+	rc.Name = nameASCII
+	rc.NameUnicode = nameUnicode
+	rc.NameFQDN = nameFQDNASCII
+	rc.NameFQDNUnicode = nameFQDNUnicode
+	return nil
 }
 
 func anyToTypeNum(a any) (uint16, error) {
