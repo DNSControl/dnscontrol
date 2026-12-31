@@ -8,7 +8,6 @@ import (
 
 	dnsv2 "codeberg.org/miekg/dns"
 	"github.com/DNSControl/dnscontrol/v5/models"
-	"github.com/DNSControl/dnscontrol/v5/pkg/nameutil"
 	"github.com/DNSControl/dnscontrol/v5/pkg/spflib"
 )
 
@@ -63,7 +62,7 @@ func flattenSPFs(cfg *models.DNSConfig) []error {
 				}
 			}
 			for _, name := range sortedKeys(res.Split) {
-				txts := res.Split[name] // name is "@" or an FQDN.
+				txts := res.Split[name] // name is "@" or an FQDN without the final dot.
 				if name == "@" {
 					if err := txt.SetTargetTXTs(txts); err != nil {
 						errs = append(errs, err)
@@ -72,7 +71,7 @@ func flattenSPFs(cfg *models.DNSConfig) []error {
 					// txts is the record's text, already cut into strings of
 					// at most 255 bytes. NewRecordConfig takes the text whole
 					// and cuts it the same way.
-					rec, err := domain.NewRecordConfig(nameutil.ToShort(name, domain.Name), txt.TTL, dnsv2.TypeTXT, strings.Join(txts, ""))
+					rec, err := domain.NewRecordConfig(domain.LabelFromFQDNNoDot(name), txt.TTL, dnsv2.TypeTXT, strings.Join(txts, ""))
 					if err != nil {
 						errs = append(errs, err)
 						continue
