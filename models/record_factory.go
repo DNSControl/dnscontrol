@@ -156,7 +156,7 @@ func (dc *DomainConfig) newRecordConfigFromDnsconfigjs(name string, ttl uint32, 
 	if typeNum == dnsv2.TypePTR {
 		// PTR magic: In a reverse zone, a label that is an IP address is
 		// replaced by its reversed form, relative to the zone.
-		label, err = ptrmagic.PtrNameMagic(label, dc.Name)
+		label, err = ptrmagic.Label(label, dc.Name)
 		if err != nil {
 			return nil, err
 		}
