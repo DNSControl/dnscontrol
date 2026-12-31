@@ -14,13 +14,12 @@ func TestBuilderM365(t *testing.T) {
 	tests := []struct {
 		name string
 		zone string
-		// subdomain is what D_EXTEND() hands to the builder; wantSubDomain is
-		// what the records carry, which is the IDNA form of it.
-		subdomain     string
-		wantSubDomain string
-		ttl           uint32
-		args          []any
-		want          []string
+		// subdomain is what D_EXTEND() hands to the builder, already in IDNA
+		// form (see RecordBuilderFn).
+		subdomain string
+		ttl       uint32
+		args      []any
+		want      []string
 	}{
 		{
 			name: "apex, defaults",
@@ -59,11 +58,10 @@ func TestBuilderM365(t *testing.T) {
 			},
 		},
 		{
-			name:          "D_EXTEND",
-			zone:          "example.com",
-			subdomain:     "sub",
-			wantSubDomain: "sub",
-			ttl:           300,
+			name:      "D_EXTEND",
+			zone:      "example.com",
+			subdomain: "sub",
+			ttl:       300,
 			args: []any{"sub.example.com", map[string]any{
 				"initialDomain": "contoso.onmicrosoft.com",
 			}},
@@ -75,13 +73,13 @@ func TestBuilderM365(t *testing.T) {
 			},
 		},
 		{
-			// Upper case is meaningless in DNS, so neither the domain name nor
-			// the D_EXTEND() subdomain may depend on how it was written.
-			name:          "D_EXTEND, written in upper case",
-			zone:          "example.com",
-			subdomain:     "SUB",
-			wantSubDomain: "sub",
-			ttl:           300,
+			// Upper case is meaningless in DNS, so the domain name may be
+			// written in any case. (ImportRawRecords lowercases the D_EXTEND()
+			// subdomain before the builder sees it.)
+			name:      "D_EXTEND, domain name written in upper case",
+			zone:      "example.com",
+			subdomain: "sub",
+			ttl:       300,
 			args: []any{"SUB.example.com", map[string]any{
 				"initialDomain": "contoso.onmicrosoft.com",
 			}},
@@ -253,11 +251,10 @@ func TestBuilderM365(t *testing.T) {
 		{
 			// label and the D_EXTEND() subdomain stack: the label is relative
 			// to the extended name, and the domain token spans both.
-			name:          "a label below a D_EXTEND() subdomain",
-			zone:          "example.com",
-			subdomain:     "sub",
-			wantSubDomain: "sub",
-			ttl:           300,
+			name:      "a label below a D_EXTEND() subdomain",
+			zone:      "example.com",
+			subdomain: "sub",
+			ttl:       300,
 			args: []any{"test.sub.example.com", map[string]any{
 				"label":         "test",
 				"initialDomain": "contoso.onmicrosoft.com",
@@ -353,9 +350,6 @@ func TestBuilderM365(t *testing.T) {
 			for i := range got {
 				if got[i] != tt.want[i] {
 					t.Errorf("record %d = %q, want %q", i, got[i], tt.want[i])
-				}
-				if records[i].SubDomain != tt.wantSubDomain {
-					t.Errorf("record %d SubDomain = %q, want %q", i, records[i].SubDomain, tt.wantSubDomain)
 				}
 			}
 		})
@@ -578,13 +572,6 @@ func TestBuilderM365Errors(t *testing.T) {
 				"initialDomain": "contoso.onmicrosoft.com",
 			}},
 			wantErr: `M365_BUILDER("example.com"): label "test.other.com." is not in domain "example.com"`,
-		},
-		{
-			name:          "the D_EXTEND() subdomain is not a valid IDNA name",
-			zone:          "example.com",
-			subdomain:     "xn--x",
-			args:          []any{"xn--x.example.com", map[string]any{"initialDomain": "contoso.onmicrosoft.com"}},
-			wantErrPrefix: `M365_BUILDER("xn--x.example.com"): the D_EXTEND() subdomain "xn--x" is not a valid IDNA name: `,
 		},
 		{
 			name:          "E14 domain name is not a valid IDNA name",

@@ -11,13 +11,12 @@ import (
 
 func TestBuilderMigadu(t *testing.T) {
 	tests := []struct {
-		name          string
-		zone          string
-		subdomain     string
-		wantSubDomain string
-		ttl           uint32
-		args          []any
-		want          []string
+		name      string
+		zone      string
+		subdomain string
+		ttl       uint32
+		args      []any
+		want      []string
 	}{
 		{
 			name: "apex, defaults",
@@ -103,11 +102,10 @@ func TestBuilderMigadu(t *testing.T) {
 			},
 		},
 		{
-			name:          "D_EXTEND",
-			zone:          "example.com",
-			subdomain:     "sub",
-			wantSubDomain: "sub",
-			ttl:           300,
+			name:      "D_EXTEND",
+			zone:      "example.com",
+			subdomain: "sub",
+			ttl:       300,
 			args: []any{"sub.example.com", map[string]any{
 				"autoconfig":   false,
 				"autodiscover": false,
@@ -122,11 +120,10 @@ func TestBuilderMigadu(t *testing.T) {
 			},
 		},
 		{
-			name:          "D_EXTEND, written in upper case",
-			zone:          "example.com",
-			subdomain:     "SUB",
-			wantSubDomain: "sub",
-			ttl:           300,
+			name:      "D_EXTEND, domain name written in upper case",
+			zone:      "example.com",
+			subdomain: "sub",
+			ttl:       300,
 			args: []any{"SUB.Example.com", map[string]any{
 				"mx":           false,
 				"autoconfig":   false,
@@ -190,9 +187,6 @@ func TestBuilderMigadu(t *testing.T) {
 			for i := range got {
 				if got[i] != tt.want[i] {
 					t.Errorf("record %d = %q, want %q", i, got[i], tt.want[i])
-				}
-				if records[i].SubDomain != tt.wantSubDomain {
-					t.Errorf("record %d SubDomain = %q, want %q", i, records[i].SubDomain, tt.wantSubDomain)
 				}
 			}
 		})

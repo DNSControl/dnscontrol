@@ -49,13 +49,24 @@ func (config *DNSConfig) ImportRawRecords() error {
 
 			// NB(tlim): We check if something is a builder first because LOC could be a builder or a dnsrdatav2.
 			if IsBuilder(typeName) {
-				records, err := dc.runBuilder(typeName, ttl, rawRec.Args, rawRec.SubDomain)
+				// Builders get the D_EXTEND() subdomain in IDNA form, as
+				// non-builder records do.
+				subdomain, err := subdomainToASCII(rawRec.SubDomain)
+				if err != nil {
+					return fmt.Errorf("subdomain error at %s [%s(%s)]: %w", filePos, typeName, txtutil.ZoneifyManyAny(rawRec.Args), err)
+				}
+				records, err := dc.runBuilder(typeName, ttl, rawRec.Args, subdomain)
 				if err != nil {
 					return err
 				}
-				// Annotate the .FilePos on all generated records.
+				// Annotate the .FilePos and .SubDomain on all generated records.
+				// Types that D_EXTEND() does not relabel get no .SubDomain, as
+				// in the non-builder path below.
 				for _, record := range records {
 					record.FilePos = filePos
+					if !subdomainExcludedTypes[record.Type] {
+						record.SubDomain = subdomain
+					}
 				}
 				// Generation complete!  Append the results.
 				dc.addImportedRecords(rawRec, records...)

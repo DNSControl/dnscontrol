@@ -132,22 +132,10 @@ func BuilderM365(dc *DomainConfig, ttl uint32, args []any, subdomain string) (Re
 		return nil, err
 	}
 
-	// The builder path receives the D_EXTEND() subdomain unconverted, so it is
-	// converted here. Everything downstream (the label and rec.SubDomain) uses
-	// the result, which keeps the records identical to the non-builder path.
-	subdomainASCII := subdomain
-	if subdomainASCII != "" {
-		subdomainASCII, err = idna.ToASCII(subdomainASCII)
-		if err != nil {
-			return nil, fmt.Errorf("%sthe D_EXTEND() subdomain %q is not a valid IDNA name: %w", errPrefix, subdomain, err)
-		}
-		subdomainASCII = strings.ToLower(subdomainASCII)
-	}
-
 	// The label of the Microsoft 365 domain within the zone. Every other label
 	// is this one plus a fixed prefix; LabelFromDnsconfigjs() must not be
 	// applied again, or the D_EXTEND() subdomain would be appended twice.
-	label, err := dc.LabelFromDnsconfigjs(opts.label, subdomainASCII)
+	label, err := dc.LabelFromDnsconfigjs(opts.label, subdomain)
 	if err != nil {
 		return nil, fmt.Errorf("%s%w", errPrefix, err)
 	}
@@ -178,7 +166,6 @@ func BuilderM365(dc *DomainConfig, ttl uint32, args []any, subdomain string) (Re
 		if err != nil {
 			return fmt.Errorf("%scannot create the %s record at %q: %w", errPrefix, dnsutilv2.TypeToString(typeNum), recLabel, err)
 		}
-		rec.SubDomain = subdomainASCII
 		records = append(records, rec)
 		return nil
 	}
