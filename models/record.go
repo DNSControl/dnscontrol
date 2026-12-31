@@ -156,13 +156,17 @@ func (rc *RecordConfig) Copy() (*RecordConfig, error) {
 // It sets the .Name/.NameFQDN/.NameUnicode/.NameFQDNUnicode fields given a
 // short name and origin.
 //
+// Its only caller outside of tests is IMPORT_TRANSFORM
+// (pkg/normalize/apply_import_transform.go), which copies records into
+// another zone. New code should not use it: create the record with the
+// right label from the start, using NewRecordConfig or NewRecordConfigParse.
+// That includes test fixtures.
+//
 // origin must not have a trailing dot: The entire code base maintains dc.Name
 // without the trailing dot. Finding a dot here means something is very wrong.
 //
 // short must not have a trailing dot: That would mean you have a FQDN, and
 // shouldn't be using Relabel().
-//
-// Prefer NewRecordConfig and NewRecordConfigParse when creating a record.
 func (rc *RecordConfig) Relabel(short, origin string) error {
 	// Assertions that make sure the function is being used correctly:
 	if strings.HasSuffix(origin, ".") {
