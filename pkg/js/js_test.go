@@ -394,7 +394,8 @@ func TestDKIMBuilderNote(t *testing.T) {
 }
 
 // TestCAABuilderValues checks that an issue* option given as a string other
-// than "none" is rejected instead of being split into one record per character.
+// than "none" is rejected instead of being split into one record per character,
+// and that at least one of the lists must have an entry.
 func TestCAABuilderValues(t *testing.T) {
 	tests := []struct{ desc, opts, wantErr string }{
 		{"issue list", `{issue:["letsencrypt.org"]}`, ""},
@@ -403,6 +404,12 @@ func TestCAABuilderValues(t *testing.T) {
 		{"issuewild string", `{issue:["letsencrypt.org"],issuewild:"letsencrypt.org"}`, "CAA_BUILDER issuewild must be a list of strings or 'none'"},
 		{"issuevmc string", `{issuevmc:"digicert.com"}`, "CAA_BUILDER issuevmc must be a list of strings or 'none'"},
 		{"issuemail string", `{issuemail:"letsencrypt.org"}`, "CAA_BUILDER issuemail must be a list of strings or 'none'"},
+		{"nothing set", `{}`, "CAA_BUILDER requires at least one entry"},
+		{"issue empty", `{issue:[]}`, "CAA_BUILDER requires at least one entry"},
+		{"issuewild and issuemail empty", `{issuewild:[],issuemail:[]}`, "CAA_BUILDER requires at least one entry"},
+		{"all empty", `{issue:[],issuewild:[],issuevmc:[],issuemail:[]}`, "CAA_BUILDER requires at least one entry"},
+		{"iodef with issue empty", `{iodef:"mailto:test@example.com",issue:[]}`, "CAA_BUILDER requires at least one entry"},
+		{"one entry, rest empty", `{issue:[],issuewild:["letsencrypt.org"],issuevmc:[],issuemail:[]}`, ""},
 	}
 	for _, tst := range tests {
 		t.Run(tst.desc, func(t *testing.T) {

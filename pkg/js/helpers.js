@@ -1675,19 +1675,12 @@ function CAA_BUILDER(value) {
         }
     }
 
+    // An empty list is the same as leaving the option out.
     if (
-        (!value.issue &&
-            !value.issuewild &&
-            !value.issuevmc &&
-            !value.issuemail) ||
-        (value.issue &&
-            value.issue.length == 0 &&
-            value.issuewild &&
-            value.issuewild.length == 0 &&
-            value.issuevmc &&
-            value.issuevmc.length == 0 &&
-            value.issuemail &&
-            value.issuemail.length == 0)
+        _isEmpty(value.issue) &&
+        _isEmpty(value.issuewild) &&
+        _isEmpty(value.issuevmc) &&
+        _isEmpty(value.issuemail)
     ) {
         throw "CAA_BUILDER requires at least one entry at issue, issuewild, issuevmc or issuemail";
     }
