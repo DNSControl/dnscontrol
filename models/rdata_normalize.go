@@ -13,6 +13,7 @@ import (
 
 // normalizeRDATA canonicalizes the fields of an dnsv2.RDATA.
 // Fields that are case-insensitive are downcased to make later comparisons easier.
+// SVCB and HTTPS parameters are sorted by key.
 // Hostnames are assumed to already be ASCII (not IDNA/PunyCode).
 // Mailboxes, opaque names, and unclassified fields are untouched.
 func normalizeRDATA(rd dnsv2.RDATA) dnsv2.RDATA {
@@ -77,6 +78,10 @@ func normalizeRDATA(rd dnsv2.RDATA) dnsv2.RDATA {
 			rd = v
 		}
 	case dnsrdatav2.SVCB:
+		if !svcbParamsSorted(v.Value) {
+			v.Value = svcbSortParams(v.Value)
+			rd = v
+		}
 		if normalized := strings.ToLower(v.Target); normalized != v.Target {
 			v.Target = normalized
 			rd = v

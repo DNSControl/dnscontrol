@@ -3,6 +3,8 @@ package powerdns
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"strings"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
@@ -110,7 +112,10 @@ func (dsp *powerdnsProvider) Initialize(m map[string]string, metadata json.RawMe
 	}
 	var nss []string
 	for _, ns := range dsp.DefaultNS {
-		nss = append(nss, ns[0:len(ns)-1])
+		if !strings.HasSuffix(ns, ".") {
+			return fmt.Errorf("default_ns (%v) must end with a (.) [https://docs.dnscontrol.org/language-reference/why-the-dot]", ns)
+		}
+		nss = append(nss, strings.TrimSuffix(ns, "."))
 	}
 	var err error
 	dsp.nameservers, err = models.ToNameservers(nss)

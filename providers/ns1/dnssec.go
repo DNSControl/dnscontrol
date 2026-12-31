@@ -2,7 +2,6 @@ package ns1
 
 import (
 	"errors"
-	"net/http"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"gopkg.in/ns1/ns1-go.v2/rest"
@@ -20,7 +19,7 @@ func (n *nsone) GetZoneDNSSEC(domain string) (bool, error) {
 		if err != nil && errors.Is(err, rest.ErrDNSECNotEnabled) {
 			return false, nil
 		}
-		if httpResp.StatusCode == http.StatusTooManyRequests && rtr < clientRetries {
+		if shouldRetry(httpResp, rtr) {
 			continue
 		}
 		// any other errors not expected, let's surface them
@@ -74,7 +73,7 @@ func (n *nsone) configureDNSSEC(domain string, enabled bool) error {
 	z.DNSSEC = &enabled
 	for rtr := 0; ; rtr++ {
 		httpResp, err := n.Zones.Update(z)
-		if httpResp.StatusCode == http.StatusTooManyRequests && rtr < clientRetries {
+		if shouldRetry(httpResp, rtr) {
 			continue
 		}
 		return err

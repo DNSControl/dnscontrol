@@ -14,8 +14,8 @@ import (
 
 const getZonesR53TestType = "TEST_GET_ZONES_R53"
 
-// getZonesR53TestProvider has a zone with weighted records, with the metadata
-// that ROUTE53 gives them.
+// getZonesR53TestProvider has a zone with weighted and geolocation records,
+// with the metadata that ROUTE53 gives them.
 type getZonesR53TestProvider struct {
 	syntaxTestProvider
 }
@@ -32,16 +32,22 @@ func (*getZonesR53TestProvider) GetZoneRecords(dc *models.DomainConfig) (models.
 	var records models.Records
 	for _, r := range []struct {
 		label, rtype string
+		ttl          uint32
 		args         []any
 		meta         map[string]string
 	}{
-		{"www", "A", []any{"192.0.2.1"}, map[string]string{"r53_weight": "70", "r53_set_identifier": "east", "r53_health_check_id": "hc-1"}},
-		{"www", "A", []any{"192.0.2.2"}, map[string]string{"r53_weight": "0", "r53_set_identifier": `west "2"`}},
-		{"caa", "CAA", []any{0, "issue", "ca.example.net"}, map[string]string{"r53_weight": "10", "r53_set_identifier": "caa"}},
-		{"alias", "R53_ALIAS", []any{"A", "lb.example.net.", "false", "Z1"}, map[string]string{"r53_weight": "20", "r53_set_identifier": "alias"}},
-		{"plain", "A", []any{"192.0.2.3"}, nil},
+		{"www", "A", 300, []any{"192.0.2.1"}, map[string]string{"r53_weight": "70", "r53_set_identifier": "east", "r53_health_check_id": "hc-1"}},
+		{"www", "A", 300, []any{"192.0.2.2"}, map[string]string{"r53_weight": "0", "r53_set_identifier": `west "2"`}},
+		{"caa", "CAA", 300, []any{0, "issue", "ca.example.net"}, map[string]string{"r53_weight": "10", "r53_set_identifier": "caa"}},
+		{"alias", "R53_ALIAS", 300, []any{"A", "lb.example.net.", "false", "Z1"}, map[string]string{"r53_weight": "20", "r53_set_identifier": "alias"}},
+		{"geo", "A", 60, []any{"192.0.2.10"}, map[string]string{"r53_geo_country": "DE", "r53_set_identifier": "de\"\\\n", "r53_health_check_id": `check"\\`}},
+		{"geo", "A", 300, []any{"192.0.2.11"}, map[string]string{"r53_geo_continent": "EU", "r53_set_identifier": "eu"}},
+		{"geo-cname", "CNAME", 300, []any{"fallback.example.net."}, map[string]string{"r53_geo_country": "*", "r53_set_identifier": "default"}},
+		{"geo-caa", "CAA", 120, []any{128, "issue", "example.net"}, map[string]string{"r53_geo_country": "US", "r53_geo_subdivision": "CA", "r53_set_identifier": "ca"}},
+		{"geo-alias", "R53_ALIAS", 60, []any{"A", "alb.example.net.", "true", "Z1"}, map[string]string{"r53_geo_continent": "EU", "r53_set_identifier": "eu-alias", "r53_health_check_id": "health"}},
+		{"plain", "A", 300, []any{"192.0.2.3"}, nil},
 	} {
-		rc, err := dc.NewRecordConfig(r.label, 300, r.rtype, r.args...)
+		rc, err := dc.NewRecordConfig(r.label, r.ttl, r.rtype, r.args...)
 		if err != nil {
 			return nil, err
 		}
@@ -82,8 +88,11 @@ func TestGetZonesR53Weighted(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantMeta := map[string]map[string]string{}
+	wantTTL := map[string]uint32{}
 	for _, rc := range want {
-		wantMeta[rc.Name+" "+rc.GetRDATA().String()] = rc.Metadata
+		key := rc.Name + " " + rc.GetRDATA().String()
+		wantMeta[key] = rc.Metadata
+		wantTTL[key] = rc.TTL
 	}
 
 	for _, format := range []string{"js", "djs"} {
@@ -108,6 +117,9 @@ func TestGetZonesR53Weighted(t *testing.T) {
 				if !maps.Equal(got, wantMeta[key]) {
 					t.Errorf("%s: got metadata %v, want %v", key, got, wantMeta[key])
 				}
+				if rc.TTL != wantTTL[key] {
+					t.Errorf("%s: got TTL %d, want %d", key, rc.TTL, wantTTL[key])
+				}
 			}
 		})
 	}
@@ -116,6 +128,10 @@ func TestGetZonesR53Weighted(t *testing.T) {
 		out := getZonesR53(t, "tsv")
 		for _, want := range []string{
 			"192.0.2.1\tr53_weight=70,r53_set_identifier=east,r53_health_check_id=hc-1\n",
+			"192.0.2.11\tr53_geo_continent=EU,r53_set_identifier=eu\n",
+			"fallback.example.net.\tr53_geo_country=*,r53_set_identifier=default\n",
+			"128 issue \"example.net\"\tr53_geo_country=US,r53_geo_subdivision=CA,r53_set_identifier=ca\n",
+			"A alb.example.net. true Z1\tr53_geo_continent=EU,r53_set_identifier=eu-alias,r53_health_check_id=health\n",
 			"192.0.2.3\n",
 		} {
 			if !strings.Contains(out, want) {

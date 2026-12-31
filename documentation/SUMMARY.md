@@ -122,6 +122,9 @@
         * Amazon Route 53
             * [R53_ZONE](language-reference/record-modifiers/R53_ZONE.md)
             * [R53_EVALUATE_TARGET_HEALTH](language-reference/record-modifiers/R53_EVALUATE_TARGET_HEALTH.md)
+            * [R53_GEO](language-reference/record-modifiers/R53_GEO.md)
+            * [R53_WEIGHT](language-reference/record-modifiers/R53_WEIGHT.md)
+            * [R53_HEALTH_CHECK_ID](language-reference/record-modifiers/R53_HEALTH_CHECK_ID.md)
         * Hurricane Electric DNS
             * [HEDNS_DYNAMIC_ON](language-reference/record-modifiers/HEDNS_DYNAMIC_ON.md)
             * [HEDNS_DYNAMIC_OFF](language-reference/record-modifiers/HEDNS_DYNAMIC_OFF.md)

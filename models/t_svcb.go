@@ -2,7 +2,9 @@ package models
 
 import (
 	"bytes"
+	"cmp"
 	"fmt"
+	"slices"
 	"strings"
 
 	dnsv2 "codeberg.org/miekg/dns"
@@ -46,6 +48,33 @@ func stringToSvcbv2Values(origin string, contents string) ([]svcbv2.Pair, error)
 // svcbKeyWithoutValue reports whether the key is a flag without a value (RFC 9460, RFC 9540).
 func svcbKeyWithoutValue(key uint16) bool {
 	return key == svcbv2.KeyNoDefaultALPN || key == svcbv2.KeyOhttp
+}
+
+// svcbParamsSorted reports whether the params, and the keys listed in mandatory, are in key order.
+func svcbParamsSorted(pairs []svcbv2.Pair) bool {
+	for _, p := range pairs {
+		if m, ok := p.(*svcbv2.MANDATORY); ok && !slices.IsSorted(m.Key) {
+			return false
+		}
+	}
+	return slices.IsSortedFunc(pairs, compareSvcbKeys)
+}
+
+// svcbSortParams returns a copy of the params in key order. The wire format needs the params, and
+// the keys listed in mandatory, sorted (RFC 9460, sections 2.2 and 8).
+func svcbSortParams(pairs []svcbv2.Pair) []svcbv2.Pair {
+	sorted := slices.Clone(pairs)
+	for i, p := range sorted {
+		if m, ok := p.(*svcbv2.MANDATORY); ok {
+			sorted[i] = &svcbv2.MANDATORY{Key: slices.Sorted(slices.Values(m.Key))}
+		}
+	}
+	slices.SortFunc(sorted, compareSvcbKeys)
+	return sorted
+}
+
+func compareSvcbKeys(a, b svcbv2.Pair) int {
+	return cmp.Compare(svcbv2.PairToKey(a), svcbv2.PairToKey(b))
 }
 
 // Svcbv2ValueToString converts a SVCB value list to a string.

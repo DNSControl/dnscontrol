@@ -709,6 +709,73 @@ function R53_WEIGHT(weight, set_identifier) {
     };
 }
 
+/**
+ * Configures Route 53 geolocation routing for a record.
+ *
+ * @param {Object} location - Geographic location object (`{ continent }`, `{ country }`, or `{ country, subdivision }`).
+ * @param {string} [location.continent] - Two-letter Route 53 continent code (e.g. `"EU"`).
+ * @param {string} [location.country] - Two-letter ISO 3166-1 country code (e.g. `"DE"`) or `"*"` for default.
+ * @param {string} [location.subdivision] - US state code (e.g. `"CA"`), requires `country`.
+ * @param {string} set_identifier - Unique string within the geolocation group.
+ * @returns {Function} Record modifier function.
+ */
+function R53_GEO(location, set_identifier) {
+    if (
+        !_isObject(location) ||
+        Array.isArray(location) ||
+        typeof location === "function"
+    ) {
+        throw "R53_GEO: location must be an object";
+    }
+    var allowedKeys = ["continent", "country", "subdivision"];
+    var keys = Object.keys(location);
+    if (keys.length === 0) {
+        throw "R53_GEO: location must specify continent or country";
+    }
+    for (var i = 0; i < keys.length; i++) {
+        var key = keys[i];
+        if (allowedKeys.indexOf(key) === -1) {
+            throw "R53_GEO: unknown location key " + key;
+        }
+        if (typeof location[key] !== "string" || location[key] === "") {
+            throw "R53_GEO: " + key + " must be a non-empty string";
+        }
+    }
+    var hasContinent = keys.indexOf("continent") !== -1;
+    var hasCountry = keys.indexOf("country") !== -1;
+    var hasSubdivision = keys.indexOf("subdivision") !== -1;
+    if (hasContinent && (hasCountry || hasSubdivision)) {
+        throw "R53_GEO: continent cannot be combined with country or subdivision";
+    }
+    if (hasSubdivision && !hasCountry) {
+        throw "R53_GEO: subdivision requires country";
+    }
+    if (typeof set_identifier !== "string" || set_identifier === "") {
+        throw "R53_GEO: set_identifier must be a non-empty string";
+    }
+    var continent = hasContinent ? location.continent : "";
+    var country = hasCountry ? location.country : "";
+    var subdivision = hasSubdivision ? location.subdivision : "";
+    return function (r) {
+        if (!_isObject(r.meta)) {
+            r.meta = {};
+        }
+        delete r.meta["r53_geo_continent"];
+        delete r.meta["r53_geo_country"];
+        delete r.meta["r53_geo_subdivision"];
+        r.meta["r53_set_identifier"] = set_identifier;
+        if (hasContinent) {
+            r.meta["r53_geo_continent"] = continent;
+        }
+        if (hasCountry) {
+            r.meta["r53_geo_country"] = country;
+        }
+        if (hasSubdivision) {
+            r.meta["r53_geo_subdivision"] = subdivision;
+        }
+    };
+}
+
 // R53_HEALTH_CHECK_ID(health_check_id) associates a Route 53 health check with the record.
 function R53_HEALTH_CHECK_ID(health_check_id) {
     if (typeof health_check_id !== "string" || health_check_id === "") {
@@ -2019,7 +2086,7 @@ function DMARC_BUILDER(value) {
     // Percentage
     if (value.percent !== undefined && value.percent !== null) {
         record.push("pct=" + value.percent);
-        console.log("WARNING: DMARC pct tag depracated.");
+        console.log("WARNING: DMARC pct tag depreciated.");
     }
 
     // Aggregate reports
@@ -2057,7 +2124,7 @@ function DMARC_BUILDER(value) {
     // Failure report format
     if (value.ruf && value.failureFormat) {
         record.push("rf=" + value.failureFormat);
-        console.log("WARNING: DMARC rf tag depracated.");
+        console.log("WARNING: DMARC rf tag depreciated.");
     }
 
     // Report interval
@@ -2067,7 +2134,7 @@ function DMARC_BUILDER(value) {
         }
 
         record.push("ri=" + value.reportInterval);
-        console.log("WARNING: DMARC ri tag depracated.");
+        console.log("WARNING: DMARC ri tag depreciated.");
     }
 
     // Public Suffix Domain

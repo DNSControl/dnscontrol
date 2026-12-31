@@ -6,6 +6,7 @@ import (
 
 	dnsv2 "codeberg.org/miekg/dns"
 	dnsrdatav2 "codeberg.org/miekg/dns/rdata"
+	svcbv2 "codeberg.org/miekg/dns/svcb"
 	privatetypesrdata "github.com/DNSControl/dnscontrol/v5/pkg/privatetypes/rdata"
 	"github.com/google/go-cmp/cmp"
 )
@@ -63,6 +64,26 @@ func TestRDATANormalization(t *testing.T) {
 			"root target", "HTTPS",
 			dnsrdatav2.SVCB{Priority: 1, Target: "."},
 			dnsrdatav2.SVCB{Priority: 1, Target: "."},
+		},
+		{
+			"parameter order", "HTTPS",
+			dnsrdatav2.SVCB{Priority: 1, Target: ".", Value: []svcbv2.Pair{
+				&svcbv2.PORT{Port: 443}, &svcbv2.LOCAL{KeyCode: 65400}, &svcbv2.ALPN{Alpn: []string{"h3", "h2"}},
+			}},
+			dnsrdatav2.SVCB{Priority: 1, Target: ".", Value: []svcbv2.Pair{
+				&svcbv2.ALPN{Alpn: []string{"h3", "h2"}}, &svcbv2.PORT{Port: 443}, &svcbv2.LOCAL{KeyCode: 65400},
+			}},
+		},
+		{
+			"mandatory key order", "SVCB",
+			dnsrdatav2.SVCB{Priority: 1, Target: ".", Value: []svcbv2.Pair{
+				&svcbv2.MANDATORY{Key: []uint16{svcbv2.KeyPort, svcbv2.KeyAlpn}},
+				&svcbv2.ALPN{Alpn: []string{"h2"}}, &svcbv2.PORT{Port: 443},
+			}},
+			dnsrdatav2.SVCB{Priority: 1, Target: ".", Value: []svcbv2.Pair{
+				&svcbv2.MANDATORY{Key: []uint16{svcbv2.KeyAlpn, svcbv2.KeyPort}},
+				&svcbv2.ALPN{Alpn: []string{"h2"}}, &svcbv2.PORT{Port: 443},
+			}},
 		},
 		{
 			"empty SRV target", "SRV",
@@ -160,6 +181,10 @@ func TestRDATANormalizationUnchangedAllocations(t *testing.T) {
 		{"empty txt", dnsrdatav2.TXT{Txt: []string{""}}},
 		{"hostname slice", dnsrdatav2.HIP{RendezvousServers: []string{"one.example.", "two.example."}}},
 		{"nil slice", dnsrdatav2.HIP{}},
+		{"sorted parameters", dnsrdatav2.SVCB{Target: ".", Value: []svcbv2.Pair{
+			&svcbv2.MANDATORY{Key: []uint16{svcbv2.KeyAlpn, svcbv2.KeyPort}},
+			&svcbv2.ALPN{Alpn: []string{"h2"}}, &svcbv2.PORT{Port: 443},
+		}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			allocs := testing.AllocsPerRun(100, func() {
