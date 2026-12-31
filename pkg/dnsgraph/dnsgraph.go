@@ -56,23 +56,23 @@ func CreateGraph[T Graphable](entries []T) *Graph[T] {
 }
 
 // RemoveNode removes a node from a graph.
-func (graph *Graph[T]) RemoveNode(toRemove *Node[T]) {
+func (g *Graph[T]) RemoveNode(toRemove *Node[T]) {
 	for _, edge := range toRemove.Edges {
 		edge.Node.Edges = edge.Node.Edges.RemoveNode(toRemove)
 	}
 
-	graph.All = graph.All.RemoveNode(toRemove)
+	g.All = g.All.RemoveNode(toRemove)
 
-	nodes := graph.Tree.Get(toRemove.Data.GetName())
+	nodes := g.Tree.Get(toRemove.Data.GetName())
 	if nodes != nil {
 		nodes = nodes.RemoveNode(toRemove)
-		graph.Tree.Set(toRemove.Data.GetName(), nodes)
+		g.Tree.Set(toRemove.Data.GetName(), nodes)
 	}
 }
 
 // AddNode adds a node to a graph.
-func (graph *Graph[T]) AddNode(data T) {
-	nodes := graph.Tree.Get(data.GetName())
+func (g *Graph[T]) AddNode(data T) {
+	nodes := g.Tree.Get(data.GetName())
 	node := &Node[T]{
 		Data:  data,
 		Edges: Edges[T]{},
@@ -82,13 +82,13 @@ func (graph *Graph[T]) AddNode(data T) {
 	}
 	nodes = append(nodes, node)
 
-	graph.All = append(graph.All, node)
-	graph.Tree.Set(data.GetName(), nodes)
+	g.All = append(g.All, node)
+	g.Tree.Set(data.GetName(), nodes)
 }
 
 // AddEdge adds an edge to a graph.
-func (graph *Graph[T]) AddEdge(sourceNode *Node[T], dependency Dependency) {
-	destinationNodes := graph.Tree.Get(dependency.NameFQDN)
+func (g *Graph[T]) AddEdge(sourceNode *Node[T], dependency Dependency) {
+	destinationNodes := g.Tree.Get(dependency.NameFQDN)
 
 	if destinationNodes == nil {
 		return
@@ -125,10 +125,10 @@ func (graph *Graph[T]) AddEdge(sourceNode *Node[T], dependency Dependency) {
 }
 
 // RemoveNode removes a node from a graph.
-func (nodes dnsGraphNodes[T]) RemoveNode(toRemove *Node[T]) dnsGraphNodes[T] {
+func (g dnsGraphNodes[T]) RemoveNode(toRemove *Node[T]) dnsGraphNodes[T] {
 	var newNodes dnsGraphNodes[T]
 
-	for _, node := range nodes {
+	for _, node := range g {
 		if node != toRemove {
 			newNodes = append(newNodes, node)
 		}
@@ -138,10 +138,10 @@ func (nodes dnsGraphNodes[T]) RemoveNode(toRemove *Node[T]) dnsGraphNodes[T] {
 }
 
 // RemoveNode removes a node edges.
-func (edges Edges[T]) RemoveNode(toRemove *Node[T]) Edges[T] {
+func (g Edges[T]) RemoveNode(toRemove *Node[T]) Edges[T] {
 	var newEdges Edges[T]
 
-	for _, edge := range edges {
+	for _, edge := range g {
 		if edge.Node != toRemove {
 			newEdges = append(newEdges, edge)
 		}
@@ -151,8 +151,8 @@ func (edges Edges[T]) RemoveNode(toRemove *Node[T]) Edges[T] {
 }
 
 // Contains returns true if a node is in the graph AND is in that direction.
-func (edges Edges[T]) Contains(toFind *Node[T], direction edgeDirection) bool {
-	for _, edge := range edges {
+func (g Edges[T]) Contains(toFind *Node[T], direction edgeDirection) bool {
+	for _, edge := range g {
 		if edge.Node == toFind && edge.Direction == direction {
 			return true
 		}
