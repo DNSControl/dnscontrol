@@ -363,7 +363,6 @@ Providers in this category and their maintainers are:
 |[`AZURE_DNS`](azuredns.md)|@vatsalyagoel|
 |[`BIND`](bind.md)|@TomOnTime|
 |[`CLOUDFLAREAPI`](cloudflareapi.md)|@tresni|
-|[`CSCGLOBAL`](cscglobal.md)|@mikenz|
 |[`GCLOUD`](gcloud.md)|@riyadhalnur|
 |[`ROUTE53`](route53.md)|@tresni|
 
@@ -392,7 +391,6 @@ Providers in this category and their maintainers are:
 |[`AKAMAIEDGEDNS`](akamaiedgedns.md)|@edglynes|
 |[`AXFRDDNS`](axfrddns.md)|@hnrgrgr|
 |[`BUNNY_DNS`](bunnydns.md)|@ppmathis|
-|[`CLOUDFLAREAPI`](cloudflareapi.md)|@tresni|
 |[`CLOUDNS`](cloudns.md)|@pragmaton|
 |[`CNR`](cnr.md)|@KaiSchwarz-cnic|
 |[`CONSTELLIX`](constellix.md)|@ZeroClover|
@@ -437,7 +435,6 @@ Providers in this category and their maintainers are:
 |[`PACKETFRAME`](packetframe.md)|@hamptonmoore|
 |[`POWERDNS`](powerdns.md)|@jpbede|
 |[`REALTIMEREGISTER`](realtimeregister.md)|@PJEilers|
-|[`ROUTE53`](route53.md)|@tresni|
 |[`RWTH`](rwth.md)|@MisterErwin|
 | [`SAKURACLOUD`](sakuracloud.md) | @ttkzw |
 | [`SCALEWAY`](scaleway.md) | @alessiopcc |
