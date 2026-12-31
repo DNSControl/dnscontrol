@@ -210,6 +210,9 @@ func spfParseOptions(errPrefix string, rawOpts map[string]any) (spfOpts, error) 
 // panic with a *mustbe.ConversionError on a value they cannot convert; this
 // returns it as an error that names the option. Any other panic is a bug, and
 // is left for runBuilder to report.
+//
+// This is a stopgap: see "Convert dnsconfig.js values without panics" in
+// REFACTORING_PROJECTS.md.
 func spfOption[T any](errPrefix, name string, value any, convert func(any) T) (v T, err error) {
 	defer func() {
 		if r := recover(); r != nil {
