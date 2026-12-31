@@ -29,6 +29,7 @@ func Txts(args ...any) []string {
 		if !isScalar(a) {
 			panic(conversionErrorf("Txts: value %v is type %T; want a string, number or bool, or a single []string", a, a))
 		}
+		// %v, not %s: %s formats a number as "%!s(int=1)".
 		fmt.Fprintf(&sb, "%v", a)
 	}
 	return splitChunks(sb.String(), 255)
