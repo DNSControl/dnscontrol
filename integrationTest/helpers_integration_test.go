@@ -17,7 +17,6 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/domaintags"
 	"github.com/DNSControl/dnscontrol/v5/pkg/nameservers"
-	"github.com/DNSControl/dnscontrol/v5/pkg/nameutil"
 	"github.com/DNSControl/dnscontrol/v5/pkg/privatetypes"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 	"github.com/DNSControl/dnscontrol/v5/pkg/zonerecs"
@@ -390,11 +389,6 @@ func (tc *TestCase) AllowNoChanges() *TestCase {
 func (tc *TestCase) UnsafeIgnore() *TestCase {
 	tc.UnmanagedUnsafe = true
 	return tc
-}
-
-func SetLabel(r *models.RecordConfig, label, domain string) {
-	r.Name = label
-	r.NameFQDN = nameutil.ToFqdnWithDot(label, "**current-domain**.")
 }
 
 func cfSingleRedirectEnabled() bool {
