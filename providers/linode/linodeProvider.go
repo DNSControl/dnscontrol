@@ -51,6 +51,10 @@ type linodeProvider struct {
 	client      *http.Client
 	baseURL     *url.URL
 	domainIndex map[string]int
+	// deletedIDs holds the IDs of records deleted by this process, so that a
+	// stale record list doesn't bring them back. This assumes that Linode
+	// doesn't reuse record IDs.
+	deletedIDs map[int]struct{}
 }
 
 var defaultNameServerNames = []string{

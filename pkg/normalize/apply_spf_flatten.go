@@ -88,7 +88,7 @@ func flattenSPFs(cfg *models.DNSConfig) []error {
 					errs = append(errs, warningf("split format `%s` in `%s` is not proper format (missing %%d)", split, txt.GetLabelFQDN()))
 					continue
 				}
-				recs := rec.TXTSplit(split+"."+domain.Name, overhead1, txtMaxSize)
+				recs := rec.TXTSplit(txt.GetLabelFQDN(), split+"."+domain.Name, overhead1, txtMaxSize)
 
 				for _, k := range sortedKeys(recs) {
 					v := recs[k]

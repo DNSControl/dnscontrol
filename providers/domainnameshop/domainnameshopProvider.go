@@ -3,6 +3,7 @@ package domainnameshop
 import (
 	"encoding/json"
 	"errors"
+	"sync"
 
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 )
@@ -20,6 +21,9 @@ Info required in 'creds.json':
 type domainNameShopProvider struct {
 	Token  string // The API token
 	Secret string // The API secret
+
+	mu      sync.Mutex                // protects domains
+	domains map[string]domainResponse // cache of /domains lookups, by name
 }
 
 func init() {
@@ -32,7 +36,9 @@ func init() {
 		Maintainer: "@SimenBai",
 		SupportedTypes: []string{
 			"Basic8",
-			"ALIAS:Unimplemented:Needs custom implementation",
+			"ALIAS",
+			"FRAME",
+			"URL",
 			"DS:Unimplemented",
 			"NAPTR:Cannot:According to Domainnameshop this will probably never be supported",
 			"PTR:Cannot:According to Domainnameshop this will probably never be supported",
@@ -65,6 +71,11 @@ type domainResponse struct {
 	ID          int      `json:"id"`
 	Domain      string   `json:"domain"`
 	Nameservers []string `json:"nameservers"`
+	Services    struct {
+		// DNS is whether Domainnameshop hosts DNS for the domain. It is a
+		// pointer so a response without the field is not read as false.
+		DNS *bool `json:"dns"`
+	} `json:"services"`
 }
 
 // The Actual fields are the values in the right format according to what is needed for RecordConfig.
@@ -74,7 +85,7 @@ type domainResponse struct {
 type domainNameShopRecord struct {
 	ID             int    `json:"id"`
 	Host           string `json:"host"`
-	TTL            uint16 `json:"ttl,omitempty"`
+	TTL            uint32 `json:"ttl,omitempty"`
 	Type           string `json:"type"`
 	Data           string `json:"data"`
 	Priority       string `json:"priority,omitempty"`
@@ -87,4 +98,13 @@ type domainNameShopRecord struct {
 	ActualCAAFlag  string `json:"flags,omitempty"`
 	CAAFlag        uint64
 	DomainID       string
+}
+
+// domainNameShopForward is an HTTP forward (URL redirect) as used by the
+// /domains/{domainId}/forwards API.
+type domainNameShopForward struct {
+	Host     string `json:"host"`
+	Frame    bool   `json:"frame"`
+	URL      string `json:"url"`
+	DomainID string `json:"-"`
 }

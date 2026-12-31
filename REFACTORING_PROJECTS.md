@@ -25,6 +25,11 @@ Useful refactoring projects. Please feel free to pick up any of these.
   as `!ConcurBroken`, and audit existing `Cannot`/`Unimplemented` notes to
   distinguish known limitations from untested providers. Implement in a separate PR.
 
+* SPF Optimizer: The parser sucks.  Rewrite using a customer parser or use
+  https://github.com/wttw/spf or other library. A big change might be to make a
+  shared module that does all the heavy lifting. An external command and
+  DNSControl would both leverage the shared module.
+
 * PopulateNamesFromRaw() and MakeDomainNameVarieties() seem like a silly design.  Maybe move them to pkg/nameutil, or maybe models (since that's where makeLabelNameUnicode() is)
 
 * All the LOC() builders should be in Go, not helpers.js.

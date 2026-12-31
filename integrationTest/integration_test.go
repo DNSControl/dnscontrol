@@ -325,6 +325,7 @@ func makeTests() []*TestGroup {
 			tc("Change HTTPS change param", tr("@", dnsv2.TypeHTTPS, `1 test.com. port="99"`)),
 			tc("Change HTTPS more params", tr("@", dnsv2.TypeHTTPS, `1 test.com. alpn="h2" port="99"`)),
 			tc("Change HTTPS all", tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2,h3" port="999"`)),
+			tc("Change HTTPS param order", tr("@", dnsv2.TypeHTTPS, `3 example.com. port="999" alpn="h2,h3"`)).ExpectNoChanges(),
 		),
 
 		testgroup("HTTPS-Ech",
@@ -355,6 +356,7 @@ func makeTests() []*TestGroup {
 			tc("Change SVCB change param", tr("@", dnsv2.TypeSVCB, `1 test.com. port="99"`)),
 			tc("Change SVCB more params", tr("@", dnsv2.TypeSVCB, `1 test.com. alpn="h2" port="99"`)),
 			tc("Change SVCB all", tr("@", dnsv2.TypeSVCB, `3 example.com. alpn="h2,h3" port="999"`)),
+			tc("Change SVCB param order", tr("@", dnsv2.TypeSVCB, `3 example.com. port="999" alpn="h2,h3"`)).ExpectNoChanges(),
 		),
 
 		testgroup("SVCB-Ech",
@@ -490,7 +492,9 @@ func makeTests() []*TestGroup {
 				"NAMECHEAP",         // cannot handle single NS at apex but does handle dual
 				"NAMEDOTCOM",        // "Ignores @ for NS records"
 				"NETCUP",            // NS records not currently supported.
+				"NETCUP_V2",         // Apex NS records are immutable in netcup CloudDNS.
 				"NEXDNS",            // The apex NS records follow the zone's nameserver group and are not editable.
+				"NODERINGS",         // Apex NS records are managed by NodeRings.
 				"NS1",               // Test leaves NS1 in a confused state.
 				"OPENPROVIDER",      // Openprovider manages the apex NS records and does not allow changing them.
 				"PORKBUN",           // Record ignored.
@@ -878,7 +882,7 @@ func makeTests() []*TestGroup {
 		),
 
 		testgroup("DS (children only)",
-			not("CLOUDNS", "CLOUDFLAREAPI", "DNSKITCHEN", "NAMEOCEAN"), // DNSKITCHEN, NAMEOCEAN: a DS needs the child's NS records first
+			not("CLOUDNS", "CLOUDFLAREAPI", "DNSKITCHEN", "NAMEOCEAN", "NETCUP_V2"), // DNSKITCHEN, NAMEOCEAN, NETCUP_V2: a DS needs the child's NS records first
 			// Use a valid digest value here.  Some providers verify that a valid digest is in use.  See RFC 4034 and
 			// https://www.iana.org/assignments/dns-sec-alg-numbers/dns-sec-alg-numbers.xhtml
 			// https://www.iana.org/assignments/ds-rr-types/ds-rr-types.xhtml
@@ -897,7 +901,7 @@ func makeTests() []*TestGroup {
 		),
 
 		testgroup("DS (children only) CLOUDNS",
-			only("CLOUDNS", "CLOUDFLAREAPI", "DNSKITCHEN", "NAMEOCEAN"),
+			only("CLOUDNS", "CLOUDFLAREAPI", "DNSKITCHEN", "NAMEOCEAN", "NETCUP_V2"),
 			// Cloudns requires NS records before creating DS Record. Verify
 			// they are done in the right order, even if they are listed in
 			// the wrong order in dnsconfig.js.
@@ -1194,6 +1198,70 @@ func makeTests() []*TestGroup {
 				tr("normal", dnsv2.TypeA, "1.2.3.4"),
 				tr("weighted", "A", "5.6.7.8", withMeta("r53_weight", "50", "r53_set_identifier", "web1")),
 				tr("weighted", "A", "9.10.11.12", withMeta("r53_weight", "50", "r53_set_identifier", "web2")),
+			),
+		),
+
+		// Route 53 geolocation routing
+		testgroup("R53_GEOLOCATION",
+			only("ROUTE53"),
+			tc("create geolocated A records",
+				tr("geo", dnsv2.TypeA, "192.0.2.1", withMeta("r53_set_identifier", "de", "r53_geo_country", "DE")),
+				tr("geo", dnsv2.TypeA, "192.0.2.2", withMeta("r53_set_identifier", "eu", "r53_geo_continent", "EU")),
+				tr("geo", dnsv2.TypeA, "192.0.2.3", withMeta("r53_set_identifier", "ca", "r53_geo_country", "US", "r53_geo_subdivision", "CA")),
+				tr("geo", dnsv2.TypeA, "192.0.2.4", withMeta("r53_set_identifier", "default", "r53_geo_country", "*")),
+			),
+			tc("change target IP",
+				tr("geo", dnsv2.TypeA, "192.0.2.11", withMeta("r53_set_identifier", "de", "r53_geo_country", "DE")),
+				tr("geo", dnsv2.TypeA, "192.0.2.2", withMeta("r53_set_identifier", "eu", "r53_geo_continent", "EU")),
+				tr("geo", dnsv2.TypeA, "192.0.2.3", withMeta("r53_set_identifier", "ca", "r53_geo_country", "US", "r53_geo_subdivision", "CA")),
+				tr("geo", dnsv2.TypeA, "192.0.2.4", withMeta("r53_set_identifier", "default", "r53_geo_country", "*")),
+			),
+			tc("swap country and continent and rename the default set identifier",
+				tr("geo", dnsv2.TypeA, "192.0.2.11", withMeta("r53_set_identifier", "de", "r53_geo_continent", "EU")),
+				tr("geo", dnsv2.TypeA, "192.0.2.2", withMeta("r53_set_identifier", "eu", "r53_geo_country", "DE")),
+				tr("geo", dnsv2.TypeA, "192.0.2.3", withMeta("r53_set_identifier", "ca", "r53_geo_country", "US", "r53_geo_subdivision", "NY")),
+				tr("geo", dnsv2.TypeA, "192.0.2.4", withMeta("r53_set_identifier", "fallback", "r53_geo_country", "*")),
+			),
+			tc("switch geolocation to simple A",
+				tr("geo", dnsv2.TypeA, "192.0.2.99"),
+			),
+			tc("switch simple A to geolocation",
+				tr("geo", dnsv2.TypeA, "192.0.2.1", withMeta("r53_set_identifier", "eu", "r53_geo_continent", "EU")),
+				tr("geo", dnsv2.TypeA, "192.0.2.4", withMeta("r53_set_identifier", "default", "r53_geo_country", "*")),
+			),
+			tc("switch geolocation to weighted A",
+				tr("geo", dnsv2.TypeA, "192.0.2.1", withMeta("r53_weight", "70", "r53_set_identifier", "web1")),
+				tr("geo", dnsv2.TypeA, "192.0.2.4", withMeta("r53_weight", "30", "r53_set_identifier", "web2")),
+			),
+			tc("switch weighted A to geolocation",
+				tr("geo", dnsv2.TypeA, "192.0.2.1", withMeta("r53_set_identifier", "eu", "r53_geo_continent", "EU")),
+				tr("geo", dnsv2.TypeA, "192.0.2.4", withMeta("r53_set_identifier", "default", "r53_geo_country", "*")),
+			),
+			tc("delete geolocated A records and create geolocated CNAME records",
+				tr("geocname", dnsv2.TypeCNAME, "eu.example.com.", withMeta("r53_set_identifier", "eu", "r53_geo_continent", "EU")),
+				tr("geocname", dnsv2.TypeCNAME, "default.example.com.", withMeta("r53_set_identifier", "default", "r53_geo_country", "*")),
+			),
+		),
+
+		testgroup("R53_GEOLOCATION_ALIAS",
+			only("ROUTE53"),
+			tc("create targets and geolocated R53_ALIAS records",
+				tr("geo-t1", dnsv2.TypeA, "192.0.2.10"),
+				tr("geo-t2", dnsv2.TypeA, "192.0.2.20"),
+				tr("geoalias", "R53_ALIAS", fillTemplate(`A geo-t1.**current-domain**. false ""`), withMeta("r53_set_identifier", "eu", "r53_geo_continent", "EU")),
+				tr("geoalias", "R53_ALIAS", fillTemplate(`A geo-t2.**current-domain**. false ""`), withMeta("r53_set_identifier", "default", "r53_geo_country", "*")),
+			),
+			tc("replace geolocated alias target and delete old target",
+				tr("geo-t2", dnsv2.TypeA, "192.0.2.20"),
+				tr("geo-t3", dnsv2.TypeA, "192.0.2.30"),
+				tr("geoalias", "R53_ALIAS", fillTemplate(`A geo-t3.**current-domain**. false ""`), withMeta("r53_set_identifier", "eu2", "r53_geo_continent", "EU")),
+				tr("geoalias", "R53_ALIAS", fillTemplate(`A geo-t2.**current-domain**. false ""`), withMeta("r53_set_identifier", "default", "r53_geo_country", "*")),
+			),
+			tc("switch alias to plain A at same set identifier",
+				tr("geo-t2", dnsv2.TypeA, "192.0.2.20"),
+				tr("geo-t3", dnsv2.TypeA, "192.0.2.30"),
+				tr("geoalias", dnsv2.TypeA, "192.0.2.50", withMeta("r53_set_identifier", "eu2", "r53_geo_continent", "EU")),
+				tr("geoalias", "R53_ALIAS", fillTemplate(`A geo-t2.**current-domain**. false ""`), withMeta("r53_set_identifier", "default", "r53_geo_country", "*")),
 			),
 		),
 
@@ -1523,6 +1591,21 @@ func makeTests() []*TestGroup {
 				"includePath", "yes",
 				"wildcard", "no",
 			))),
+		),
+
+		// DOMAINNAMESHOP features
+
+		testgroup("DOMAINNAMESHOP url forwarding tests",
+			only("DOMAINNAMESHOP"),
+			tc("Add a URL forward", tr("fwd", "URL", `"https://example.com"`)),
+			tc("Change URL target", tr("fwd", "URL", `"https://example.org/path"`)),
+			tc("Change URL to FRAME", tr("fwd", "FRAME", `"https://example.org/path"`)),
+			tc("Add apex forward",
+				tr("@", "URL", `"https://example.com"`),
+				tr("fwd", "FRAME", `"https://example.org/path"`),
+			),
+			tc("Replace forward with A record", tr("@", "URL", `"https://example.com"`), tr("fwd", dnsv2.TypeA, "1.2.3.4")),
+			tc("Replace A record with forward", tr("@", "URL", `"https://example.com"`), tr("fwd", "URL", `"https://example.com"`)),
 		),
 
 		// GCORE features

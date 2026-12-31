@@ -15,8 +15,10 @@ D_EXTEND(REV("9.8.7.0/24"),
 D("example.com", REGISTRAR,
     DnsProvider(BIND),
     NS("foo", "ns1.fooexample.com."),
+    A("ns1", "192.0.2.1"),
 );
 D_EXTEND("lego.example.com",
     NS("more", "ns1.example.com."),
     NS("short", "ns1"),
+    A("ns1", "192.0.2.2"),
 );

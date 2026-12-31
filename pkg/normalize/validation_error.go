@@ -15,6 +15,8 @@ const (
 	SeverityError Severity = iota
 	// SeverityWarning is likely a problem, but should not stop execution.
 	SeverityWarning
+	// SeverityInfo is worth knowing about, but may well be intended.
+	SeverityInfo
 )
 
 // ValidationError is a problem found by ValidateAndNormalizeConfig that
@@ -49,6 +51,13 @@ func IsWarning(err error) bool {
 	return errors.As(err, &ve) && ve.Severity == SeverityWarning
 }
 
+// IsInfo reports whether err is, or wraps, a ValidationError that is
+// only informational. Any other error is not.
+func IsInfo(err error) bool {
+	var ve *ValidationError
+	return errors.As(err, &ve) && ve.Severity == SeverityInfo
+}
+
 // warningf returns a warning that is not about a single record.
 func warningf(format string, a ...any) error {
 	return &ValidationError{Severity: SeverityWarning, Err: fmt.Errorf(format, a...)}
@@ -57,4 +66,19 @@ func warningf(format string, a ...any) error {
 // recordErrorf returns a fatal error about rec.
 func recordErrorf(rec *models.RecordConfig, format string, a ...any) error {
 	return &ValidationError{Rec: rec, Err: fmt.Errorf(format, a...)}
+}
+
+// recordWarningf returns a warning about rec.
+func recordWarningf(rec *models.RecordConfig, format string, a ...any) error {
+	return &ValidationError{Severity: SeverityWarning, Rec: rec, Err: fmt.Errorf(format, a...)}
+}
+
+// infof returns an informational message that is not about a single record.
+func infof(format string, a ...any) error {
+	return &ValidationError{Severity: SeverityInfo, Err: fmt.Errorf(format, a...)}
+}
+
+// recordInfof returns an informational message about rec.
+func recordInfof(rec *models.RecordConfig, format string, a ...any) error {
+	return &ValidationError{Severity: SeverityInfo, Rec: rec, Err: fmt.Errorf(format, a...)}
 }

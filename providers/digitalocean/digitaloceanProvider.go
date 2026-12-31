@@ -124,7 +124,7 @@ retry:
 		}
 		// return err
 	}
-	if resp.StatusCode == http.StatusNotFound {
+	if resp != nil && resp.StatusCode == http.StatusNotFound {
 		_, _, err := api.client.Domains.Create(ctx, &godo.DomainCreateRequest{
 			Name:      domain,
 			IPAddress: "",
@@ -379,6 +379,9 @@ var backoff = time.Second * 5
 const maxBackoff = time.Minute * 3
 
 func pauseAndRetry(resp *godo.Response) bool {
+	if resp == nil { // No response, or godo could not decode it.
+		return false
+	}
 	statusCode := resp.StatusCode
 	if statusCode != 429 && statusCode != 504 {
 		backoff = time.Second * 5

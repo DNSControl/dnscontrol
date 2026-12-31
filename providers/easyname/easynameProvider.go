@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
@@ -16,6 +17,7 @@ type easynameProvider struct {
 	apiauth  string
 	signSalt string
 	domains  map[string]easynameDomain
+	mu       sync.Mutex // guards domains; zones are checked concurrently
 }
 
 func init() {

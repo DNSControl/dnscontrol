@@ -11,6 +11,7 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/pkg/credsfile"
 	"github.com/DNSControl/dnscontrol/v5/pkg/prettyzone"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
+	"github.com/DNSControl/dnscontrol/v5/pkg/r53meta"
 	"github.com/urfave/cli/v3"
 )
 
@@ -292,10 +293,10 @@ func GetZone(args GetZoneArgs) error {
 				}
 			}
 			if hasComments {
-				o = append(o, "CF_MANAGE_COMMENTS // opt into comments syncing")
+				o = append(o, "CF_MANAGE_COMMENTS /* opt into comments syncing */")
 			}
 			if hasTags {
-				o = append(o, "CF_MANAGE_TAGS // opt into tags syncing")
+				o = append(o, "CF_MANAGE_TAGS /* opt into tags syncing */")
 			}
 
 			for _, rec := range recs {
@@ -357,6 +358,20 @@ func GetZone(args GetZoneArgs) error {
 					}
 				}
 
+				// Route 53 metadata
+				for _, key := range []string{
+					r53meta.Weight,
+					r53meta.GeoContinent,
+					r53meta.GeoCountry,
+					r53meta.GeoSubdivision,
+					r53meta.SetIdentifier,
+					r53meta.HealthCheckID,
+				} {
+					if v := rec.Metadata[key]; v != "" {
+						providerMeta += "," + key + "=" + v
+					}
+				}
+
 				if providerMeta != "" {
 					providerMeta = "\t" + providerMeta[1:] // Remove leading comma, add tab
 				}
@@ -383,7 +398,7 @@ func GetZone(args GetZoneArgs) error {
 	return nil
 }
 
-// jsonQuoted returns a properly escaped JSON string (without quotes).
+// jsonQuoted returns a properly escaped JSON string (including quotes).
 func jsonQuoted(i string) string {
 	// https://stackoverflow.com/questions/51691901
 	b, err := json.Marshal(i)
@@ -463,12 +478,14 @@ func formatDsl(rec *models.RecordConfig, defaultTTL uint32) string {
 		}
 	}
 
+	r53routing := makeR53routing(rec)
+
 	fj, _ := models.RDtoFieldsJS(rec.GetRDATA())
 
 	var target string
 	switch rec.Type {
 	case "CAA":
-		return makeCaa(rec, ttlop)
+		return makeCaa(rec, r53routing+ttlop)
 	case "SOA":
 		rec.Type = "//SOA" // Most providers don't need an SOA. Users can remove comments if they want it.
 		noserial := append(fj[:2], fj[3:]...)
@@ -510,17 +527,17 @@ func formatDsl(rec *models.RecordConfig, defaultTTL uint32) string {
 		f := rec.AsSVCB()
 		target = fmt.Sprintf("%d, %s, %s", f.Priority, jsonQuoted(f.Target), jsonQuoted(models.Svcbv2ValueToString(f.Value)))
 	case "R53_ALIAS":
-		return makeR53alias(rec, ttl)
+		return makeR53alias(rec, r53routing, ttl)
 	case "UNKNOWN":
 		return makeUknown(rec, ttl)
 	default:
 		target = strings.Join(fj, ", ")
 	}
 
-	return fmt.Sprintf(`%s(%s, %s%s%s%s%s%s%s%s)`, rec.Type, jsonQuoted(rec.Name), target, cfproxy, cfflatten, cfcomment, cftags, mtmeta, hednsDynamic, ttlop)
+	return fmt.Sprintf(`%s(%s, %s%s%s%s%s%s%s%s%s)`, rec.Type, jsonQuoted(rec.Name), target, cfproxy, cfflatten, cfcomment, cftags, mtmeta, hednsDynamic, r53routing, ttlop)
 }
 
-func makeCaa(rec *models.RecordConfig, ttlop string) string {
+func makeCaa(rec *models.RecordConfig, modifiers string) string {
 	f := rec.AsCAA()
 	var target string
 	if f.Flag == 128 {
@@ -528,12 +545,40 @@ func makeCaa(rec *models.RecordConfig, ttlop string) string {
 	} else {
 		target = fmt.Sprintf(`%s, %s`, jsonQuoted(f.Tag), jsonQuoted(f.Value))
 	}
-	return fmt.Sprintf(`%s(%s, %s%s)`, rec.Type, jsonQuoted(rec.Name), target, ttlop)
+	return fmt.Sprintf(`%s(%s, %s%s)`, rec.Type, jsonQuoted(rec.Name), target, modifiers)
 
 	// TODO(tlim): Generate a CAA_BUILDER() instead?
 }
 
-func makeR53alias(rec *models.RecordConfig, ttl uint32) string {
+// makeR53routing returns the modifiers of a Route 53 weighted or geolocation
+// record. There are no modifiers for the other routing policies.
+func makeR53routing(rec *models.RecordConfig) string {
+	var routing string
+	switch {
+	case r53meta.HasWeight(rec):
+		routing = fmt.Sprintf(", R53_WEIGHT(%s, %s)", rec.Metadata[r53meta.Weight], jsonQuoted(rec.Metadata[r53meta.SetIdentifier]))
+	case r53meta.HasGeolocation(rec):
+		var location []string
+		if v := rec.Metadata[r53meta.GeoContinent]; v != "" {
+			location = append(location, "continent: "+jsonQuoted(v))
+		}
+		if v := rec.Metadata[r53meta.GeoCountry]; v != "" {
+			location = append(location, "country: "+jsonQuoted(v))
+		}
+		if v := rec.Metadata[r53meta.GeoSubdivision]; v != "" {
+			location = append(location, "subdivision: "+jsonQuoted(v))
+		}
+		routing = fmt.Sprintf(", R53_GEO({%s}, %s)", strings.Join(location, ", "), jsonQuoted(rec.Metadata[r53meta.SetIdentifier]))
+	default:
+		return ""
+	}
+	if id := rec.Metadata[r53meta.HealthCheckID]; id != "" {
+		routing += fmt.Sprintf(", R53_HEALTH_CHECK_ID(%s)", jsonQuoted(id))
+	}
+	return routing
+}
+
+func makeR53alias(rec *models.RecordConfig, routing string, ttl uint32) string {
 	f := rec.AsR53ALIAS()
 	items := []string{
 		jsonQuoted(rec.Name),
@@ -549,7 +594,7 @@ func makeR53alias(rec *models.RecordConfig, ttl uint32) string {
 	if ttl != 0 {
 		items = append(items, fmt.Sprintf("TTL(%d)", ttl))
 	}
-	return rec.Type + "(" + strings.Join(items, ", ") + ")"
+	return rec.Type + "(" + strings.Join(items, ", ") + routing + ")"
 }
 
 func makeUknown(rc *models.RecordConfig, ttl uint32) string {

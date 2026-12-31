@@ -194,7 +194,7 @@ The `spfcache.json` stored the cached DNS lookups. If it needs to be updated, th
 
 ```shell
 dnscontrol preview
-1 Validation errors:
+Validation found 1 warning:
 WARNING: 2 spf record lookups are out of date with cache (_spf.google.com,_netblocks3.google.com).
 Wrote changes to spfcache.updated.json. Please rename and commit:
     $ mv spfcache.updated.json spfcache.json

@@ -102,21 +102,55 @@ func PrintIR(args PrintIRArgs) error {
 	return PrintJSON(args.PrintJSONArgs, cfg)
 }
 
-// PrintValidationErrors formats and prints the validation errors and warnings.
+// PrintValidationErrors formats and prints the validation errors, warnings
+// and informational messages. Only errors are fatal.
 func PrintValidationErrors(errs []error) (fatal bool) {
 	if len(errs) == 0 {
 		return false
 	}
-	log.Printf("%d Validation errors:\n", len(errs))
+	var nErr, nWarn, nInfo int
 	for _, err := range errs {
-		if normalize.IsWarning(err) {
+		switch {
+		case normalize.IsInfo(err):
+			nInfo++
+		case normalize.IsWarning(err):
+			nWarn++
+		default:
+			nErr++
+		}
+	}
+	log.Printf("Validation found %s:\n", validationSummary(nErr, nWarn, nInfo))
+	for _, err := range errs {
+		switch {
+		case normalize.IsInfo(err):
+			log.Printf("INFO: %s\n", err)
+		case normalize.IsWarning(err):
 			log.Printf("WARNING: %s\n", err)
-		} else {
-			fatal = true
+		default:
 			log.Printf("ERROR: %s\n", err)
 		}
 	}
-	return
+	return nErr > 0
+}
+
+// validationSummary describes how many of each kind of validation message
+// there are, leaving out the kinds there are none of. For example:
+// "1 error, 2 warnings".
+func validationSummary(nErr, nWarn, nInfo int) string {
+	var parts []string
+	add := func(n int, one, many string) {
+		switch n {
+		case 0:
+		case 1:
+			parts = append(parts, "1 "+one)
+		default:
+			parts = append(parts, fmt.Sprintf("%d %s", n, many))
+		}
+	}
+	add(nErr, "error", "errors")
+	add(nWarn, "warning", "warnings")
+	add(nInfo, "informational message", "informational messages")
+	return strings.Join(parts, ", ")
 }
 
 // ExecuteDSL executes the dnsconfig.js contents.

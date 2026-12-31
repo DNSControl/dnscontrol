@@ -77,6 +77,13 @@ func (hp *hostingdeProvider) Initialize(m map[string]string, providermeta json.R
 		}
 
 		if len(pm.DefaultNS) > 0 {
+			// default_ns names end with a dot, hosting.de wants them without it.
+			for i, ns := range pm.DefaultNS {
+				if len(ns) < 2 || !strings.HasSuffix(ns, ".") {
+					return fmt.Errorf("hosting.de: default_ns entry %q must be a name ending with a dot", ns)
+				}
+				pm.DefaultNS[i] = ns[:len(ns)-1]
+			}
 			hp.nameservers = pm.DefaultNS
 		}
 	}
@@ -272,7 +279,7 @@ func (hp *hostingdeProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, 
 		}
 		zone.ZoneConfig.DNSSECMode = "automatic"
 		zoneChanged = true
-	} else if existingAutoDNSSecEnabled && !desiredAutoDNSSecEnabled {
+	} else if existingAutoDNSSecEnabled && dc.AutoDNSSEC == "off" {
 		currentDNSSecOptions, err := hp.getDNSSECOptions(zone.ZoneConfig.ID)
 		if err != nil {
 			return nil, 0, err

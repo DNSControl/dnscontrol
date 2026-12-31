@@ -50,12 +50,9 @@ func parse(text string, dnsres Resolver, chain []string) (*SPFRecord, error) {
 	if !strings.HasPrefix(text, "v=spf1 ") {
 		return nil, errors.New("not an SPF record")
 	}
-	parts := strings.Split(text, " ")
+	parts := strings.Fields(text)
 	rec := &SPFRecord{}
 	for pi, part := range parts[1:] {
-		if part == "" {
-			continue
-		}
 		p := &SPFPart{Text: part}
 		if qualifiers[part[0]] {
 			part = part[1:]
@@ -65,7 +62,7 @@ func parse(text string, dnsres Resolver, chain []string) (*SPFRecord, error) {
 		if lcpart == "all" {
 			// all. nothing else matters.
 			break
-		} else if strings.HasPrefix(lcpart, "a") || strings.HasPrefix(lcpart, "mx") {
+		} else if isAMechanism(lcpart) || isMXMechanism(lcpart) {
 			p.IsLookup = true
 		} else if strings.HasPrefix(lcpart, "ip4:") || strings.HasPrefix(lcpart, "ip6:") {
 			// ip address, 0 lookups
@@ -116,4 +113,18 @@ func inChain(chain []string, domain string) bool {
 		}
 	}
 	return false
+}
+
+// isAMechanism reports whether part is an "a" mechanism: "a", "a:domain",
+// "a/cidr", or "a:domain/cidr" (including dual CIDR lengths). A bare prefix
+// match would also accept invalid mechanisms such as "afoo" or "address".
+func isAMechanism(part string) bool {
+	return part == "a" || strings.HasPrefix(part, "a:") || strings.HasPrefix(part, "a/")
+}
+
+// isMXMechanism reports whether part is an "mx" mechanism, with the same
+// forms as isAMechanism. A bare prefix match would also accept invalid
+// mechanisms such as "mxfoo".
+func isMXMechanism(part string) bool {
+	return part == "mx" || strings.HasPrefix(part, "mx:") || strings.HasPrefix(part, "mx/")
 }

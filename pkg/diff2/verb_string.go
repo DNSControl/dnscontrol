@@ -19,9 +19,9 @@ const _Verb_name = "CREATECHANGEDELETEREPORT"
 var _Verb_index = [...]uint8{0, 6, 12, 18, 24}
 
 func (i Verb) String() string {
-	idx := int(i) - 1
-	if i < 1 || idx >= len(_Verb_index)-1 {
+	if i < 1 || i > 4 {
 		return "Verb(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 1
 	return _Verb_name[_Verb_index[idx]:_Verb_index[idx+1]]
 }

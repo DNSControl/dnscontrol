@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 )
 
 const (
@@ -45,7 +46,14 @@ func (api *linodeProvider) getRecords(id int) ([]domainRecord, error) {
 			return nil, fmt.Errorf("failed fetching record list (Linode): %w", err)
 		}
 
-		records = append(records, dr.Data...)
+		// Linode's record list is eventually consistent: a record can still
+		// be listed for a second or so after it was deleted. Hide the records
+		// this process has already deleted.
+		for _, rec := range dr.Data {
+			if _, deleted := api.deletedIDs[rec.ID]; !deleted {
+				records = append(records, rec)
+			}
+		}
 
 		if len(dr.Data) == 0 || dr.Page >= dr.Pages {
 			break
@@ -117,10 +125,33 @@ func (api *linodeProvider) deleteRecord(domainID, recordID int) error {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return api.handleErrors(resp)
+		err := api.handleErrors(resp)
+		// Deleting a record that is already gone is a success. Linode's record
+		// list is eventually consistent, so it can still include a record for
+		// a second or so after it was deleted. Linode reports this as 400 or 404.
+		if !isRecordNotFound(resp.StatusCode, err) {
+			return err
+		}
+	} else {
+		resp.Body.Close()
 	}
 
+	if api.deletedIDs == nil {
+		api.deletedIDs = map[int]struct{}{}
+	}
+	api.deletedIDs[recordID] = struct{}{}
+
 	return nil
+}
+
+// isRecordNotFound reports whether a failed request failed because the record
+// does not exist.
+func isRecordNotFound(statusCode int, err error) bool {
+	if statusCode == http.StatusNotFound {
+		return true
+	}
+	return statusCode == http.StatusBadRequest && err != nil &&
+		strings.Contains(err.Error(), "Domain record not found")
 }
 
 func (api *linodeProvider) newRequest(method, endpoint string, body any) (*http.Request, error) {

@@ -14,18 +14,21 @@ This is different than the [`NS()`](NS.md) function, which inserts NS records in
 
 For more information, refer to [this page](../../advanced-features/nameservers.md).
 
+If a nameserver's name is inside its domain domain (for example `NAMESERVER("ns1.example.com.")` in `example.com`), the parent needs glue records for it, and the zone should hold the matching A and/or AAAA records. DNSControl warns if they are missing. (The glue at the parent is set up with your registrar; DNSControl doesn't manage it.)
+
 {% code title="dnsconfig.js" %}
 ```javascript
 D("example.com", REGISTRAR("my_registrar"),
-  SERVICE("my_dns_provider"),
   SERVICE("route53", 0),
-  // Replace the nameservers:
+  // Replace the nameservers: (because they were removed by the "0" in the above SERVICE() statement)
   NAMESERVER("ns1.myserver.com."),
   NAMESERVER("ns2.myserver.com."),
 );
 
-D("example2.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"),
+D("example2.com", REGISTRAR("my_registrar"),
+  SERVICE("my_dns_provider"),
   // Add these two additional nameservers to the existing list of nameservers.
+  // (The existing list was discovered by calling the API of my_dns_provider)
   NAMESERVER("ns1.myserver.com."),
   NAMESERVER("ns2.myserver.com."),
 );

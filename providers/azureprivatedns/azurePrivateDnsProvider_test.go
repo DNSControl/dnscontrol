@@ -5,10 +5,59 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
+	"github.com/Azure/azure-sdk-for-go/sdk/azcore/arm"
+	"github.com/Azure/azure-sdk-for-go/sdk/azcore/fake"
+	adns "github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/privatedns/armprivatedns/v2"
+	"github.com/DNSControl/dnscontrol/v5/models"
 )
+
+type noRecordSets struct{}
+
+func (noRecordSets) Do(req *http.Request) (*http.Response, error) {
+	return &http.Response{
+		StatusCode: http.StatusOK,
+		Header:     http.Header{},
+		Body:       io.NopCloser(strings.NewReader(`{"value":[]}`)),
+		Request:    req,
+	}, nil
+}
+
+// preview and push gather zones concurrently from one provider instance. The
+// loop lets the runtime catch concurrent map writes even without -race.
+func TestGetZoneRecordsConcurrently(t *testing.T) {
+	client, err := adns.NewRecordSetsClient("sub", &fake.TokenCredential{},
+		&arm.ClientOptions{Transport: noRecordSets{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := &azurednsProvider{
+		recordsClient: client,
+		resourceGroup: new("rg"),
+		zones:         map[string]*adns.PrivateZone{},
+	}
+	names := []string{"a.example", "b.example", "c.example", "d.example"}
+	for _, name := range names {
+		a.zones[name] = &adns.PrivateZone{Name: new(name)}
+	}
+
+	var wg sync.WaitGroup
+	for _, name := range names {
+		dc := models.MustNewDomainConfig(name)
+		wg.Go(func() {
+			for range 1000 {
+				if _, err := a.GetZoneRecords(dc); err != nil {
+					t.Error(err)
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+}
 
 func TestRetryableRecordSetMutation(t *testing.T) {
 	tests := []struct {

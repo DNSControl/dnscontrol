@@ -17,6 +17,7 @@ integrationTest/.env
 /integrationTest/.hedns-session
 /pkg/js/parse_tests/*.ACTUAL
 env.sh
+.envrc
 certs/
 spfcache*
 adzonedump.*

@@ -1580,6 +1580,13 @@ declare function FORSALE_BUILDER(label: string, opts?: { fcod?: string | string[
 /**
  * This is provider specific type of record and not a DNS standard. It may behave differently for each provider that handles it.
  *
+ * ### Domainnameshop
+ *
+ * This creates a frame forward: Domainnameshop serves a page that embeds the
+ * target URL in an `<iframe>`. Domainnameshop discourages frame forwards; prefer
+ * [`URL`](URL.md) when you can. A forward cannot share a name with an `A`,
+ * `AAAA`, `ALIAS` or `CNAME` record.
+ *
  * ### Namecheap
  *
  * This is a URL Redirect record with a type of "Masked", it creates a framed HTML page to the target.
@@ -2013,6 +2020,8 @@ declare function IGNORE(labelSpec: string, typeSpec?: string, targetSpec?: strin
  * - `txt-<name>` for TXT records (when external-dns manages TXT records)
  *
  * For example, if external-dns creates an A record at `myapp.example.com`, it will also create a TXT record at `a-myapp.example.com` containing the heritage information.
+ *
+ * On Route 53, external-dns creates alias records for AWS targets such as load balancers. DNSControl shows these as [`R53_ALIAS`](R53_ALIAS.md) records. They are ignored too, based on the type of the alias (`a-<name>` or `aaaa-<name>`). `cname-<name>`, used by external-dns versions before v0.22, is also recognized.
  *
  * ## Usage
  *
@@ -3179,17 +3188,20 @@ declare function MX(name: string, priority: number, target: string, ...modifiers
  *
  * For more information, refer to [this page](../../advanced-features/nameservers.md).
  *
+ * If a nameserver's name is inside its domain domain (for example `NAMESERVER("ns1.example.com.")` in `example.com`), the parent needs glue records for it, and the zone should hold the matching A and/or AAAA records. DNSControl warns if they are missing. (The glue at the parent is set up with your registrar; DNSControl doesn't manage it.)
+ *
  * ```javascript
  * D("example.com", REGISTRAR("my_registrar"),
- *   SERVICE("my_dns_provider"),
  *   SERVICE("route53", 0),
- *   // Replace the nameservers:
+ *   // Replace the nameservers: (because they were removed by the "0" in the above SERVICE() statement)
  *   NAMESERVER("ns1.myserver.com."),
  *   NAMESERVER("ns2.myserver.com."),
  * );
  *
- * D("example2.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"),
+ * D("example2.com", REGISTRAR("my_registrar"),
+ *   SERVICE("my_dns_provider"),
  *   // Add these two additional nameservers to the existing list of nameservers.
+ *   // (The existing list was discovered by calling the API of my_dns_provider)
  *   NAMESERVER("ns1.myserver.com."),
  *   NAMESERVER("ns2.myserver.com."),
  * );
@@ -3500,8 +3512,23 @@ declare const NO_PURGE: DomainModifier;
  * D("example.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"),
  *   NS("foo", "ns1.example2.com."), // Delegate ".foo.example.com" zone to another server.
  *   NS("foo", "ns2.example2.com."), // Delegate ".foo.example.com" zone to another server.
- *   A("ns1.example2.com", "10.10.10.10"), // Glue records
- *   A("ns2.example2.com", "10.10.10.20"), // Glue records
+ * );
+ * ```
+ *
+ * If a nameserver's name is inside its own zone, the zone must also hold its
+ * address (A and/or AAAA records). These are called glue records. Without
+ * them, a resolver can't find the nameserver without first asking that same
+ * nameserver. DNSControl warns if a nameserver inside the zone has no A or
+ * AAAA record. Wildcards don't count. If an [`IGNORE()`](IGNORE.md) could
+ * cover the missing record, the message is informational instead.
+ *
+ * ```javascript
+ * D("example.com", REGISTRAR("my_registrar"),
+ *   SERVICE("my_dns_provider"),
+ *   NS("bar", "ns1.bar.example.com."), // Delegate ".bar.example.com" to a server inside it.
+ *   NS("bar", "ns2.bar.example.com."),
+ *   A("ns1.bar", "10.10.10.10"), // Glue records
+ *   A("ns2.bar", "10.10.10.20"), // Glue records
  * );
  * ```
  *
@@ -3870,6 +3897,51 @@ declare function R53_ALIAS(name: string, type: "SOA" | "A" | "TXT" | "CNAME" | "
  * @see https://docs.dnscontrol.org/language-reference/record-modifiers/service-provider-specific/amazon-route-53/r53_evaluate_target_health
  */
 declare function R53_EVALUATE_TARGET_HEALTH(enabled: boolean): RecordModifier;
+
+/**
+ * `R53_GEO` configures [Route 53 geolocation routing](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-geo.html) for a record. It routes traffic to resources based on the geographic location of your users.
+ *
+ * `location` is an object specifying the geographic scope using one of the following forms:
+ *
+ * - `{ continent: "EU" }`: A two-letter uppercase Route 53 continent code (`AF`, `AN`, `AS`, `EU`, `NA`, `OC`, `SA`).
+ * - `{ country: "DE" }` or `{ country: "*" }`: A two-letter uppercase ISO 3166-1 country code, or `"*"` for the default fallback location when no more specific location matches.
+ * - `{ country: "US", subdivision: "CA" }`: A two-letter uppercase US state code. `subdivision` requires `country: "US"`.
+ *
+ * `continent` cannot be combined with `country` or `subdivision`. Codes must be uppercase and supported by Route 53.
+ *
+ * DNSControl requires `set_identifier` to be a string of 1–128 UTF-8 bytes. Use a different identifier for each location at the same name and type. To return multiple values for one location, repeat the identifier, location, TTL and health check on each value. CNAME and alias sets accept only one target.
+ *
+ * AWS recommends a default record (`{ country: "*" }`). Without it, Route 53 returns no answer for unmatched locations and IP addresses it cannot locate.
+ *
+ * `R53_GEO()` is mutually exclusive with [`R53_WEIGHT()`](R53_WEIGHT.md). With [`R53_HEALTH_CHECK_ID()`](R53_HEALTH_CHECK_ID.md), Route 53 tries progressively broader locations when a target is unhealthy, for example California, United States, North America, then default. If all applicable targets are unhealthy, Route 53 returns the most specific match.
+ *
+ * `R53_GEO()` is Route 53-specific and intended for Route 53-only domains. If a domain also uses a non-Route 53 provider, that provider ignores `r53_*` metadata and receives the records as plain records, which can fail on multiple `CNAME`s or differing TTLs.
+ *
+ * ```javascript
+ * D("example.com", REGISTRAR("my_registrar"), SERVICE("ROUTE53"),
+ *   // Geolocation A records
+ *   A("www", "192.0.2.1", R53_GEO({ country: "DE" }, "web-de")),
+ *   A("www", "192.0.2.2", R53_GEO({ continent: "EU" }, "web-eu")),
+ *   A("www", "192.0.2.3", R53_GEO({ country: "US", subdivision: "CA" }, "web-us-ca")),
+ *   A("www", "192.0.2.4", R53_GEO({ country: "*" }, "web-default")),
+ *
+ *   // Geolocation CNAME records
+ *   CNAME("cdn", "eu.cdn.example.com.", R53_GEO({ continent: "EU" }, "cdn-eu")),
+ *   CNAME("cdn", "default.cdn.example.com.", R53_GEO({ country: "*" }, "cdn-default")),
+ *
+ *   // Geolocation R53_ALIAS records
+ *   R53_ALIAS("api", "A", "alb-eu.eu-central-1.elb.amazonaws.com.", R53_ZONE("Z215JYRZR1TBD5"), R53_GEO({ continent: "EU" }, "api-eu")),
+ *   R53_ALIAS("api", "A", "alb-us.us-east-1.elb.amazonaws.com.", R53_ZONE("Z35SXDOTRQ7X7K"), R53_GEO({ country: "*" }, "api-default")),
+ *
+ *   // With health checks
+ *   A("app", "198.51.100.1", R53_GEO({ continent: "EU" }, "app-eu"), R53_HEALTH_CHECK_ID("12345678-1234-1234-1234-123456789012")),
+ *   A("app", "198.51.100.2", R53_GEO({ country: "*" }, "app-default"), R53_HEALTH_CHECK_ID("87654321-4321-4321-4321-210987654321")),
+ * );
+ * ```
+ *
+ * @see https://docs.dnscontrol.org/language-reference/record-modifiers/service-provider-specific/amazon-route-53/r53_geo
+ */
+declare function R53_GEO(location: { continent: string } | { country: string; subdivision?: string }, set_identifier: string): RecordModifier;
 
 /**
  * `R53_HEALTH_CHECK_ID` associates a [Route 53 health check](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-creating.html) with a record. This is typically used with [`R53_WEIGHT()`](R53_WEIGHT.md) so that Route 53 stops routing traffic to unhealthy endpoints.
@@ -4378,7 +4450,7 @@ declare function SOA(name: string, ns: string, mbox: string, refresh: number, re
  *
  * ```shell
  * dnscontrol preview
- * 1 Validation errors:
+ * Validation found 1 warning:
  * WARNING: 2 spf record lookups are out of date with cache (_spf.google.com,_netblocks3.google.com).
  * Wrote changes to spfcache.updated.json. Please rename and commit:
  *     $ mv spfcache.updated.json spfcache.json
@@ -4633,6 +4705,21 @@ declare function TXT(name: string, contents: string | string[], ...modifiers: Re
 
 /**
  * This is provider specific type of record and not a DNS standard. It may behave differently for each provider that handles it.
+ *
+ * ### Domainnameshop
+ *
+ * This creates an HTTP forward (redirect) for the name to the target URL, using
+ * Domainnameshop's forwarding service. The target must include the scheme
+ * (e.g. `https://`). A forward cannot share a name with an `A`, `AAAA`, `ALIAS`
+ * or `CNAME` record.
+ *
+ * Example:
+ *
+ * ```javascript
+ * D("example.com", REGISTRAR(), SERVICE("domainnameshop"),
+ *     URL("@", "https://www.example.com"),
+ * );
+ * ```
  *
  * ### Namecheap
  *

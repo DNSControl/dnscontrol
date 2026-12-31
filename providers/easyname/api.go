@@ -116,6 +116,8 @@ func (c *easynameProvider) updateNameservers(nss []string, domain int) error {
 }
 
 func (c *easynameProvider) getDomain(domain string) (easynameDomain, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	if c.domains == nil {
 		if err := c.fetchDomainList(); err != nil {
 			return easynameDomain{}, err
@@ -129,16 +131,37 @@ func (c *easynameProvider) getDomain(domain string) (easynameDomain, error) {
 	return d, nil
 }
 
+const (
+	// domainListPageSize is the maximum number of domains the easyname API
+	// returns per request.
+	domainListPageSize = 50
+	// domainListMaxOffset is a safety cap so a misbehaving API cannot make
+	// fetchDomainList loop forever.
+	domainListMaxOffset = 100000
+)
+
+// fetchDomainList loads all domains of the account. It builds the complete
+// list before assigning c.domains, so callers never see a partial list.
+// Callers must hold c.mu.
 func (c *easynameProvider) fetchDomainList() error {
-	c.domains = map[string]easynameDomain{}
-	domains := easynameDomainList{}
-	if err := c.request("GET", "https://api.easyname.com/domain", &bytes.Buffer{}, &domains); err != nil {
-		return err
+	all := map[string]easynameDomain{}
+	prevFirst := -1
+	for offset := 0; offset < domainListMaxOffset; offset += domainListPageSize {
+		domains := easynameDomainList{}
+		uri := fmt.Sprintf("https://api.easyname.com/domain?offset=%d&limit=%d", offset, domainListPageSize)
+		if err := c.request("GET", uri, &bytes.Buffer{}, &domains); err != nil {
+			return err
+		}
+		// Stop at the end of the list, or if the server ignores offset and
+		// returns the same page again.
+		if len(domains.Domains) == 0 || domains.Domains[0].ID == prevFirst {
+			break
+		}
+		prevFirst = domains.Domains[0].ID
+		for _, domain := range domains.Domains {
+			all[domain.Domain] = domain
+		}
 	}
-
-	for _, domain := range domains.Domains {
-		c.domains[domain.Domain] = domain
-	}
-
+	c.domains = all
 	return nil
 }

@@ -34,6 +34,34 @@ func TestIsWarning(t *testing.T) {
 	}
 }
 
+func TestIsInfo(t *testing.T) {
+	info := infof("fyi")
+	tests := []struct {
+		name string
+		err  error
+		want bool
+	}{
+		{"info", info, true},
+		{"record info", recordInfof(&models.RecordConfig{}, "fyi"), true},
+		{"wrapped info", fmt.Errorf("zone example.com: %w", info), true},
+		{"warning", warningf("careful"), false},
+		{"record error", recordErrorf(&models.RecordConfig{}, "broken"), false},
+		{"plain error", errors.New("plain"), false},
+		{"nil", nil, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := IsInfo(tt.err); got != tt.want {
+				t.Errorf("IsInfo(%v) = %v, want %v", tt.err, got, tt.want)
+			}
+		})
+	}
+	// Informational messages are not warnings.
+	if IsWarning(info) {
+		t.Errorf("IsWarning(info) = true, want false")
+	}
+}
+
 func TestValidationErrorError(t *testing.T) {
 	tests := []struct {
 		name string

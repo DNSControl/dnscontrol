@@ -160,6 +160,9 @@ provider-NETBIRD:
 provider-NETCUP:
   - changed-files:
       - any-glob-to-any-file: providers/netcup/**
+provider-NETCUP_V2:
+  - changed-files:
+      - any-glob-to-any-file: providers/netcupv2/**
 provider-NETLIFY:
   - changed-files:
       - any-glob-to-any-file: providers/netlify/**
@@ -169,6 +172,9 @@ provider-NETNOD:
 provider-NEXDNS:
   - changed-files:
       - any-glob-to-any-file: providers/nexdns/**
+provider-NODERINGS:
+  - changed-files:
+      - any-glob-to-any-file: providers/noderings/**
 provider-NS1:
   - changed-files:
       - any-glob-to-any-file: providers/ns1/**
@@ -226,6 +232,9 @@ provider-SPACESHIP:
 provider-TENCENTDNS:
   - changed-files:
       - any-glob-to-any-file: providers/tencentdns/**
+provider-TIMEWEB:
+  - changed-files:
+      - any-glob-to-any-file: providers/timeweb/**
 provider-TRANSIP:
   - changed-files:
       - any-glob-to-any-file: providers/transip/**

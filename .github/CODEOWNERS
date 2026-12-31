@@ -52,9 +52,11 @@ providers/namecheap @willpower232
 providers/nameocean @akarca
 providers/netbird @yzqzss
 providers/netcup @kordianbruck
+providers/netcupv2 @kordianbruck
 providers/netlify @SphericalKat
 providers/netnod @Netnod @vilhelmprytz
 providers/nexdns @nexdns
+providers/noderings @shaygun
 providers/ns1 @costasd
 providers/openprovider @nvanlaerebeke
 # providers/opensrs NEEDS VOLUNTEER
@@ -74,6 +76,7 @@ providers/scaleway @alessiopcc
 # providers/softlayer NEEDS VOLUNTEER
 providers/spaceship @rootful
 providers/tencentdns @cylonchau
+providers/timeweb @chrtkv
 providers/transip @blackshadev
 providers/unifi @zupolgec
 providers/vercel @SukkaW

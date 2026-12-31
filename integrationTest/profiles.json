@@ -341,6 +341,11 @@
     "customer-number": "$NETCUP_CUSTOMER_NUMBER",
     "domain": "$NETCUP_DOMAIN"
   },
+  "NETCUP_V2": {
+    "TYPE": "NETCUP_V2",
+    "api-key": "$NETCUP_V2_KEY",
+    "domain": "$NETCUP_V2_DOMAIN"
+  },
   "NETLIFY": {
     "TYPE": "NETLIFY",
     "domain": "$NETLIFY_DOMAIN",
@@ -357,6 +362,13 @@
     "TYPE": "NEXDNS",
     "api_token": "$NEXDNS_API_TOKEN",
     "domain": "$NEXDNS_DOMAIN"
+  },
+  "NODERINGS": {
+    "TYPE": "NODERINGS",
+    "api_token": "$NODERINGS_API_TOKEN",
+    "api_url": "$NODERINGS_API_URL",
+    "domain": "$NODERINGS_DOMAIN",
+    "organization_id": "$NODERINGS_ORGANIZATION_ID"
   },
   "NS1": {
     "TYPE": "NS1",
@@ -472,6 +484,11 @@
     "secret_id": "$TENCENTDNS_SECRET_ID",
     "secret_key": "$TENCENTDNS_SECRET_KEY",
     "site": "$TENCENTDNS_SITE"
+  },
+  "TIMEWEB": {
+    "TYPE": "TIMEWEB",
+    "api_token": "$TIMEWEB_API_TOKEN",
+    "domain": "$TIMEWEB_DOMAIN"
   },
   "TRANSIP": {
     "AccessToken": "$TRANSIP_ACCESS_TOKEN",
