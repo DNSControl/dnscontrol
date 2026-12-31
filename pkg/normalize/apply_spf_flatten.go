@@ -68,10 +68,7 @@ func flattenSPFs(cfg *models.DNSConfig) []error {
 						errs = append(errs, err)
 					}
 				} else {
-					// txts is the record's text, already cut into strings of
-					// at most 255 bytes. NewRecordConfig takes the text whole
-					// and cuts it the same way.
-					rec, err := domain.NewRecordConfig(domain.LabelFromFQDNNoDot(name), txt.TTL, dnsv2.TypeTXT, strings.Join(txts, ""))
+					rec, err := domain.NewRecordConfig(domain.LabelFromFQDNNoDot(name), txt.TTL, dnsv2.TypeTXT, txts)
 					if err != nil {
 						errs = append(errs, err)
 						continue
