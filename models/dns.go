@@ -114,7 +114,7 @@ var validTagRe = regexp.MustCompile(`^([A-Za-z0-9_-][A-Za-z0-9_.-]*)?$`)
 func (config *DNSConfig) PostProcess() error {
 	for _, domain := range config.Domains {
 		// A domain name with a trailing dot is invalid (NewDomainConfig
-		// rejects the same) and panics downstream in SetLabel.  Reject it
+		// rejects the same) and panics downstream in Relabel.  Reject it
 		// here so that user input can never crash dnscontrol.
 		if strings.HasSuffix(domain.Name, ".") {
 			return fmt.Errorf("domain name %q must not end with a dot", domain.Name)

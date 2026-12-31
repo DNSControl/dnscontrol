@@ -478,7 +478,7 @@ func TestRecordToNative_MetadataOnStandardTypes(t *testing.T) {
 //
 // func TestRecordToNative_UnsupportedType(t *testing.T) {
 // 	rc := new(models.RecordConfig)
-// 	rc.SetLabel("@", "example.com")
+// 	rc.Relabel("@", "example.com")
 // 	rc.Type = "BOGUS"
 // 	_ = rc.Set Target("whatever")
 

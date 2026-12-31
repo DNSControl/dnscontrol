@@ -198,7 +198,7 @@ func TestInvalidR53Geolocation(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			tc.meta[r53meta.SetIdentifier] = "x"
 			rc := &models.RecordConfig{Type: "A", Metadata: tc.meta, FilePos: "dnsconfig.js:12:4"}
-			rc.SetLabel("www", "example.com")
+			rc.Relabel("www", "example.com")
 			errs := checkR53GeolocationGroupConsistency(models.Records{rc})
 			if len(errs) != 1 || !strings.HasPrefix(errs[0].Error(), rc.FilePos+": ") || !strings.Contains(errs[0].Error(), tc.want) {
 				t.Fatalf("errors = %v, want %q with file position", errs, tc.want)
@@ -209,7 +209,7 @@ func TestInvalidR53Geolocation(t *testing.T) {
 
 func TestEmptyR53Geolocation(t *testing.T) {
 	rc := &models.RecordConfig{Type: "A", Metadata: geoCountry("", ""), FilePos: "dnsconfig.js:15:2"}
-	rc.SetLabel("www", "example.com")
+	rc.Relabel("www", "example.com")
 	errs := checkR53GeolocationGroupConsistency(models.Records{rc})
 	if len(errs) != 2 {
 		t.Fatalf("want two errors, got %v", errs)
