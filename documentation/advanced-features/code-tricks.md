@@ -9,6 +9,7 @@ Problem: It is difficult to get CAA and other records exactly right.
 
 Solution: Use a "builder" to construct it for you.
 
+- [ACME_PERSIST_BUILDER](../language-reference/domain-modifiers/ACME_PERSIST_BUILDER.md)
 - [CAA_BUILDER](../language-reference/domain-modifiers/CAA_BUILDER.md)
 - [DKIM_BUILDER](../language-reference/domain-modifiers/DKIM_BUILDER.md)
 - [DMARC_BUILDER](../language-reference/domain-modifiers/DMARC_BUILDER.md)

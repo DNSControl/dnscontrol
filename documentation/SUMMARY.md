@@ -33,6 +33,7 @@
 * Domain Modifiers
     * [A](language-reference/domain-modifiers/A.md)
     * [AAAA](language-reference/domain-modifiers/AAAA.md)
+    * [ACME_PERSIST_BUILDER](language-reference/domain-modifiers/ACME_PERSIST_BUILDER.md)
     * [ALIAS](language-reference/domain-modifiers/ALIAS.md)
     * [ALL_NS](language-reference/domain-modifiers/ALL_NS.md)
     * [AUTODNSSEC_OFF](language-reference/domain-modifiers/AUTODNSSEC_OFF.md)
