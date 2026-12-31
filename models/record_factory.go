@@ -197,7 +197,7 @@ func newRecordConfigHelper(origin, name string, ttl uint32, typeNum uint16, rd d
 		TTL:      ttl,
 		Metadata: metadata,
 	}
-	if err := rc.setNames(origin, name); err != nil {
+	if err := rc.setLabelNames(origin, name); err != nil {
 		return nil, err
 	}
 	if rc.Metadata == nil {
@@ -207,10 +207,10 @@ func newRecordConfigHelper(origin, name string, ttl uint32, typeNum uint16, rd d
 	return rc, nil
 }
 
-// setNames sets .Name, .NameUnicode, .NameFQDN and .NameFQDNUnicode from a
+// setLabelNames sets .Name, .NameUnicode, .NameFQDN and .NameFQDNUnicode from a
 // label (relative to origin) and origin. The label may be ASCII or Unicode;
 // "" and "@" mean the apex.
-func (rc *RecordConfig) setNames(origin, name string) error {
+func (rc *RecordConfig) setLabelNames(origin, name string) error {
 	if name == "" {
 		name = "@"
 	}

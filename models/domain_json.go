@@ -42,7 +42,7 @@ func (dc *DomainConfig) UnmarshalJSON(data []byte) error {
 			if strings.HasSuffix(label, ".") {
 				return fmt.Errorf("domain %q: record name %q must not end with a dot", dc.Name, label)
 			}
-			if err := rc.setNames(dc.Name, label); err != nil {
+			if err := rc.setLabelNames(dc.Name, label); err != nil {
 				return fmt.Errorf("domain %q: record name %q: %w", dc.Name, label, err)
 			}
 		}

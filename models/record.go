@@ -172,7 +172,7 @@ func (rc *RecordConfig) SetLabel(short, origin string) error {
 	if strings.HasSuffix(short, ".") {
 		panic(fmt.Errorf("short (%s) is not supposed to end with a dot", short))
 	}
-	return rc.setNames(origin, short)
+	return rc.setLabelNames(origin, short)
 }
 
 // GetLabel returns the shortname of the label associated with this RecordConfig.
