@@ -11,8 +11,10 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/pkg/transform"
 )
 
-// PtrNameMagic implements the PTR magic.
-func PtrNameMagic(name, domain string) (string, error) {
+// Label implements the PTR magic: it returns the label to use for a PTR
+// record named name in the reverse zone domain. A name that is an IP address
+// is replaced by its reversed form, relative to the zone.
+func Label(name, domain string) (string, error) {
 	// Implement the PTR name magic.  If the name is a properly formed
 	// IPv4 or IPv6 address, we replace it with the right string (i.e
 	// reverse it and truncate it).

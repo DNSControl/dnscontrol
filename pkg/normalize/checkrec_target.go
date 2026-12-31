@@ -8,8 +8,19 @@ import (
 )
 
 // checkTargets returns zero or more errors when problems are found.
-// Checks of the RDATA itself are done by the Make*() functions. What remains
-// here are checks that depend on the record's label.
+//
+// Most record checks belong where the record is created: the Make*()
+// functions (models/makers.go) and the mustbe.* helpers they call. A record
+// that fails there is reported with the dnsconfig.js line it came from, and
+// can never exist in an invalid form. Add new checks there, not here.
+//
+// The checks here are the exceptions, which are best done after creation:
+//
+//   - They depend on the record's label as well as its RDATA (for example,
+//     no CNAME at the apex). A maker only sees the RDATA.
+//   - They must also cover records that are not created from dnsconfig.js,
+//     such as those added by the apply phase (IMPORT_TRANSFORM, SPF
+//     splitting, A record transforms), which run after import.
 func checkTargets(rec *models.RecordConfig, domain string) (errs []error) {
 	label := rec.GetLabel()
 	check := func(e error) {
