@@ -22,7 +22,7 @@ D("example.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"), NO_PURGE
 ```
 {% endcode %}
 
-The main caveat of `NO_PURGE` is that intentionally deleting records becomes more difficult. Suppose a `NO_PURGE` zone has an record such as A("ken", "1.2.3.4"). Removing the record from `dnsconfig.js` will not delete "ken" from the domain. DNSControl has no way of knowing the record was deleted from the file The DNS record must be removed manually. Users of `NO_PURGE` are prone to finding themselves with an accumulation of orphaned DNS records. That's easy to fix for a small zone but can be a big mess for large zones.
+The main caveat of `NO_PURGE` is that intentionally deleting records becomes more difficult. Suppose a `NO_PURGE` zone has an record such as A("ken", "1.2.3.4"). Removing the record from `dnsconfig.js` will not delete "ken" from the domain. DNSControl has no way of knowing the record was deleted from the file. To delete it, keep the line and add [`ENSURE_ABSENT_REC()`](../record-modifiers/ENSURE_ABSENT_REC.md): `A("ken", "1.2.3.4", ENSURE_ABSENT_REC())`. Otherwise the DNS record must be removed manually. Users of `NO_PURGE` are prone to finding themselves with an accumulation of orphaned DNS records. That's easy to fix for a small zone but can be a big mess for large zones.
 
 ## Support
 
@@ -34,3 +34,4 @@ With introduction of `diff2` algorithm (enabled by default in v4.0.0), `NO_PURGE
 
 * [`PURGE`](PURGE.md) is the default, thus this command is a no-op
 * [`IGNORE`](IGNORE.md) is similar to `NO_PURGE` but is more selective
+* [`ENSURE_ABSENT_REC`](../record-modifiers/ENSURE_ABSENT_REC.md) deletes a specific record despite `NO_PURGE`
