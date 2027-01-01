@@ -10,6 +10,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "dns"
+      ],
       "dnsProviders": {
         "dns": 2
       },

@@ -7,6 +7,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "dns"
+      ],
       "dnsProviders": {
         "dns": 2
       },
@@ -38,6 +41,9 @@
       "uniquename": "example.com!legacy"
     },
     {
+      "dnsProviderOrder": [
+        "dns"
+      ],
       "dnsProviders": {
         "dns": 2
       },

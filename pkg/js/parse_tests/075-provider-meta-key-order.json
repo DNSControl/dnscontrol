@@ -25,6 +25,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "dns"
+      ],
       "dnsProviders": {
         "dns": -1
       },
@@ -55,6 +58,9 @@
           }
         }
       },
+      "dnsProviderOrder": [
+        "dns2"
+      ],
       "dnsProviders": {
         "dns2": 2
       },

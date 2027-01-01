@@ -15,6 +15,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "otherconfig"
+      ],
       "dnsProviders": {
         "otherconfig": -1
       },
@@ -45,6 +48,9 @@
       "uniquename": "example.com"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -76,6 +82,9 @@
       "uniquename": "example.com!inside"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -97,6 +106,9 @@
       "uniquename": "example.com!outside"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -127,6 +139,9 @@
       "uniquename": "example.net"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -168,6 +183,9 @@
       "uniquename": "example.net!inside"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -209,6 +227,9 @@
       "uniquename": "example.net!outside"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -250,6 +271,9 @@
       "uniquename": "empty.example.net"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },

@@ -7,6 +7,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -143,6 +146,9 @@
       "uniquename": "domain.tld"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },

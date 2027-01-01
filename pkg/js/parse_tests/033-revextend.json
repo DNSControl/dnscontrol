@@ -7,6 +7,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -38,6 +41,9 @@
       "uniquename": "8.9.in-addr.arpa"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },

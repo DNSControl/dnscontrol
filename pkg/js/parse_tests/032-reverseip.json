@@ -7,6 +7,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },

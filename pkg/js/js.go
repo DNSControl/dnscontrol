@@ -141,6 +141,9 @@ func ExecuteJavascriptString(script []byte, devMode bool, variables map[string]s
 	if err := sortMetadataKeys(conf); err != nil {
 		return nil, err
 	}
+	if err := setDNSProviderOrder(vm, conf); err != nil {
+		return nil, err
+	}
 
 	// dc.Name and related fields are not populated when the DomainConfig is created from dnsconfig.js.  We need to populate them here.
 	// This includes IDN processing, setting up Tags, stripping the "!tag" from .Name, and more.
@@ -158,6 +161,32 @@ func ExecuteJavascriptString(script []byte, devMode bool, variables map[string]s
 	}
 
 	return conf, nil
+}
+
+// setDNSProviderOrder records the order of each domain's SERVICE() calls.
+// otto's JSON.stringify sorts object keys, so the order of the dnsProviders
+// object would otherwise be lost; Object.keys() still returns insertion order.
+// The result is stored in the IR as "dnsProviderOrder".
+func setDNSProviderOrder(vm *otto.Otto, conf *models.DNSConfig) error {
+	value, err := vm.Run(`JSON.stringify(conf.domains.map(function (d) { return Object.keys(d.dnsProviders || {}); }))`)
+	if err != nil {
+		return err
+	}
+	str, err := value.ToString()
+	if err != nil {
+		return err
+	}
+	var order [][]string
+	if err := json.Unmarshal([]byte(str), &order); err != nil {
+		return err
+	}
+	if len(order) != len(conf.Domains) {
+		return fmt.Errorf("internal error: got SERVICE() order for %d domains, expected %d", len(order), len(conf.Domains))
+	}
+	for i, dc := range conf.Domains {
+		dc.DNSProviderOrder = order[i]
+	}
+	return nil
 }
 
 // sortMetadataKeys sorts the object keys in the provider metadata that
