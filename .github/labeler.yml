@@ -169,9 +169,6 @@ provider-NETLIFY:
 provider-NETNOD:
   - changed-files:
       - any-glob-to-any-file: providers/netnod/**
-provider-NEXDNS:
-  - changed-files:
-      - any-glob-to-any-file: providers/nexdns/**
 provider-NODERINGS:
   - changed-files:
       - any-glob-to-any-file: providers/noderings/**
