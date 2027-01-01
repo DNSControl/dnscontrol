@@ -93,6 +93,38 @@ func TestTargetHostEmpty(t *testing.T) {
 	}
 }
 
+func TestTargetHostAtUnknownOrigin(t *testing.T) {
+	flagSets := []nrc.Flags{{}, {TargetIsFqdnNoDot: true}, {StrictParamChecking: true, EnforceOneDotPolicy: true}}
+
+	// origin "": "@" has no zone name to stand for, so it is an error.
+	for _, flags := range flagSets {
+		got, err := mustbe.TargetHost("", flags, "@")
+		if !errors.Is(err, mustbe.ErrTargetAtUnknownOrigin) {
+			t.Errorf("TargetHost(\"\", %+v, \"@\") err = %v, want ErrTargetAtUnknownOrigin", flags, err)
+		}
+		if got != "" {
+			t.Errorf("TargetHost(\"\", %+v, \"@\") = %q on error, want empty string", flags, got)
+		}
+	}
+
+	// origin ".": an origin ending in "." is a programming error and panics,
+	// whatever the target. (privatetypes' parseOrigin() turns "." into "".)
+	for _, flags := range flagSets {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("TargetHost(\".\", %+v, \"@\") did not panic", flags)
+				}
+			}()
+			_, _ = mustbe.TargetHost(".", flags, "@")
+		}()
+	}
+
+	if got := mustbe.ErrTargetAtUnknownOrigin.Error(); got != "target @ invalid when zone name or origin is unknown" {
+		t.Errorf("ErrTargetAtUnknownOrigin message = %q", got)
+	}
+}
+
 func TestTargetHostSingleDotViolation(t *testing.T) {
 	for _, targetHost := range []func(string, nrc.Flags, any) (string, error){mustbe.TargetHost, mustbe.TargetHostSRV} {
 		got, err := targetHost("example.com", nrc.Flags{EnforceOneDotPolicy: true}, "www.example.com")
