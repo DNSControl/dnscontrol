@@ -103,7 +103,7 @@ func TestTargetHostAtUnknownOrigin(t *testing.T) {
 			t.Errorf("TargetHost(\"\", %+v, \"@\") = %q on error, want empty string", flags, got)
 		}
 	}
-	if got := mustbe.ErrTargetAtUnknownOrigin.Error(); got != "Target @ invalid when zone name or origin is unknown" {
+	if got := mustbe.ErrTargetAtUnknownOrigin.Error(); got != "target @ invalid when zone name or origin is unknown" {
 		t.Errorf("ErrTargetAtUnknownOrigin message = %q", got)
 	}
 }

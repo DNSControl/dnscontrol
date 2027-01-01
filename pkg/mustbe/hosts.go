@@ -14,9 +14,7 @@ var ErrEmptyTarget = errors.New(`target must not be empty (use "." for a null ta
 
 // ErrTargetAtUnknownOrigin is returned by TargetHost when the target is "@"
 // but origin is "", so there is no zone name for "@" to stand for.
-//
-//lint:ignore ST1005 The capitalized message is user-facing wording.
-var ErrTargetAtUnknownOrigin = errors.New("Target @ invalid when zone name or origin is unknown") //nolint:staticcheck // See lint:ignore above.
+var ErrTargetAtUnknownOrigin = errors.New("target @ invalid when zone name or origin is unknown")
 
 // TargetHost returns a FQDN (or @) suitable as a target for CNAME and other records.
 // What is a target?
