@@ -31,7 +31,7 @@ require (
 	github.com/dnsimple/dnsimple-go/v10 v10.0.0
 	github.com/dustin/go-humanize v1.1.0
 	github.com/exoscale/egoscale/v3 v3.1.69
-	github.com/failsafe-go/failsafe-go v0.9.8
+	github.com/failsafe-go/failsafe-go v0.9.9
 	github.com/fatih/color v1.19.0
 	github.com/fbiville/markdown-table-formatter v0.3.0
 	github.com/go-gandi/go-gandi v0.7.0
