@@ -44,7 +44,7 @@ Commit the resulting changes.
 
 ### Check: prettier
 
-**What it does:** Formats `pkg/js/helpers.js` using [Prettier](https://prettier.io/).
+**What it does:** Checks that `pkg/js/helpers.js` is formatted with [Prettier](https://prettier.io/), using the [Prettier Action](https://github.com/marketplace/actions/prettier-action) in check-only mode.
 
 **How to fix locally:**
 
@@ -61,7 +61,7 @@ Then run:
 prettier --write pkg/js/helpers.js
 ```
 
-Commit the resulting changes. Prettier configuration is in `.prettierrc`. CI runs a pinned version of Prettier (see `.github/workflows/pr_check_git_status.yml`). If your local version differs, the output may differ slightly.
+Commit the resulting changes. Prettier configuration is in `.prettierrc`. CI runs a pinned version of Prettier (the `prettier_version` input in `.github/workflows/pr_check_git_status.yml`). If your local version differs, the output may differ slightly.
 
 ### Check: fmtjson
 
