@@ -8,7 +8,7 @@
     "@commitlint/config-conventional": "^21.3.0"
   },
   "allowScripts": {
-    "puppeteer@25.6.0": true
+    "puppeteer@26.3.0": true
   },
   "overrides": {
     "glob": "^14.0.6",
