@@ -14,6 +14,5 @@ bin/fmtjson $(\
           -name .claude -prune -o \
           -type f  \
           -name "*.json"  \
-          ! -name "package-lock.json"  \
           -print \
   )
