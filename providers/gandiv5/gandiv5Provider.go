@@ -31,6 +31,7 @@ import (
 	"github.com/go-gandi/go-gandi"
 	"github.com/go-gandi/go-gandi/config"
 	"github.com/go-gandi/go-gandi/livedns"
+	"github.com/go-gandi/go-gandi/types"
 )
 
 // Section 1: Register this provider in the system.
@@ -145,7 +146,7 @@ func newLiveDNSClient(client *gandiv5Provider) *livedns.LiveDNS {
 func (client *gandiv5Provider) ListZones() ([]string, error) {
 	g := newLiveDNSClient(client)
 
-	listResp, err := g.ListDomains()
+	listResp, err := withRetry("list zones", g.ListDomains)
 	if err != nil {
 		return nil, err
 	}
@@ -165,7 +166,9 @@ func (client *gandiv5Provider) GetZoneRecords(dc *models.DomainConfig) (models.R
 	g := newLiveDNSClient(client)
 
 	// Get all the existing records:
-	records, err := g.GetDomainRecords(domain)
+	records, err := withRetry("get records of "+domain, func() ([]livedns.DomainRecord, error) {
+		return g.GetDomainRecords(domain)
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -263,7 +266,9 @@ func (client *gandiv5Provider) GetZoneRecordsCorrections(dc *models.DomainConfig
 					&models.Correction{
 						Msg: msg,
 						F: func() error {
-							res, err := g.CreateDomainRecord(domain, shortname, rtype, ttl, values)
+							res, err := withRetry("create "+label+" "+rtype, func() (types.StandardResponse, error) {
+								return g.CreateDomainRecord(domain, shortname, rtype, ttl, values)
+							})
 							if err != nil {
 								return fmt.Errorf("%+v ret=%03d: %w", res, res.Code, err)
 							}
@@ -293,7 +298,9 @@ func (client *gandiv5Provider) GetZoneRecordsCorrections(dc *models.DomainConfig
 				&models.Correction{
 					Msg: msgs,
 					F: func() error {
-						res, err := g.UpdateDomainRecordsByName(domain, originalRrsetName, ns)
+						res, err := withRetry("update "+originalRrsetName+" in "+domain, func() (types.StandardResponse, error) {
+							return g.UpdateDomainRecordsByName(domain, originalRrsetName, ns)
+						})
 						if err != nil {
 							return fmt.Errorf("%+v ret=%03d: %w", res, res.Code, err)
 						}
@@ -310,7 +317,9 @@ func (client *gandiv5Provider) GetZoneRecordsCorrections(dc *models.DomainConfig
 				&models.Correction{
 					Msg: msgs,
 					F: func() error {
-						err := g.DeleteDomainRecordsByName(domain, shortname)
+						err := withRetryErr("delete "+label, func() error {
+							return g.DeleteDomainRecordsByName(domain, shortname)
+						})
 						if err != nil {
 							return err
 						}
@@ -339,7 +348,9 @@ func debugRecords(note string, recs models.Records) {
 // GetNameservers returns a list of nameservers for domain.
 func (client *gandiv5Provider) GetNameservers(domain string) ([]*models.Nameserver, error) {
 	g := newLiveDNSClient(client)
-	nameservers, err := g.GetDomainNS(domain)
+	nameservers, err := withRetry("get nameservers of "+domain, func() ([]string, error) {
+		return g.GetDomainNS(domain)
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -356,7 +367,9 @@ func (client *gandiv5Provider) GetRegistrarCorrections(dc *models.DomainConfig) 
 		APIURL:              client.apiurl,
 	})
 
-	existingNs, err := gd.GetNameServers(dc.Name)
+	existingNs, err := withRetry("get registrar nameservers of "+dc.Name, func() ([]string, error) {
+		return gd.GetNameServers(dc.Name)
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -372,7 +385,9 @@ func (client *gandiv5Provider) GetRegistrarCorrections(dc *models.DomainConfig) 
 			{
 				Msg: fmt.Sprintf("Change Nameservers from '%s' to '%s'", existing, desired),
 				F: func() (err error) {
-					err = gd.UpdateNameServers(dc.Name, desiredNs)
+					err = withRetryErr("update registrar nameservers of "+dc.Name, func() error {
+						return gd.UpdateNameServers(dc.Name, desiredNs)
+					})
 					return
 				},
 			},
