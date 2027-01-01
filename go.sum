@@ -243,8 +243,8 @@ github.com/hashicorp/terraform-plugin-log v0.11.0 h1:WjhcpZIVqP8YRe83+dIZXncwSgt
 github.com/hashicorp/terraform-plugin-log v0.11.0/go.mod h1:XygBz8+m5kgwTb73MMyrnUjeNQeVWECEfg+h2opMsj0=
 github.com/hetznercloud/hcloud-go/v2 v2.54.0 h1:yKm19UxKsJ8K0aXphZCD3JK5zd7rRdjtsfHKMyjPKe0=
 github.com/hetznercloud/hcloud-go/v2 v2.54.0/go.mod h1:PCA7XAKCZVKFL5LVTzN7hoi6e6/K5ffxkqTyQ3BcDvw=
-github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.228 h1:9PuTqVqOOZ/pPhkb0s338TKLqq+IDRLsVhozLogNArU=
-github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.228/go.mod h1:qBahEQ0OPyvifR8C0mI87Kh1mhJHzmo/TRfBtQMA0gE=
+github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.229 h1:KF7WY/AEn8IHa6aaz43fI/qLYEAnkjhwlBa/JHf6eN0=
+github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.229/go.mod h1:qBahEQ0OPyvifR8C0mI87Kh1mhJHzmo/TRfBtQMA0gE=
 github.com/influxdata/tdigest v0.0.1 h1:XpFptwYmnEKUqmkcDjrzffswZ3nvNeevbUSLPP/ZzIY=
 github.com/influxdata/tdigest v0.0.1/go.mod h1:Z0kXnxzbTC2qrx4NaIzYkE1k66+6oEDQTvL95hQFh5Y=
 github.com/jarcoal/httpmock v1.4.2 h1:dKwiP/9zITCPfBLsDn3kchbSOu16JrnxtVEmL0fPRcI=
