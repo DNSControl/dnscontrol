@@ -290,9 +290,6 @@ func generateTypeFile(t *TypeDef) error {
 	if len(t.Fields) > 0 || len(t.OptionalFields) > 0 {
 		third = append(third, `"github.com/DNSControl/dnscontrol/v5/pkg/mustbe"`)
 	}
-	if needsNrc(t.Fields) || needsNrc(t.OptionalFields) || needsNrc(t.RuntimeFields) {
-		third = append(third, `"github.com/DNSControl/dnscontrol/v5/pkg/nrc"`)
-	}
 	third = append(third, `privatetypesrdata "github.com/DNSControl/dnscontrol/v5/pkg/privatetypes/rdata"`)
 	writeImports(&buf, std, third)
 
@@ -403,10 +400,13 @@ func generateTypeFile(t *TypeDef) error {
 
 	buf.WriteString("\t}\n")
 
+	if needsNrc(t.Fields) || needsNrc(t.OptionalFields) {
+		buf.WriteString("\torigin, isEnabled := parseOrigin(s)\n")
+	}
 	for i, f := range t.Fields {
 		ti := info(f.Type)
 		if ti.NeedsOrigin {
-			fmt.Fprintf(&buf, "\ttargetHost%d, err := mustbe.%s(\"\", nrc.Flags{}, args[%d])\n", i, f.Type, i)
+			fmt.Fprintf(&buf, "\ttargetHost%d, err := mustbe.%s(origin, isEnabled, args[%d])\n", i, f.Type, i)
 			buf.WriteString("\tif err != nil {\n\t\treturn err\n\t}\n")
 			fmt.Fprintf(&buf, "\trr.%s = targetHost%d\n", f.Name, i)
 		} else {
@@ -417,7 +417,7 @@ func generateTypeFile(t *TypeDef) error {
 		ti := info(f.Type)
 		argIndex := len(t.Fields) + i
 		if ti.NeedsOrigin {
-			fmt.Fprintf(&buf, "\ttargetHost%d, err := mustbe.%s(\"\", nrc.Flags{}, args[%d])\n", argIndex, f.Type, argIndex)
+			fmt.Fprintf(&buf, "\ttargetHost%d, err := mustbe.%s(origin, isEnabled, args[%d])\n", argIndex, f.Type, argIndex)
 			buf.WriteString("\tif err != nil {\n\t\treturn err\n\t}\n")
 			fmt.Fprintf(&buf, "\trr.%s = targetHost%d\n", f.Name, argIndex)
 		} else {

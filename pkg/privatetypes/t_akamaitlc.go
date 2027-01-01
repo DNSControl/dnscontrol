@@ -9,7 +9,6 @@ import (
 	dnsv2 "codeberg.org/miekg/dns"
 	dnsutilv2 "codeberg.org/miekg/dns/dnsutil"
 	"github.com/DNSControl/dnscontrol/v5/pkg/mustbe"
-	"github.com/DNSControl/dnscontrol/v5/pkg/nrc"
 	privatetypesrdata "github.com/DNSControl/dnscontrol/v5/pkg/privatetypes/rdata"
 )
 
@@ -60,8 +59,9 @@ func (rr *AKAMAITLC) Parse(tokens []string, s string) error {
 	if len(args) != 2 {
 		return fmt.Errorf("AKAMAITLC requires exactly 2 arguments, got %d: %v", len(args), args)
 	}
+	origin, isEnabled := parseOrigin(s)
 	rr.AnswerType = mustbe.RawString(args[0])
-	targetHost1, err := mustbe.TargetHost("", nrc.Flags{}, args[1])
+	targetHost1, err := mustbe.TargetHost(origin, isEnabled, args[1])
 	if err != nil {
 		return err
 	}

@@ -9,7 +9,6 @@ import (
 	dnsv2 "codeberg.org/miekg/dns"
 	dnsutilv2 "codeberg.org/miekg/dns/dnsutil"
 	"github.com/DNSControl/dnscontrol/v5/pkg/mustbe"
-	"github.com/DNSControl/dnscontrol/v5/pkg/nrc"
 	privatetypesrdata "github.com/DNSControl/dnscontrol/v5/pkg/privatetypes/rdata"
 )
 
@@ -64,8 +63,9 @@ func (rr *R53ALIAS) Parse(tokens []string, s string) error {
 	if len(args) != 4 {
 		return fmt.Errorf("R53_ALIAS requires exactly 4 arguments, got %d: %v", len(args), args)
 	}
+	origin, isEnabled := parseOrigin(s)
 	rr.AliasType = mustbe.RawString(args[0])
-	targetHost1, err := mustbe.TargetHost("", nrc.Flags{}, args[1])
+	targetHost1, err := mustbe.TargetHost(origin, isEnabled, args[1])
 	if err != nil {
 		return err
 	}
