@@ -12,6 +12,12 @@ import (
 // ErrEmptyTarget is returned by TargetHost when the target is "".
 var ErrEmptyTarget = errors.New(`target must not be empty (use "." for a null target)`)
 
+// ErrTargetAtUnknownOrigin is returned by TargetHost when the target is "@"
+// but origin is "", so there is no zone name for "@" to stand for.
+//
+//lint:ignore ST1005 The capitalized message is user-facing wording.
+var ErrTargetAtUnknownOrigin = errors.New("Target @ invalid when zone name or origin is unknown") //nolint:staticcheck // See lint:ignore above.
+
 // TargetHost returns a FQDN (or @) suitable as a target for CNAME and other records.
 // What is a target?
 // * A "target" is a hostname used in fields of a DNS record. For example, in "foo IN MX 10 bar.example.com.", "bar" is the target.
@@ -20,7 +26,7 @@ var ErrEmptyTarget = errors.New(`target must not be empty (use "." for a null ta
 // * If you require a shortname, use dc.TargetAsShort(target) or dc.TargetAsShortOrAt(target).
 //
 // * origin must be a FQDN without a trailing dot. Violations cause a panic so that this is caught before code is shipped.
-// * origin may be "" when the zone is unknown (e.g. the generated privatetypes Parse() methods). Then "@" becomes "." and a shortname "foo" becomes "foo..", so such callers should pass only FQDNs.
+// * origin may be "" when the zone is unknown (e.g. the generated privatetypes Parse() methods). Then "@" is an error (ErrTargetAtUnknownOrigin) and a shortname "foo" becomes "foo..", so such callers should pass only FQDNs.
 //
 // * Normal operation:
 //   - arg may be a string or it will be converted to a string using fmt.Printf("%v").
@@ -94,6 +100,9 @@ func targetHost(origin string, isEnabled nrc.Flags, arg any) (string, error) {
 
 	// Special symbols:
 	if name == "@" {
+		if origin == "" {
+			return "", ErrTargetAtUnknownOrigin
+		}
 		return origin + ".", nil
 	}
 

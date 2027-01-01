@@ -11,7 +11,8 @@ import (
 // ("example.com."), or "." when NewRecordConfigParse() was called with
 // nrc.Flags{TargetIsFqdnNoDot: true}: then a target without a dot is a FQDN.
 // mustbe.TargetHost() panics on an origin ending in ".", so that case is
-// passed on as the flag with an empty origin.
+// passed on as the flag with an empty origin. The zone name is then unknown,
+// so a target of "@" is an error (mustbe.ErrTargetAtUnknownOrigin).
 func parseOrigin(origin string) (string, nrc.Flags) {
 	if origin == "." {
 		return "", nrc.Flags{TargetIsFqdnNoDot: true}
