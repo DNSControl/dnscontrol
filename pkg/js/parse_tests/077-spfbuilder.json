@@ -7,6 +7,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -27,6 +30,9 @@
       "uniquename": "minimal.com"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -61,6 +67,9 @@
       "uniquename": "flatten.com"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -84,6 +93,9 @@
       "uniquename": "noraw.com"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -117,6 +129,9 @@
       "uniquename": "customraw.com"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -157,6 +172,9 @@
       "uniquename": "split.com"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -188,6 +206,9 @@
       "uniquename": "shared1.com"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -208,6 +229,9 @@
       "uniquename": "shared2.com"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },
@@ -248,6 +272,9 @@
       "uniquename": "splitnum.com"
     },
     {
+      "dnsProviderOrder": [
+        "bind"
+      ],
       "dnsProviders": {
         "bind": -1
       },

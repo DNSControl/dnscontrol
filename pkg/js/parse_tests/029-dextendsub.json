@@ -7,6 +7,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -81,6 +84,9 @@
       "uniquename": "foo.net"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -121,6 +127,9 @@
       "uniquename": "foo.tld"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -161,6 +170,9 @@
       "uniquename": "bar.foo.tld"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -213,6 +225,9 @@
       "uniquename": "foo.help"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -265,6 +280,9 @@
       "uniquename": "bar.foo.help"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -339,6 +357,9 @@
       "uniquename": "foo.here"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -413,6 +434,9 @@
       "uniquename": "example.com"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -509,6 +533,9 @@
       "uniquename": "xn--dsseldorf-q9a.example.net"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -605,6 +632,9 @@
       "uniquename": "xn--tda.example.net"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },

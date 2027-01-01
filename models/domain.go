@@ -25,6 +25,12 @@ type DomainConfig struct {
 	RegistrarName    string         `json:"registrar"`
 	DNSProviderNames map[string]int `json:"dnsProviders"`
 
+	// DNSProviderOrder lists the keys of DNSProviderNames in the order the
+	// SERVICE() calls appear in dnsconfig.js. DNSProviderNames is a map, and
+	// otto's JSON.stringify sorts object keys, so the order is kept here.
+	// It may be empty in an IR file written before this field existed.
+	DNSProviderOrder []string `json:"dnsProviderOrder,omitempty"`
+
 	// DNSProviderMetadata contains domain-specific configMetadata, keyed by credEntry.
 	// An absent entry inherits metadata from the legacy NewDnsProvider declaration.
 	DNSProviderMetadata map[string]json.RawMessage `json:"dnsProviderMetadata,omitempty"`
@@ -133,6 +139,33 @@ func (dc *DomainConfig) PostProcess() {
 // Deprecated: use .Name, .Uniquename, and .Tag directly instead.
 func (dc *DomainConfig) GetSplitHorizonNames() (name, uniquename, tag string) {
 	return dc.Name, dc.UniqueName, dc.Tag
+}
+
+// DNSProviderInstancesInOrder returns dc.DNSProviderInstances in the order of
+// the SERVICE() calls in dnsconfig.js, as recorded in dc.DNSProviderOrder.
+// Instances not named in dc.DNSProviderOrder (for example, all of them when
+// the config came from an IR file written before that field existed) follow
+// in the order of dc.DNSProviderInstances, which is sorted by name.
+func (dc *DomainConfig) DNSProviderInstancesInOrder() []*DNSProviderInstance {
+	byName := make(map[string]*DNSProviderInstance, len(dc.DNSProviderInstances))
+	for _, p := range dc.DNSProviderInstances {
+		if p != nil {
+			byName[p.Name] = p
+		}
+	}
+	result := make([]*DNSProviderInstance, 0, len(byName))
+	for _, name := range dc.DNSProviderOrder {
+		if p, ok := byName[name]; ok {
+			result = append(result, p)
+			delete(byName, name)
+		}
+	}
+	for _, p := range dc.DNSProviderInstances {
+		if p != nil && byName[p.Name] != nil {
+			result = append(result, p)
+		}
+	}
+	return result
 }
 
 // GetUniqueName returns the domain's uniquename.

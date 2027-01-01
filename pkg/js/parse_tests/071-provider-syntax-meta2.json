@@ -12,6 +12,9 @@
           "settings": "value"
         }
       },
+      "dnsProviderOrder": [
+        "dns"
+      ],
       "dnsProviders": {
         "dns": 2
       },

@@ -7,6 +7,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": 0
       },

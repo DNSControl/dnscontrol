@@ -7,6 +7,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -28,6 +31,9 @@
       "uniquename": "foo.com!external"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },

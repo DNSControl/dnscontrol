@@ -1,0 +1,103 @@
+{
+  "dns_providers": [
+    {
+      "name": "zulu",
+      "type": "CLOUDFLAREAPI"
+    },
+    {
+      "name": "alpha",
+      "type": "CLOUDFLAREAPI"
+    },
+    {
+      "name": "mike",
+      "type": "CLOUDFLAREAPI"
+    }
+  ],
+  "domains": [
+    {
+      "dnsProviderOrder": [
+        "zulu",
+        "alpha",
+        "mike"
+      ],
+      "dnsProviders": {
+        "alpha": -1,
+        "mike": -1,
+        "zulu": -1
+      },
+      "name": "example.com",
+      "records": [
+        {
+          "comparablev3": "192.0.2.1",
+          "filepos": "[line:3:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "192.0.2.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "example.com"
+    },
+    {
+      "dnsProviderOrder": [
+        "alpha",
+        "zulu",
+        "mike"
+      ],
+      "dnsProviders": {
+        "alpha": -1,
+        "mike": -1,
+        "zulu": -1
+      },
+      "name": "example.org",
+      "records": [
+        {
+          "comparablev3": "192.0.2.2",
+          "filepos": "[line:7:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "192.0.2.2",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "example.org"
+    },
+    {
+      "dnsProviderOrder": [
+        "zulu",
+        "alpha"
+      ],
+      "dnsProviders": {
+        "alpha": -1,
+        "zulu": -1
+      },
+      "name": "example.net",
+      "records": [
+        {
+          "comparablev3": "192.0.2.3",
+          "filepos": "[line:16:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "192.0.2.3",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "example.net"
+    }
+  ],
+  "registrars": [
+    {
+      "name": "none",
+      "type": "-"
+    }
+  ]
+}

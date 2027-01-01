@@ -7,6 +7,9 @@
   ],
   "domains": [
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -37,6 +40,9 @@
       "uniquename": "foo.com"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
@@ -67,6 +73,9 @@
       "uniquename": "bar.foo.com"
     },
     {
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "dnsProviders": {
         "Cloudflare": -1
       },
