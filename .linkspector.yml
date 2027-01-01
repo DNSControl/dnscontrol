@@ -1,0 +1,15 @@
+useGitIgnore: true
+dirs:
+  - documentation
+files:
+  - README.md
+  - SECURITY.md
+ignorePatterns:
+  - pattern: '.*#opinion-3-dnsconfig.js-are-not-zonefiles$'
+  - pattern: '.*?plain=1$'
+  - pattern: '.*.md#$'
+  - pattern: '^https://cloud.digitalocean.com/account/api/tokens'
+  - pattern: '^https://cloud.digitalocean.com/settings/applications'
+  - pattern: '^https://github.com/DNSControl/dnscontrol/settings/.*$'
+  - pattern: '^https://gitlab.com/cafferata/dnscontrol/-/pipelines/new.*$'
+  - pattern: '^https://my.easyname.com/en/account/api'
