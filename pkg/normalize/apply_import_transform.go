@@ -79,7 +79,9 @@ func importTransform(srcDomain, dstDomain *models.DomainConfig,
 				if err != nil {
 					return err
 				}
-				r.SetLabel(l, dstDomain.Name)
+				if err := r.Relabel(l, dstDomain.Name); err != nil {
+					return err
+				}
 
 				rd, err := models.MakeA(dstDomain.Name, rec.Metadata, nrc.Flags{}, tr.String())
 				if err != nil {
@@ -95,7 +97,9 @@ func importTransform(srcDomain, dstDomain *models.DomainConfig,
 			if err != nil {
 				return err
 			}
-			r.SetLabel(l, dstDomain.Name)
+			if err := r.Relabel(l, dstDomain.Name); err != nil {
+				return err
+			}
 
 			rd, err := models.MakeCNAME(dstDomain.Name, rec.Metadata, nrc.Flags{}, transformCNAME(r.AsCNAME().Target, srcDomain.Name, dstDomain.Name, suffixstrip))
 			if err != nil {

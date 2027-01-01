@@ -11,8 +11,10 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/pkg/transform"
 )
 
-// PtrNameMagic implements the PTR magic.
-func PtrNameMagic(name, domain string) (string, error) {
+// Label implements the PTR magic: it returns the label to use for a PTR
+// record named name in the reverse zone domain. A name that is an IP address
+// is replaced by its reversed form, relative to the zone.
+func Label(name, domain string) (string, error) {
 	// Implement the PTR name magic.  If the name is a properly formed
 	// IPv4 or IPv6 address, we replace it with the right string (i.e
 	// reverse it and truncate it).
@@ -49,6 +51,11 @@ func ipv4magic(name, domain string) (string, error) {
 		return name, err
 	}
 	result := strings.TrimSuffix(rev, "."+domain)
+
+	// A zone for this one address (a /32) has the record at its apex.
+	if rev == domain {
+		return "@", nil
+	}
 
 	// Are we in the right domain?
 	if strings.HasSuffix(rev, "."+domain) {
@@ -173,6 +180,10 @@ func ipv6magic(name, domain string) (string, error) {
 	rev, err := transform.ReverseDomainName(ip.String() + "/128")
 	if err != nil {
 		return name, err
+	}
+	// A zone for this one address (a /128) has the record at its apex.
+	if rev == domain {
+		return "@", nil
 	}
 	if !strings.HasSuffix(rev, "."+domain) {
 		err = fmt.Errorf("PTR record %v in wrong IPv6 domain (%v)", name, domain)

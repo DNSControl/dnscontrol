@@ -1,0 +1,3472 @@
+[
+  {
+    "index": 1,
+    "value": {
+      "id": "00c9e6db6c3e027c",
+      "name": "@",
+      "ttl": 300,
+      "type": "LOC",
+      "data": "42 21 54.000 N 71 06 18.000 W -24.05m 30m 0.00m 0.00m"
+    }
+  },
+  {
+    "index": 2,
+    "value": {
+      "id": "00c9e6db6c3e027c",
+      "name": "@",
+      "ttl": 300,
+      "type": "LOC",
+      "data": "42 21 54.000 N 71 06 18.000 W -24.06m 30m 10m 0.00m"
+    }
+  },
+  {
+    "index": 3,
+    "value": {
+      "id": "00c9e6db6c3e027c",
+      "name": "@",
+      "ttl": 300,
+      "type": "LOC",
+      "data": "42 21 54.000 N 71 06 18.000 W -24m 30m 0.00m 0.00m"
+    }
+  },
+  {
+    "index": 4,
+    "value": {
+      "id": "01ef37f58d54f0d4",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "5.6.7.8"
+    }
+  },
+  {
+    "index": 5,
+    "value": {
+      "id": "025f57a2adfcc6e3",
+      "name": "pager101-rec0047.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 6,
+    "value": {
+      "id": "02a72366a336db39",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.1.1.1"
+    }
+  },
+  {
+    "index": 7,
+    "value": {
+      "id": "035b4f42a35fd5f0",
+      "name": "pager101-rec0018.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 8,
+    "value": {
+      "id": "03c1970bc1d6cd48",
+      "name": "pager101-rec0022.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 9,
+    "value": {
+      "id": "04681c4c1ad98698",
+      "name": "testaaaa.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "AAAA",
+      "data": "2607:f8b0:4006:820::2006"
+    }
+  },
+  {
+    "index": 10,
+    "value": {
+      "id": "04681c4c1ad98698",
+      "name": "testaaaa.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "AAAA",
+      "data": "2607:f8b0:4006:820::2013"
+    }
+  },
+  {
+    "index": 11,
+    "value": {
+      "id": "056e877f5e98f3f6",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "NAPTR",
+      "data": "100 10 \"U\" \"E2U+sip\" \"!^.*$!sip:customer-service@example.com!\" ."
+    }
+  },
+  {
+    "index": 12,
+    "value": {
+      "id": "056e877f5e98f3f6",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "NAPTR",
+      "data": "103 10 \"U\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" ."
+    }
+  },
+  {
+    "index": 13,
+    "value": {
+      "id": "056e877f5e98f3f6",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "NAPTR",
+      "data": "103 20 \"A\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" ."
+    }
+  },
+  {
+    "index": 14,
+    "value": {
+      "id": "056e877f5e98f3f6",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "NAPTR",
+      "data": "103 20 \"A\" \"E2U+sip\" \"!^.*$!mailto:information@example.com!\" ."
+    }
+  },
+  {
+    "index": 15,
+    "value": {
+      "id": "056e877f5e98f3f6",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "NAPTR",
+      "data": "103 20 \"A\" \"E2U+sip\" \"!^.*$!sip:customer-service@example.com!\" ."
+    }
+  },
+  {
+    "index": 16,
+    "value": {
+      "id": "056e877f5e98f3f6",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "NAPTR",
+      "data": "103 20 \"A\" \"E2U+sip\" \"\" example.foo.com."
+    }
+  },
+  {
+    "index": 17,
+    "value": {
+      "id": "056e877f5e98f3f6",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "NAPTR",
+      "data": "103 20 \"A\" \"E2U+sip\" \"\" example2.foo.com."
+    }
+  },
+  {
+    "index": 18,
+    "value": {
+      "id": "056e877f5e98f3f6",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "NAPTR",
+      "data": "103 20 \"U\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" ."
+    }
+  },
+  {
+    "index": 19,
+    "value": {
+      "id": "0a4c9a61fd6a7a44",
+      "name": "@",
+      "ttl": 300,
+      "type": "CAA",
+      "data": "0 issue \"letsencrypt.org; validationmethods=dns-01; accounturi=https://acme-v02.api.letsencrypt.org/acme/acct/1234\""
+    }
+  },
+  {
+    "index": 20,
+    "value": {
+      "id": "0a4c9a61fd6a7a44",
+      "name": "@",
+      "ttl": 300,
+      "type": "CAA",
+      "data": "0 issue \"letsencrypt.org\""
+    }
+  },
+  {
+    "index": 21,
+    "value": {
+      "id": "0a4c9a61fd6a7a44",
+      "name": "@",
+      "ttl": 300,
+      "type": "CAA",
+      "data": "0 issuewild \";\""
+    }
+  },
+  {
+    "index": 22,
+    "value": {
+      "id": "0a4c9a61fd6a7a44",
+      "name": "@",
+      "ttl": 300,
+      "type": "CAA",
+      "data": "0 issuewild \"example.com\""
+    }
+  },
+  {
+    "index": 23,
+    "value": {
+      "id": "0a4c9a61fd6a7a44",
+      "name": "@",
+      "ttl": 300,
+      "type": "CAA",
+      "data": "0 issuewild \"letsencrypt.org\""
+    }
+  },
+  {
+    "index": 24,
+    "value": {
+      "id": "0aa27f4c12955039",
+      "name": "@",
+      "ttl": 3600,
+      "type": "NS",
+      "data": "ns2.dns.kitchen."
+    }
+  },
+  {
+    "index": 25,
+    "value": {
+      "id": "0cc51207e478e2b8",
+      "name": "nmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "3 nmx.dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 26,
+    "value": {
+      "id": "0ced9c3627600265",
+      "name": "pager101-rec0036.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 27,
+    "value": {
+      "id": "0d8b778972ebcb6e",
+      "name": "@",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 28,
+    "value": {
+      "id": "0ed568c8dadf8de1",
+      "name": "pager101-rec0015.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 29,
+    "value": {
+      "id": "1342df38b8f0644a",
+      "name": "a.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "LOC",
+      "data": "42 21 43.950 N 71 05 6.340 W -24.33m 1m 200m 10m"
+    }
+  },
+  {
+    "index": 30,
+    "value": {
+      "id": "14a8d5c09dbb5aa5",
+      "name": "pager101-rec0014.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 31,
+    "value": {
+      "id": "162b70fba4aaa7f9",
+      "name": "pager101-rec0094.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 32,
+    "value": {
+      "id": "17e6fbb68778506f",
+      "name": "@",
+      "ttl": 300,
+      "type": "MX",
+      "data": "0 ."
+    }
+  },
+  {
+    "index": 33,
+    "value": {
+      "id": "1809b4c7b14d5d2e",
+      "name": "final.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "TestDNSProviders was successful!"
+    }
+  },
+  {
+    "index": 34,
+    "value": {
+      "id": "18fe63475b6427d5",
+      "name": "foo.bat.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "simple"
+    }
+  },
+  {
+    "index": 35,
+    "value": {
+      "id": "196c18f298b62710",
+      "name": "pager101-rec0074.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 36,
+    "value": {
+      "id": "1a9f7a004c6c4d90",
+      "name": "foo.bat.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.3.4.5"
+    }
+  },
+  {
+    "index": 37,
+    "value": {
+      "id": "1c0c886cb2d93a35",
+      "name": "testmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "5 foo.com."
+    }
+  },
+  {
+    "index": 38,
+    "value": {
+      "id": "1c0c886cb2d93a35",
+      "name": "testmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "50 foo.com."
+    }
+  },
+  {
+    "index": 39,
+    "value": {
+      "id": "1db8d9b63d03be61",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "8.8.8.8"
+    }
+  },
+  {
+    "index": 40,
+    "value": {
+      "id": "1de968b86958553f",
+      "name": "pager101-rec0043.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 41,
+    "value": {
+      "id": "1ed25e5c79c67917",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "RP",
+      "data": "other.example.com. bar.com."
+    }
+  },
+  {
+    "index": 42,
+    "value": {
+      "id": "1ed25e5c79c67917",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "RP",
+      "data": "other.example.com. example.com."
+    }
+  },
+  {
+    "index": 43,
+    "value": {
+      "id": "1ed25e5c79c67917",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "RP",
+      "data": "user.example.com. bar.com."
+    }
+  },
+  {
+    "index": 44,
+    "value": {
+      "id": "1f9d88d3e683a616",
+      "name": "bar.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "5 bar.com."
+    }
+  },
+  {
+    "index": 45,
+    "value": {
+      "id": "21d828e1259bfd9a",
+      "name": "testmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "5 foo.com."
+    }
+  },
+  {
+    "index": 46,
+    "value": {
+      "id": "23958c02a1333299",
+      "name": "pager101-rec0029.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 47,
+    "value": {
+      "id": "25f5c91f1f3ca293",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 700,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 48,
+    "value": {
+      "id": "268be52f7127d24e",
+      "name": "xn--o-0gab.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "xn--ndaaa.xn--vhquv."
+    }
+  },
+  {
+    "index": 49,
+    "value": {
+      "id": "26bca2acd009d1ef",
+      "name": "fooosbs2.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "2back\\\\\\\\slash"
+    }
+  },
+  {
+    "index": 50,
+    "value": {
+      "id": "272e5f2f81b111cf",
+      "name": "_sip._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SRV",
+      "data": "52 6 7 foo.com."
+    }
+  },
+  {
+    "index": 51,
+    "value": {
+      "id": "294412bc4441b3a9",
+      "name": "dyndns-city2.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "AAAA",
+      "data": "2003:dd:d7ff::fe71:ce78"
+    }
+  },
+  {
+    "index": 52,
+    "value": {
+      "id": "297da4ec7db55f52",
+      "name": "nmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "0 ."
+    }
+  },
+  {
+    "index": 53,
+    "value": {
+      "id": "297e3bebb3c1a436",
+      "name": "mail.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "ghs.googlehosted.com."
+    }
+  },
+  {
+    "index": 54,
+    "value": {
+      "id": "299def621d822f23",
+      "name": "zzz.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "4.4.4.4"
+    }
+  },
+  {
+    "index": 55,
+    "value": {
+      "id": "2a49e32fb1a15b25",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.8"
+    }
+  },
+  {
+    "index": 56,
+    "value": {
+      "id": "2c29e73a5253b035",
+      "name": "_sip._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 333,
+      "type": "SRV",
+      "data": "5 6 7 foo.com."
+    }
+  },
+  {
+    "index": 57,
+    "value": {
+      "id": "2c29e73a5253b035",
+      "name": "_sip._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 4400,
+      "type": "SRV",
+      "data": "5 6 7 foo.com."
+    }
+  },
+  {
+    "index": 58,
+    "value": {
+      "id": "2db455d413229473",
+      "name": "pager101-rec0040.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 59,
+    "value": {
+      "id": "2fc5fe7e8e2a492a",
+      "name": "bar.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 60,
+    "value": {
+      "id": "30c5ccec77d6149f",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 400,
+      "type": "A",
+      "data": "2.2.2.2"
+    }
+  },
+  {
+    "index": 61,
+    "value": {
+      "id": "32e13ffd8f5cf8fe",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "20 bar.dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 62,
+    "value": {
+      "id": "337d9d5f90a1cff6",
+      "name": "pager101-rec0084.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 63,
+    "value": {
+      "id": "3497fa4febca0a36",
+      "name": "pager101-rec0033.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 64,
+    "value": {
+      "id": "34ee40b6b67204ac",
+      "name": "testcname.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "www.google.com."
+    }
+  },
+  {
+    "index": 65,
+    "value": {
+      "id": "34ee40b6b67204ac",
+      "name": "testcname.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "www.yahoo.com."
+    }
+  },
+  {
+    "index": 66,
+    "value": {
+      "id": "3542af01e76073f3",
+      "name": "@",
+      "ttl": 300,
+      "type": "ALIAS",
+      "data": "foo.dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 67,
+    "value": {
+      "id": "355359ec4d66d1a6",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.1.1.1"
+    }
+  },
+  {
+    "index": 68,
+    "value": {
+      "id": "357a9c8d8a9bf4e2",
+      "name": "@",
+      "ttl": 300,
+      "type": "SSHFP",
+      "data": "1 1 66C7D5540B7D75A1FB4C84FEBFA178AD99BDD67C"
+    }
+  },
+  {
+    "index": 69,
+    "value": {
+      "id": "357a9c8d8a9bf4e2",
+      "name": "@",
+      "ttl": 300,
+      "type": "SSHFP",
+      "data": "2 1 66C7D5540B7D75A1FB4C84FEBFA178AD99BDD67C"
+    }
+  },
+  {
+    "index": 70,
+    "value": {
+      "id": "357a9c8d8a9bf4e2",
+      "name": "@",
+      "ttl": 300,
+      "type": "SSHFP",
+      "data": "2 2 745A635BC46A397A5C4F21D437483005BCC40D7511FF15FBFAFE913A081559BC"
+    }
+  },
+  {
+    "index": 71,
+    "value": {
+      "id": "35f0092bad3af05b",
+      "name": "pager101-rec0080.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 72,
+    "value": {
+      "id": "377fe805d8e5b6e5",
+      "name": "pager101-rec0090.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 73,
+    "value": {
+      "id": "38492bd42ba18663",
+      "name": "mail.bat.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "ghs.googlehosted.com."
+    }
+  },
+  {
+    "index": 74,
+    "value": {
+      "id": "38dae80ebd6e6166",
+      "name": "pager101-rec0086.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 75,
+    "value": {
+      "id": "3a7063e4399b601a",
+      "name": "@",
+      "ttl": 300,
+      "type": "CAA",
+      "data": "0 issue \"letsencrypt.org\""
+    }
+  },
+  {
+    "index": 76,
+    "value": {
+      "id": "3a7063e4399b601a",
+      "name": "@",
+      "ttl": 300,
+      "type": "CAA",
+      "data": "128 issue \"letsencrypt.org\""
+    }
+  },
+  {
+    "index": 77,
+    "value": {
+      "id": "3c5552402f8f9356",
+      "name": "pager101-rec0066.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 78,
+    "value": {
+      "id": "3dd29351e64d5d2d",
+      "name": "@",
+      "ttl": 300,
+      "type": "SVCB",
+      "data": "0 test.com."
+    }
+  },
+  {
+    "index": 79,
+    "value": {
+      "id": "3dd29351e64d5d2d",
+      "name": "@",
+      "ttl": 300,
+      "type": "SVCB",
+      "data": "1 test.com. alpn=\"h2\" port=\"99\""
+    }
+  },
+  {
+    "index": 80,
+    "value": {
+      "id": "3dd29351e64d5d2d",
+      "name": "@",
+      "ttl": 300,
+      "type": "SVCB",
+      "data": "1 test.com. port=\"80\""
+    }
+  },
+  {
+    "index": 81,
+    "value": {
+      "id": "3dd29351e64d5d2d",
+      "name": "@",
+      "ttl": 300,
+      "type": "SVCB",
+      "data": "1 test.com. port=\"99\""
+    }
+  },
+  {
+    "index": 82,
+    "value": {
+      "id": "3dd29351e64d5d2d",
+      "name": "@",
+      "ttl": 300,
+      "type": "SVCB",
+      "data": "3 example.com. alpn=\"h2,h3\" port=\"999\""
+    }
+  },
+  {
+    "index": 83,
+    "value": {
+      "id": "3dd70c950aaaf5ae",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.2.2.2"
+    }
+  },
+  {
+    "index": 84,
+    "value": {
+      "id": "3de97bfb992d4b73",
+      "name": "fooosbs3.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "3back\\\\\\\\\\\\slash"
+    }
+  },
+  {
+    "index": 85,
+    "value": {
+      "id": "3e08388e94f4ba0f",
+      "name": "pager101-rec0044.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 86,
+    "value": {
+      "id": "3f6fbc9e8e6d6776",
+      "name": "_443._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TLSA",
+      "data": "2 0 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  },
+  {
+    "index": 87,
+    "value": {
+      "id": "3f6fbc9e8e6d6776",
+      "name": "_443._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TLSA",
+      "data": "2 0 2 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  },
+  {
+    "index": 88,
+    "value": {
+      "id": "3f6fbc9e8e6d6776",
+      "name": "_443._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TLSA",
+      "data": "2 0 2 fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+    }
+  },
+  {
+    "index": 89,
+    "value": {
+      "id": "3f6fbc9e8e6d6776",
+      "name": "_443._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TLSA",
+      "data": "2 1 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  },
+  {
+    "index": 90,
+    "value": {
+      "id": "3f6fbc9e8e6d6776",
+      "name": "_443._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TLSA",
+      "data": "3 1 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  },
+  {
+    "index": 91,
+    "value": {
+      "id": "3fbbb71136a2e2df",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.2.2.2"
+    }
+  },
+  {
+    "index": 92,
+    "value": {
+      "id": "40569c9ecca7f455",
+      "name": "@",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 93,
+    "value": {
+      "id": "4102f1b18001ada8",
+      "name": "testcname.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "foo.dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 94,
+    "value": {
+      "id": "43710fe2195648a2",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "9.9.9.9"
+    }
+  },
+  {
+    "index": 95,
+    "value": {
+      "id": "437fed7d1f7502fa",
+      "name": "pager101-rec0007.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 96,
+    "value": {
+      "id": "43e8ab424713b50d",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "3.3.3.3"
+    }
+  },
+  {
+    "index": 97,
+    "value": {
+      "id": "443ddb58c48edc3f",
+      "name": "pager101-rec0077.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 98,
+    "value": {
+      "id": "46096bee41074b53",
+      "name": "testtxt.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "changed"
+    }
+  },
+  {
+    "index": 99,
+    "value": {
+      "id": "46096bee41074b53",
+      "name": "testtxt.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "simple"
+    }
+  },
+  {
+    "index": 100,
+    "value": {
+      "id": "460bf361de966a8a",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.1.1.1"
+    }
+  },
+  {
+    "index": 101,
+    "value": {
+      "id": "46547f794e779d9a",
+      "name": "testdefined.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.2.2.2"
+    }
+  },
+  {
+    "index": 102,
+    "value": {
+      "id": "46547f794e779d9a",
+      "name": "testdefined.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "9.9.9.9"
+    }
+  },
+  {
+    "index": 103,
+    "value": {
+      "id": "47aa4fda1271ea73",
+      "name": "nmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "9 www.dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 104,
+    "value": {
+      "id": "4813bbc17df3a129",
+      "name": "@",
+      "ttl": 300,
+      "type": "MX",
+      "data": "0 ."
+    }
+  },
+  {
+    "index": 105,
+    "value": {
+      "id": "4a4bbb59e6a2be5e",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 700,
+      "type": "A",
+      "data": "5.6.7.8"
+    }
+  },
+  {
+    "index": 106,
+    "value": {
+      "id": "4b9efbe8e69b906e",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "google.com."
+    }
+  },
+  {
+    "index": 107,
+    "value": {
+      "id": "4cd2b80d0d946520",
+      "name": "a.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "DNAME",
+      "data": "b.dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 108,
+    "value": {
+      "id": "4ce5d9ccd1418dda",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "12.12.12.12"
+    }
+  },
+  {
+    "index": 109,
+    "value": {
+      "id": "4ceb4e597d7bf4ae",
+      "name": "pager101-rec0000.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 110,
+    "value": {
+      "id": "4d3e89d1dfcfc3eb",
+      "name": "@",
+      "ttl": 300,
+      "type": "MX",
+      "data": "2 dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 111,
+    "value": {
+      "id": "4e18b8a66e248973",
+      "name": "pager101-rec0070.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 112,
+    "value": {
+      "id": "4fc9e9dd8d83fc12",
+      "name": "pager101-rec0051.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 113,
+    "value": {
+      "id": "50369a863c950bb4",
+      "name": "pager101-rec0059.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 114,
+    "value": {
+      "id": "506ddd2650e59045",
+      "name": "@",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.2"
+    }
+  },
+  {
+    "index": 115,
+    "value": {
+      "id": "523df079ff42359b",
+      "name": "pager101-rec0035.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 116,
+    "value": {
+      "id": "5325e866c5a18984",
+      "name": "_sip._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SRV",
+      "data": "52 62 7 foo.com."
+    }
+  },
+  {
+    "index": 117,
+    "value": {
+      "id": "5579c740ba208e11",
+      "name": "final.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "TestDNSProviders was successful!"
+    }
+  },
+  {
+    "index": 118,
+    "value": {
+      "id": "57a2cbd9a14da164",
+      "name": "pager101-rec0072.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 119,
+    "value": {
+      "id": "5aadf88f53eef8b8",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 120,
+    "value": {
+      "id": "5ad3f076afbedea5",
+      "name": "pager101-rec0005.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 121,
+    "value": {
+      "id": "5b86c5a81e2b0f6d",
+      "name": "pager101-rec0041.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 122,
+    "value": {
+      "id": "5b9ff98ca1941542",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "simple"
+    }
+  },
+  {
+    "index": 123,
+    "value": {
+      "id": "5be1ad96dafd4441",
+      "name": "@",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.3.4.5"
+    }
+  },
+  {
+    "index": 124,
+    "value": {
+      "id": "5bf6f621b57a1b04",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "NAPTR",
+      "data": "102 10 \"U\" \"E2U+email\" \"!^.*$!mailto:information@example.com!\" ."
+    }
+  },
+  {
+    "index": 125,
+    "value": {
+      "id": "5c8f939552dd7a30",
+      "name": "testmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "5 foo.com."
+    }
+  },
+  {
+    "index": 126,
+    "value": {
+      "id": "5ca68c055e15a52b",
+      "name": "a.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "xn--ndaaa.com."
+    }
+  },
+  {
+    "index": 127,
+    "value": {
+      "id": "5e938a5a377c9490",
+      "name": "fooosbs4.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "4back\\\\\\\\\\\\\\\\slash"
+    }
+  },
+  {
+    "index": 128,
+    "value": {
+      "id": "5eb358082bb52d3f",
+      "name": "pager101-rec0083.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 129,
+    "value": {
+      "id": "5f1c32c338a260d9",
+      "name": "bar.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "5.4.5.4"
+    }
+  },
+  {
+    "index": 130,
+    "value": {
+      "id": "5fa84a280ba13e7c",
+      "name": "foo766.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ\" \"JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ\" \"JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ\" \"J"
+    }
+  },
+  {
+    "index": 131,
+    "value": {
+      "id": "601f381ec72ddc63",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "simple"
+    }
+  },
+  {
+    "index": 132,
+    "value": {
+      "id": "60c2c72d15700873",
+      "name": "pager101-rec0021.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 133,
+    "value": {
+      "id": "61263ce4a7198ef9",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "4.5.6.7"
+    }
+  },
+  {
+    "index": 134,
+    "value": {
+      "id": "627985c4caada9b6",
+      "name": "pager101-rec0099.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 135,
+    "value": {
+      "id": "633cc2f724733fb1",
+      "name": "pager101-rec0031.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 136,
+    "value": {
+      "id": "64735221724b9bb8",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.3.4.5"
+    }
+  },
+  {
+    "index": 137,
+    "value": {
+      "id": "64cc04b11d206cd4",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.9"
+    }
+  },
+  {
+    "index": 138,
+    "value": {
+      "id": "658bb32107b887c3",
+      "name": "child.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "DS",
+      "data": "2075 13 1 2706D12E256C8FDD9BFB45EFB25FE537E21A82F6"
+    }
+  },
+  {
+    "index": 139,
+    "value": {
+      "id": "658bb32107b887c3",
+      "name": "child.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "DS",
+      "data": "2075 13 2 3F7A1EAC8C813A0BEBD0C3B8AAB387E31945EA0CD5E1D84A2E8E27674566C156"
+    }
+  },
+  {
+    "index": 140,
+    "value": {
+      "id": "658bb32107b887c3",
+      "name": "child.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "DS",
+      "data": "2159 1 4 F50BEFEA333EE2901D72D31A08E1A3CD3F7E943FF4B38CF7C8AD92807F5302F76FB0B419182C0F47FFC71CBCB6EF4BD4"
+    }
+  },
+  {
+    "index": 141,
+    "value": {
+      "id": "658bb32107b887c3",
+      "name": "child.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "DS",
+      "data": "35632 13 1 1E07663FF507A40874B8605463DD41DE482079D6"
+    }
+  },
+  {
+    "index": 142,
+    "value": {
+      "id": "658bb32107b887c3",
+      "name": "child.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "DS",
+      "data": "63909 3 4 EEC7FA02E6788DA889B2CE41D43D92F948AB126EDCF83B7037E73CE9531C8E7E45653ABBAA76C2D6E42F98316EDE599B"
+    }
+  },
+  {
+    "index": 143,
+    "value": {
+      "id": "65f9b4d5d3202059",
+      "name": "foosp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "with spaces"
+    }
+  },
+  {
+    "index": 144,
+    "value": {
+      "id": "66758f77fc4c1c37",
+      "name": "decoy.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.1.1.1"
+    }
+  },
+  {
+    "index": 145,
+    "value": {
+      "id": "66758f77fc4c1c37",
+      "name": "decoy.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.2.2.2"
+    }
+  },
+  {
+    "index": 146,
+    "value": {
+      "id": "66758f77fc4c1c37",
+      "name": "decoy.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "3.3.3.3"
+    }
+  },
+  {
+    "index": 147,
+    "value": {
+      "id": "66fcbede7c5b0b12",
+      "name": "@",
+      "ttl": 3600,
+      "type": "NS",
+      "data": "ns1.dns.kitchen."
+    }
+  },
+  {
+    "index": 148,
+    "value": {
+      "id": "6833d4ba086fed8e",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.2.2.2"
+    }
+  },
+  {
+    "index": 149,
+    "value": {
+      "id": "6846af38e13e4488",
+      "name": "pager101-rec0038.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 150,
+    "value": {
+      "id": "688d2db741b9a0a9",
+      "name": "pager101-rec0096.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 151,
+    "value": {
+      "id": "68a843f62b8f66ea",
+      "name": "pager101-rec0089.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 152,
+    "value": {
+      "id": "68b72eaa570b8f6e",
+      "name": "foo764.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG\" \"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG\" \"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+    }
+  },
+  {
+    "index": 153,
+    "value": {
+      "id": "6aa3fada3634d554",
+      "name": "pager101-rec0001.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 154,
+    "value": {
+      "id": "6ad153b251544ba2",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "8.8.8.8"
+    }
+  },
+  {
+    "index": 155,
+    "value": {
+      "id": "6b39d1cec43d15c3",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "RP",
+      "data": "user.dnscontroltest-dnskitchen.com. server.dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 156,
+    "value": {
+      "id": "6b39d1cec43d15c3",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "RP",
+      "data": "user2.dnscontroltest-dnskitchen.com. server.dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 157,
+    "value": {
+      "id": "6b39d1cec43d15c3",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "RP",
+      "data": "user2.dnscontroltest-dnskitchen.com. waiter.dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 158,
+    "value": {
+      "id": "6cbf2e20ec470f89",
+      "name": "pager101-rec0100.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 159,
+    "value": {
+      "id": "6d3b17746b516a71",
+      "name": "foobt.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "blah`blah"
+    }
+  },
+  {
+    "index": 160,
+    "value": {
+      "id": "6da830efc6f2078c",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "10 foo.dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 161,
+    "value": {
+      "id": "74fba770d6cfe327",
+      "name": "foo511.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\" \"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\" \"F"
+    }
+  },
+  {
+    "index": 162,
+    "value": {
+      "id": "771548cb1a14a618",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 163,
+    "value": {
+      "id": "77b5619a62bb1acc",
+      "name": "d.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "LOC",
+      "data": "42 21 28.760 N 71 00 51.620 W -44m 2000m 0.00m 0.00m"
+    }
+  },
+  {
+    "index": 164,
+    "value": {
+      "id": "7b762741b74e4198",
+      "name": "pager101-rec0058.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 165,
+    "value": {
+      "id": "7c6f5e578ff453f5",
+      "name": "pager101-rec0061.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 166,
+    "value": {
+      "id": "7c8df9842f2c5103",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "DNAME",
+      "data": "example.com."
+    }
+  },
+  {
+    "index": 167,
+    "value": {
+      "id": "7c8df9842f2c5103",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "DNAME",
+      "data": "example.net."
+    }
+  },
+  {
+    "index": 168,
+    "value": {
+      "id": "7c9b08992985e8b0",
+      "name": "pager101-rec0003.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 169,
+    "value": {
+      "id": "7dd07b6e61c32af9",
+      "name": "pager101-rec0081.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 170,
+    "value": {
+      "id": "7e2f6de7c0d0e328",
+      "name": "pager101-rec0075.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 171,
+    "value": {
+      "id": "7e92c4400f5f6ef8",
+      "name": "pager101-rec0073.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 172,
+    "value": {
+      "id": "7fe1ab5eb61d13fb",
+      "name": "foo256.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\" \"C"
+    }
+  },
+  {
+    "index": 173,
+    "value": {
+      "id": "80d8fb7b7480a85b",
+      "name": "pager101-rec0088.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 174,
+    "value": {
+      "id": "825f7e20297646f1",
+      "name": "_sip._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SRV",
+      "data": "15 65 75 foo4.com."
+    }
+  },
+  {
+    "index": 175,
+    "value": {
+      "id": "844aa4328d7fc898",
+      "name": "fooosbs1.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "1back\\\\slash"
+    }
+  },
+  {
+    "index": 176,
+    "value": {
+      "id": "84cbd3208be64f30",
+      "name": "foosq.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "quo'te"
+    }
+  },
+  {
+    "index": 177,
+    "value": {
+      "id": "84df5e2b6af6982f",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 178,
+    "value": {
+      "id": "8552cf32cbb76932",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "11.11.11.11"
+    }
+  },
+  {
+    "index": 179,
+    "value": {
+      "id": "85eab891cbbca453",
+      "name": "pager101-rec0042.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 180,
+    "value": {
+      "id": "86bcc2b1bb6ebf8b",
+      "name": "pager101-rec0049.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 181,
+    "value": {
+      "id": "86efaa024ebca457",
+      "name": "foo.bat.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 182,
+    "value": {
+      "id": "86ff6a35e09ba8b0",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "3.3.3.3"
+    }
+  },
+  {
+    "index": 183,
+    "value": {
+      "id": "875e9f3f8c7006cf",
+      "name": "pager101-rec0062.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 184,
+    "value": {
+      "id": "88bf791a092ecd65",
+      "name": "bar.bat.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "5.4.5.4"
+    }
+  },
+  {
+    "index": 185,
+    "value": {
+      "id": "88ee9cdb59e6a39f",
+      "name": "pager101-rec0012.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 186,
+    "value": {
+      "id": "8b97a7e13b691da6",
+      "name": "pager101-rec0046.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 187,
+    "value": {
+      "id": "8c84df30d6f9c584",
+      "name": "nmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "0 ."
+    }
+  },
+  {
+    "index": 188,
+    "value": {
+      "id": "8dac85851cf2daad",
+      "name": "testa.dnscontroltest-dnskitchen.com.",
+      "ttl": 333,
+      "type": "A",
+      "data": "1.1.1.1"
+    }
+  },
+  {
+    "index": 189,
+    "value": {
+      "id": "8dac85851cf2daad",
+      "name": "testa.dnscontroltest-dnskitchen.com.",
+      "ttl": 999,
+      "type": "A",
+      "data": "1.1.1.1"
+    }
+  },
+  {
+    "index": 190,
+    "value": {
+      "id": "8e02104fe3d16329",
+      "name": "_sip._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SRV",
+      "data": "15 65 75 ."
+    }
+  },
+  {
+    "index": 191,
+    "value": {
+      "id": "8e2dca6a3711b6c9",
+      "name": "foows1.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "trailingws "
+    }
+  },
+  {
+    "index": 192,
+    "value": {
+      "id": "8e9d4ed19dc67b9d",
+      "name": "pager101-rec0082.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 193,
+    "value": {
+      "id": "8f5c8a8795aa071a",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "5 mx.google.com."
+    }
+  },
+  {
+    "index": 194,
+    "value": {
+      "id": "8f9a4c88bcc6ee61",
+      "name": "pager101-rec0065.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 195,
+    "value": {
+      "id": "904bdb5581a2e09c",
+      "name": "pager101-rec0002.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 196,
+    "value": {
+      "id": "90ebb1332a7131c9",
+      "name": "pager101-rec0039.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 197,
+    "value": {
+      "id": "90f95219a71680c4",
+      "name": "_sip._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SRV",
+      "data": "15 65 75 foo3.com."
+    }
+  },
+  {
+    "index": 198,
+    "value": {
+      "id": "92ce5535812cd8cd",
+      "name": "testmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "5 bar.com."
+    }
+  },
+  {
+    "index": 199,
+    "value": {
+      "id": "92ce5535812cd8cd",
+      "name": "testmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "5 foo.com."
+    }
+  },
+  {
+    "index": 200,
+    "value": {
+      "id": "92ebfcf4e959e7fd",
+      "name": "foo0.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": ""
+    }
+  },
+  {
+    "index": 201,
+    "value": {
+      "id": "92f50375bc213a40",
+      "name": "pager101-rec0034.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 202,
+    "value": {
+      "id": "9451add6445b7ab1",
+      "name": "xn--ndaaa.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 203,
+    "value": {
+      "id": "9451add6445b7ab1",
+      "name": "xn--ndaaa.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.2.2.2"
+    }
+  },
+  {
+    "index": 204,
+    "value": {
+      "id": "97121451dae76db9",
+      "name": "foo254.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  {
+    "index": 205,
+    "value": {
+      "id": "9732ec888a31c802",
+      "name": "another-child.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "DS",
+      "data": "63909 3 4 EEC7FA02E6788DA889B2CE41D43D92F948AB126EDCF83B7037E73CE9531C8E7E45653ABBAA76C2D6E42F98316EDE599B"
+    }
+  },
+  {
+    "index": 206,
+    "value": {
+      "id": "976ba737e2c52995",
+      "name": "pager101-rec0032.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 207,
+    "value": {
+      "id": "99057deaa5157a30",
+      "name": "@",
+      "ttl": 300,
+      "type": "MX",
+      "data": "8 www.dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 208,
+    "value": {
+      "id": "99a9999b542db53d",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "10 aspmx.l.google.com."
+    }
+  },
+  {
+    "index": 209,
+    "value": {
+      "id": "99acdf23713416ca",
+      "name": "child.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "NS",
+      "data": "ns101.cloudns.net."
+    }
+  },
+  {
+    "index": 210,
+    "value": {
+      "id": "99be5a6de2c7c9e0",
+      "name": "@",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "asimple"
+    }
+  },
+  {
+    "index": 211,
+    "value": {
+      "id": "9aff0ee481247dbe",
+      "name": "pager101-rec0006.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 212,
+    "value": {
+      "id": "9b0e2941db943fef",
+      "name": "pager101-rec0017.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 213,
+    "value": {
+      "id": "9bd9c7f9c9861e71",
+      "name": "testignore.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "8.8.8.8"
+    }
+  },
+  {
+    "index": 214,
+    "value": {
+      "id": "9f4667f617e5c7f0",
+      "name": "foo255.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    }
+  },
+  {
+    "index": 215,
+    "value": {
+      "id": "9fa721b9eae76f2d",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "redact1.acm-validations.aws."
+    }
+  },
+  {
+    "index": 216,
+    "value": {
+      "id": "a04a396545d1d84b",
+      "name": "c.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "LOC",
+      "data": "32 07 19.000 S 116 02 25.000 E 10m 0.00m 0.00m 0.00m"
+    }
+  },
+  {
+    "index": 217,
+    "value": {
+      "id": "a07a24c01720a3fd",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.3.4.5"
+    }
+  },
+  {
+    "index": 218,
+    "value": {
+      "id": "a2635f643e6f58de",
+      "name": "foo509.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\" \"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    }
+  },
+  {
+    "index": 219,
+    "value": {
+      "id": "a4254ff050bedd48",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 400,
+      "type": "A",
+      "data": "5.6.7.8"
+    }
+  },
+  {
+    "index": 220,
+    "value": {
+      "id": "a43412a9387844aa",
+      "name": "pager101-rec0054.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 221,
+    "value": {
+      "id": "a4da0d9a46a0ac92",
+      "name": "_sip._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SRV",
+      "data": "5 6 7 foo.com."
+    }
+  },
+  {
+    "index": 222,
+    "value": {
+      "id": "a53387c6bb917f12",
+      "name": "pager101-rec0019.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 223,
+    "value": {
+      "id": "a57badd24f746782",
+      "name": "testmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "50 bar.com."
+    }
+  },
+  {
+    "index": 224,
+    "value": {
+      "id": "a583653917f42de4",
+      "name": "dyndns-city1.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "AAAA",
+      "data": "2003:dd:d7ff::fe71:ce77"
+    }
+  },
+  {
+    "index": 225,
+    "value": {
+      "id": "a5b5d5982cc85952",
+      "name": "@",
+      "ttl": 300,
+      "type": "SVCB",
+      "data": "3 example.com. alpn=\"h2,h3\" port=\"999\" ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\""
+    }
+  },
+  {
+    "index": 226,
+    "value": {
+      "id": "a5b5d5982cc85952",
+      "name": "@",
+      "ttl": 300,
+      "type": "SVCB",
+      "data": "3 example.com. alpn=\"h2,h3\" port=\"999\""
+    }
+  },
+  {
+    "index": 227,
+    "value": {
+      "id": "a5b5d5982cc85952",
+      "name": "@",
+      "ttl": 300,
+      "type": "SVCB",
+      "data": "3 example.com. alpn=\"h2\" port=\"80\" ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\""
+    }
+  },
+  {
+    "index": 228,
+    "value": {
+      "id": "a5b5d5982cc85952",
+      "name": "@",
+      "ttl": 300,
+      "type": "SVCB",
+      "data": "3 example.com. alpn=\"h2\" port=\"80\" ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\""
+    }
+  },
+  {
+    "index": 229,
+    "value": {
+      "id": "a5b5d5982cc85952",
+      "name": "@",
+      "ttl": 300,
+      "type": "SVCB",
+      "data": "3 yetanother.com. alpn=\"h2\" port=\"80\" ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\""
+    }
+  },
+  {
+    "index": 230,
+    "value": {
+      "id": "a5c4394041b7ff24",
+      "name": "@",
+      "ttl": 300,
+      "type": "HTTPS",
+      "data": "0 test.com."
+    }
+  },
+  {
+    "index": 231,
+    "value": {
+      "id": "a5c4394041b7ff24",
+      "name": "@",
+      "ttl": 300,
+      "type": "HTTPS",
+      "data": "1 test.com. alpn=\"h2\" port=\"99\""
+    }
+  },
+  {
+    "index": 232,
+    "value": {
+      "id": "a5c4394041b7ff24",
+      "name": "@",
+      "ttl": 300,
+      "type": "HTTPS",
+      "data": "1 test.com. port=\"80\""
+    }
+  },
+  {
+    "index": 233,
+    "value": {
+      "id": "a5c4394041b7ff24",
+      "name": "@",
+      "ttl": 300,
+      "type": "HTTPS",
+      "data": "1 test.com. port=\"99\""
+    }
+  },
+  {
+    "index": 234,
+    "value": {
+      "id": "a5c4394041b7ff24",
+      "name": "@",
+      "ttl": 300,
+      "type": "HTTPS",
+      "data": "3 example.com. alpn=\"h2,h3\" port=\"999\""
+    }
+  },
+  {
+    "index": 235,
+    "value": {
+      "id": "a7a6b6bc0c00c128",
+      "name": "pager101-rec0068.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 236,
+    "value": {
+      "id": "a93ab6960beca01e",
+      "name": "pager101-rec0064.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 237,
+    "value": {
+      "id": "a958cbc6fe6be3d9",
+      "name": "pager101-rec0004.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 238,
+    "value": {
+      "id": "a965a7b81878f733",
+      "name": "@",
+      "ttl": 3600,
+      "type": "NS",
+      "data": "ns3.dns.kitchen."
+    }
+  },
+  {
+    "index": 239,
+    "value": {
+      "id": "a997cd9c2d5769d3",
+      "name": "pager101-rec0037.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 240,
+    "value": {
+      "id": "a9dad5deb0d4b3b5",
+      "name": "another-child.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "NS",
+      "data": "ns101.cloudns.net."
+    }
+  },
+  {
+    "index": 241,
+    "value": {
+      "id": "aa4c8caeb455ebb7",
+      "name": "another-child.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "DS",
+      "data": "35632 13 4 F5F32ABCA6B01AA7A9963012F90B7C8523A1D946185A3AD70B67F3C9F18E7312FA9DD6AB2F7D8382F789213DB173D429"
+    }
+  },
+  {
+    "index": 242,
+    "value": {
+      "id": "acab2a3db87f9aab",
+      "name": "pager101-rec0091.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 243,
+    "value": {
+      "id": "acbc6df14373895e",
+      "name": "_sip._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SRV",
+      "data": "5 60 70 foo2.com."
+    }
+  },
+  {
+    "index": 244,
+    "value": {
+      "id": "ad758a86df256659",
+      "name": "pager101-rec0045.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 245,
+    "value": {
+      "id": "ada4f49922f3f700",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 246,
+    "value": {
+      "id": "adfe5fd60fe75cb2",
+      "name": "pager101-rec0013.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 247,
+    "value": {
+      "id": "ae20da556c856124",
+      "name": "_443._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SMIMEA",
+      "data": "2 0 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  },
+  {
+    "index": 248,
+    "value": {
+      "id": "ae20da556c856124",
+      "name": "_443._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SMIMEA",
+      "data": "2 0 2 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  },
+  {
+    "index": 249,
+    "value": {
+      "id": "ae20da556c856124",
+      "name": "_443._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SMIMEA",
+      "data": "2 0 2 fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+    }
+  },
+  {
+    "index": 250,
+    "value": {
+      "id": "ae20da556c856124",
+      "name": "_443._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SMIMEA",
+      "data": "2 1 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  },
+  {
+    "index": 251,
+    "value": {
+      "id": "ae20da556c856124",
+      "name": "_443._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SMIMEA",
+      "data": "3 1 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  },
+  {
+    "index": 252,
+    "value": {
+      "id": "ae4603ea6d7169b8",
+      "name": "pager101-rec0008.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 253,
+    "value": {
+      "id": "ae5356991487867c",
+      "name": "pager101-rec0024.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 254,
+    "value": {
+      "id": "ae57a727359e4428",
+      "name": "pager101-rec0079.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 255,
+    "value": {
+      "id": "b1a6120c97c76471",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "3.4.5.6"
+    }
+  },
+  {
+    "index": 256,
+    "value": {
+      "id": "b2eac017a078b49e",
+      "name": "pager101-rec0023.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 257,
+    "value": {
+      "id": "b316d5d81c6fb986",
+      "name": "nmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.3"
+    }
+  },
+  {
+    "index": 258,
+    "value": {
+      "id": "b8c65007ef960aa0",
+      "name": "pager101-rec0053.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 259,
+    "value": {
+      "id": "b9361da1f197cfa8",
+      "name": "pager101-rec0026.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 260,
+    "value": {
+      "id": "bb4573cba5291388",
+      "name": "zzz.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "3.3.3.3"
+    }
+  },
+  {
+    "index": 261,
+    "value": {
+      "id": "bb882633e5d16478",
+      "name": "pager101-rec0085.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 262,
+    "value": {
+      "id": "bbdc85e534968d2a",
+      "name": "_sip._tcp.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "SRV",
+      "data": "52 62 72 foo.com."
+    }
+  },
+  {
+    "index": 263,
+    "value": {
+      "id": "bca1333a828634dc",
+      "name": "testmx.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "50 bar.com."
+    }
+  },
+  {
+    "index": 264,
+    "value": {
+      "id": "c04753c6530ffb58",
+      "name": "@",
+      "ttl": 300,
+      "type": "MX",
+      "data": "5 bar.com."
+    }
+  },
+  {
+    "index": 265,
+    "value": {
+      "id": "c04753c6530ffb58",
+      "name": "@",
+      "ttl": 300,
+      "type": "MX",
+      "data": "5 foo.com."
+    }
+  },
+  {
+    "index": 266,
+    "value": {
+      "id": "c2627a041122c616",
+      "name": "dyndns-city2.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "91.42.1.2"
+    }
+  },
+  {
+    "index": 267,
+    "value": {
+      "id": "c31de5d39630610d",
+      "name": "b.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "LOC",
+      "data": "52 14 5.000 N 00 08 50.000 E 10.22m 0.00m 0.00m 0.00m"
+    }
+  },
+  {
+    "index": 268,
+    "value": {
+      "id": "c38e8972c274538f",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "20 alt1.aspmx.l.google.com."
+    }
+  },
+  {
+    "index": 269,
+    "value": {
+      "id": "c47561c5f18bd71d",
+      "name": "*.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "3.3.3.3"
+    }
+  },
+  {
+    "index": 270,
+    "value": {
+      "id": "c4b79af6d273406f",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "3.4.5.6"
+    }
+  },
+  {
+    "index": 271,
+    "value": {
+      "id": "c5b17b693299f725",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 272,
+    "value": {
+      "id": "c5deb6c7993796cf",
+      "name": "pager101-rec0063.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 273,
+    "value": {
+      "id": "c6d23d3c01ad62a2",
+      "name": "xn--fiq228c.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 274,
+    "value": {
+      "id": "c87d01fcdc793529",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "MX",
+      "data": "8 dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 275,
+    "value": {
+      "id": "c8b174806c881d9d",
+      "name": "pager101-rec0067.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 276,
+    "value": {
+      "id": "ca2c21a52f8372fb",
+      "name": "pager101-rec0030.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 277,
+    "value": {
+      "id": "cc1a6a04897ffb6c",
+      "name": "foo765.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH\" \"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH\" \"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"
+    }
+  },
+  {
+    "index": 278,
+    "value": {
+      "id": "ccc624e6efa03f2e",
+      "name": "pager101-rec0025.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 279,
+    "value": {
+      "id": "ccf24337ed6b29cd",
+      "name": "bar.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "5.4.5.4"
+    }
+  },
+  {
+    "index": 280,
+    "value": {
+      "id": "ce04041276b5dc0f",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 400,
+      "type": "A",
+      "data": "5.6.7.8"
+    }
+  },
+  {
+    "index": 281,
+    "value": {
+      "id": "ce2887c513021ec6",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "foo.com."
+    }
+  },
+  {
+    "index": 282,
+    "value": {
+      "id": "ce2887c513021ec6",
+      "name": "test.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "foo2.com."
+    }
+  },
+  {
+    "index": 283,
+    "value": {
+      "id": "ce747892db31925e",
+      "name": "pager101-rec0048.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 284,
+    "value": {
+      "id": "cf03aaa1212c24fa",
+      "name": "foosc2.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "wssemi ; colon"
+    }
+  },
+  {
+    "index": 285,
+    "value": {
+      "id": "d08c1e8e049c1cf5",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "google2.com."
+    }
+  },
+  {
+    "index": 286,
+    "value": {
+      "id": "d19b1f0cad64b89b",
+      "name": "dyndns-city1.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "91.42.1.1"
+    }
+  },
+  {
+    "index": 287,
+    "value": {
+      "id": "d33fc1445a22f60d",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "13.13.13.13"
+    }
+  },
+  {
+    "index": 288,
+    "value": {
+      "id": "d3609fcfa15efb03",
+      "name": "pager101-rec0076.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 289,
+    "value": {
+      "id": "d3bc44bc2adf83d8",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "3.4.5.6"
+    }
+  },
+  {
+    "index": 290,
+    "value": {
+      "id": "d45218edd48dee62",
+      "name": "foo510.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE\" \"EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+    }
+  },
+  {
+    "index": 291,
+    "value": {
+      "id": "d4701f08d8460aea",
+      "name": "pager101-rec0050.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 292,
+    "value": {
+      "id": "d49a0e01afa0fc0d",
+      "name": "mail.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "ghs.googlehosted.com."
+    }
+  },
+  {
+    "index": 293,
+    "value": {
+      "id": "d547a0f40beb1247",
+      "name": "another-child.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "DS",
+      "data": "2159 1 4 F50BEFEA333EE2901D72D31A08E1A3CD3F7E943FF4B38CF7C8AD92807F5302F76FB0B419182C0F47FFC71CBCB6EF4BD4"
+    }
+  },
+  {
+    "index": 294,
+    "value": {
+      "id": "d57290c6c552550b",
+      "name": "@",
+      "ttl": 300,
+      "type": "HTTPS",
+      "data": "3 example.com. alpn=\"h2,h3\" port=\"999\" ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\""
+    }
+  },
+  {
+    "index": 295,
+    "value": {
+      "id": "d57290c6c552550b",
+      "name": "@",
+      "ttl": 300,
+      "type": "HTTPS",
+      "data": "3 example.com. alpn=\"h2,h3\" port=\"999\""
+    }
+  },
+  {
+    "index": 296,
+    "value": {
+      "id": "d57290c6c552550b",
+      "name": "@",
+      "ttl": 300,
+      "type": "HTTPS",
+      "data": "3 example.com. alpn=\"h2\" port=\"80\" ech=\"AD7+DQA6AQAgACADHy2i8ev7pmx/hbZ2g5qElCh8T6z+3QvtWJKubSG/WgAEAAEAAQALZXhhbXBsZS5jb20AAA==\""
+    }
+  },
+  {
+    "index": 297,
+    "value": {
+      "id": "d57290c6c552550b",
+      "name": "@",
+      "ttl": 300,
+      "type": "HTTPS",
+      "data": "3 example.com. alpn=\"h2\" port=\"80\" ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\""
+    }
+  },
+  {
+    "index": 298,
+    "value": {
+      "id": "d57290c6c552550b",
+      "name": "@",
+      "ttl": 300,
+      "type": "HTTPS",
+      "data": "3 yetanother.com. alpn=\"h2\" port=\"80\" ech=\"AD7+DQA6AgAgACAxigyvxSoTHMHe6By4iAKdfvdD6FVcR+3k9v4iuua3RwAEAAEAAQALZXhhbXBsZS5uZXQAAA==\""
+    }
+  },
+  {
+    "index": 299,
+    "value": {
+      "id": "d6387c2aa9b87011",
+      "name": "pager101-rec0011.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 300,
+    "value": {
+      "id": "d77981b0bb12ba11",
+      "name": "4.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "PTR",
+      "data": "bar.com."
+    }
+  },
+  {
+    "index": 301,
+    "value": {
+      "id": "d77981b0bb12ba11",
+      "name": "4.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "PTR",
+      "data": "foo.com."
+    }
+  },
+  {
+    "index": 302,
+    "value": {
+      "id": "d79b073a784f6bec",
+      "name": "pager101-rec0071.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 303,
+    "value": {
+      "id": "d90cb3930b93a85b",
+      "name": "pager101-rec0010.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 304,
+    "value": {
+      "id": "d96e3c0ee0193afe",
+      "name": "pager101-rec0027.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 305,
+    "value": {
+      "id": "dc6ab37f15e26384",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "5.4.5.4"
+    }
+  },
+  {
+    "index": 306,
+    "value": {
+      "id": "dd5a7a65bf14aa53",
+      "name": "@",
+      "ttl": 1000,
+      "type": "A",
+      "data": "8.8.8.8"
+    }
+  },
+  {
+    "index": 307,
+    "value": {
+      "id": "dd5a7a65bf14aa53",
+      "name": "@",
+      "ttl": 500,
+      "type": "A",
+      "data": "8.8.8.8"
+    }
+  },
+  {
+    "index": 308,
+    "value": {
+      "id": "dd5a7a65bf14aa53",
+      "name": "@",
+      "ttl": 666,
+      "type": "A",
+      "data": "8.8.8.8"
+    }
+  },
+  {
+    "index": 309,
+    "value": {
+      "id": "dd65e96461e92d1e",
+      "name": "pager101-rec0092.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 310,
+    "value": {
+      "id": "dd7c7bde5f3d9d07",
+      "name": "zzz.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "AAAA",
+      "data": "2003:dd:d7ff::fe71:cccc"
+    }
+  },
+  {
+    "index": 311,
+    "value": {
+      "id": "de92cc22f72b2c88",
+      "name": "testa.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.1.1.1"
+    }
+  },
+  {
+    "index": 312,
+    "value": {
+      "id": "de92cc22f72b2c88",
+      "name": "testa.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "3.3.3.3"
+    }
+  },
+  {
+    "index": 313,
+    "value": {
+      "id": "df9960251296b322",
+      "name": "pager101-rec0095.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 314,
+    "value": {
+      "id": "e00725b15107f20a",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "AAAA",
+      "data": "2003:dd:d7ff::fe71:aaaa"
+    }
+  },
+  {
+    "index": 315,
+    "value": {
+      "id": "e031e483379acd6b",
+      "name": "@",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.2.2.2"
+    }
+  },
+  {
+    "index": 316,
+    "value": {
+      "id": "e0822c0b62a9430d",
+      "name": "pager101-rec0020.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 317,
+    "value": {
+      "id": "e2176d2c54ac22a2",
+      "name": "pager101-rec0087.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 318,
+    "value": {
+      "id": "e2ac740d846cc3e8",
+      "name": "pager101-rec0009.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 319,
+    "value": {
+      "id": "e351d270e911dd56",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.1.1.1"
+    }
+  },
+  {
+    "index": 320,
+    "value": {
+      "id": "e4450f9b39c46388",
+      "name": "pager101-rec0016.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 321,
+    "value": {
+      "id": "e45ce715bfe6a755",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "dnscontroltest-dnskitchen.com."
+    }
+  },
+  {
+    "index": 322,
+    "value": {
+      "id": "e5ac2e7439b5afef",
+      "name": "pager101-rec0028.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 323,
+    "value": {
+      "id": "e6298f3e231986d6",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.1.1.1"
+    }
+  },
+  {
+    "index": 324,
+    "value": {
+      "id": "e8bb55c546d336f2",
+      "name": "pager101-rec0078.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 325,
+    "value": {
+      "id": "eb7200a4447a7f17",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 326,
+    "value": {
+      "id": "ef884953820b5e92",
+      "name": "pager101-rec0060.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 327,
+    "value": {
+      "id": "f0084d1d1d0fa1b4",
+      "name": "pager101-rec0057.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 328,
+    "value": {
+      "id": "f278ad05d8b1a53a",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "v=spf1 ip4:99.99.99.99 -all"
+    }
+  },
+  {
+    "index": 329,
+    "value": {
+      "id": "f34f80059d46adf1",
+      "name": "pager101-rec0093.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 330,
+    "value": {
+      "id": "f6a5bd4f9940c96e",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 331,
+    "value": {
+      "id": "f6eae67ad7135848",
+      "name": "pager101-rec0052.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 332,
+    "value": {
+      "id": "f74dcc8fe070740b",
+      "name": "www.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 333,
+    "value": {
+      "id": "f7b1c02731a990b4",
+      "name": "pager101-rec0069.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 334,
+    "value": {
+      "id": "f7c4765bb7843d21",
+      "name": "foosc1.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "semi;colon"
+    }
+  },
+  {
+    "index": 335,
+    "value": {
+      "id": "f86ad2573907ed0b",
+      "name": "pager101-rec0097.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 336,
+    "value": {
+      "id": "f8b172e2f21f5e68",
+      "name": "@",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.2.2.2"
+    }
+  },
+  {
+    "index": 337,
+    "value": {
+      "id": "f8b172e2f21f5e68",
+      "name": "@",
+      "ttl": 300,
+      "type": "A",
+      "data": "4.4.4.4"
+    }
+  },
+  {
+    "index": 338,
+    "value": {
+      "id": "fa6367e28efc1362",
+      "name": "pager101-rec0055.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 339,
+    "value": {
+      "id": "faf6bd296acdedb1",
+      "name": "bar.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "CNAME",
+      "data": "redact2.acm-validations.aws."
+    }
+  },
+  {
+    "index": 340,
+    "value": {
+      "id": "fb0ceae8639f6d81",
+      "name": "@",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 341,
+    "value": {
+      "id": "fd546c7700417481",
+      "name": "@",
+      "ttl": 300,
+      "type": "ALIAS",
+      "data": "foo.com."
+    }
+  },
+  {
+    "index": 342,
+    "value": {
+      "id": "fd546c7700417481",
+      "name": "@",
+      "ttl": 300,
+      "type": "ALIAS",
+      "data": "foo2.com."
+    }
+  },
+  {
+    "index": 343,
+    "value": {
+      "id": "fdb80d86d21d8fbd",
+      "name": "pager101-rec0098.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 344,
+    "value": {
+      "id": "fdf88ab6f33e4bb5",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "2.3.4.5"
+    }
+  },
+  {
+    "index": 345,
+    "value": {
+      "id": "fe052a3bfa8ef638",
+      "name": "pager101-rec0056.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "1.2.3.4"
+    }
+  },
+  {
+    "index": 346,
+    "value": {
+      "id": "fe626eac8da99e9e",
+      "name": "foo.dnscontroltest-dnskitchen.com.",
+      "ttl": 300,
+      "type": "A",
+      "data": "14.14.14.14"
+    }
+  },
+  {
+    "index": 347,
+    "value": {
+      "id": "ff3da6bd665f23c6",
+      "name": "@",
+      "ttl": 300,
+      "type": "TXT",
+      "data": "simple"
+    }
+  }
+]

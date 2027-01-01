@@ -10,12 +10,11 @@ import (
 
 func TestBuilderFORSALE(t *testing.T) {
 	tests := []struct {
-		name          string
-		zone          string
-		subdomain     string
-		wantSubDomain string
-		args          []any
-		want          []string
+		name      string
+		zone      string
+		subdomain string
+		args      []any
+		want      []string
 	}{
 		{
 			name: "no options",
@@ -80,20 +79,18 @@ func TestBuilderFORSALE(t *testing.T) {
 			want: []string{`_for-sale.exco 300 IN TXT "v=FORSALE1;furi=https://example.com/buy"`},
 		},
 		{
-			name:          "D_EXTEND",
-			zone:          "example.com",
-			subdomain:     "SUB",
-			wantSubDomain: "sub",
-			args:          []any{"@", map[string]any{"fval": "EUR999"}},
-			want:          []string{`_for-sale.sub 300 IN TXT "v=FORSALE1;fval=EUR999"`},
+			name:      "D_EXTEND",
+			zone:      "example.com",
+			subdomain: "sub",
+			args:      []any{"@", map[string]any{"fval": "EUR999"}},
+			want:      []string{`_for-sale.sub 300 IN TXT "v=FORSALE1;fval=EUR999"`},
 		},
 		{
-			name:          "D_EXTEND, below a label",
-			zone:          "example.com",
-			subdomain:     "sub",
-			wantSubDomain: "sub",
-			args:          []any{"www", map[string]any{"fval": "EUR999"}},
-			want:          []string{`_for-sale.www.sub 300 IN TXT "v=FORSALE1;fval=EUR999"`},
+			name:      "D_EXTEND, below a label",
+			zone:      "example.com",
+			subdomain: "sub",
+			args:      []any{"www", map[string]any{"fval": "EUR999"}},
+			want:      []string{`_for-sale.www.sub 300 IN TXT "v=FORSALE1;fval=EUR999"`},
 		},
 		{
 			// 255 octets in total: the longest value that fits in one
@@ -122,9 +119,6 @@ func TestBuilderFORSALE(t *testing.T) {
 			for i := range got {
 				if got[i] != tt.want[i] {
 					t.Errorf("record %d = %q, want %q", i, got[i], tt.want[i])
-				}
-				if records[i].SubDomain != tt.wantSubDomain {
-					t.Errorf("record %d SubDomain = %q, want %q", i, records[i].SubDomain, tt.wantSubDomain)
 				}
 				// Section 2.4: one character-string per record.
 				if n := len(records[i].GetTargetTXTSegmented()); n != 1 {

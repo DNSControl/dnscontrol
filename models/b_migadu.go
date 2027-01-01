@@ -111,18 +111,7 @@ func BuilderMigadu(dc *DomainConfig, ttl uint32, args []any, subdomain string) (
 		return nil, err
 	}
 
-	// The D_EXTEND() subdomain arrives as written in dnsconfig.js, not in IDNA
-	// form. The records use the converted value, as non-builder records do.
-	subdomainASCII := subdomain
-	if subdomainASCII != "" {
-		subdomainASCII, err = idna.ToASCII(subdomainASCII)
-		if err != nil {
-			return nil, fmt.Errorf("%sthe D_EXTEND() subdomain %q is not a valid IDNA name: %w", errPrefix, subdomain, err)
-		}
-		subdomainASCII = strings.ToLower(subdomainASCII)
-	}
-
-	label, err := dc.LabelFromDnsconfigjs(opts.label, subdomainASCII)
+	label, err := dc.LabelFromDnsconfigjs(opts.label, subdomain)
 	if err != nil {
 		return nil, fmt.Errorf("%s%w", errPrefix, err)
 	}
@@ -149,7 +138,6 @@ func BuilderMigadu(dc *DomainConfig, ttl uint32, args []any, subdomain string) (
 		if err != nil {
 			return fmt.Errorf("%scannot create the %s record at %q: %w", errPrefix, dnsutilv2.TypeToString(typeNum), recLabel, err)
 		}
-		rec.SubDomain = subdomainASCII
 		records = append(records, rec)
 		return nil
 	}

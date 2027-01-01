@@ -12,7 +12,8 @@ import (
 
 // ImportRawRecords iterates over the dc.RawRecords from each domain,
 // converting each to a RecordConfig and deleting the raw version (to save
-// memory). This is how records get from dnsconfig.js to dc.Records.
+// memory). This is how records get from dnsconfig.js to dc.Records, or to
+// dc.EnsureAbsent if they are tagged with ENSURE_ABSENT_REC().
 func (config *DNSConfig) ImportRawRecords() error {
 	// subdomainToASCII converts a D_EXTEND() subdomain to its IDNA (punycode)
 	// form. idna.ToASCII is comparatively expensive and every record in a
@@ -48,16 +49,27 @@ func (config *DNSConfig) ImportRawRecords() error {
 
 			// NB(tlim): We check if something is a builder first because LOC could be a builder or a dnsrdatav2.
 			if IsBuilder(typeName) {
-				records, err := dc.runBuilder(typeName, ttl, rawRec.Args, rawRec.SubDomain)
+				// Builders get the D_EXTEND() subdomain in IDNA form, as
+				// non-builder records do.
+				subdomain, err := subdomainToASCII(rawRec.SubDomain)
+				if err != nil {
+					return fmt.Errorf("subdomain error at %s [%s(%s)]: %w", filePos, typeName, txtutil.ZoneifyManyAny(rawRec.Args), err)
+				}
+				records, err := dc.runBuilder(typeName, ttl, rawRec.Args, subdomain)
 				if err != nil {
 					return err
 				}
-				// Annotate the .FilePos on all generated records.
+				// Annotate the .FilePos and .SubDomain on all generated records.
+				// Types that D_EXTEND() does not relabel get no .SubDomain, as
+				// in the non-builder path below.
 				for _, record := range records {
 					record.FilePos = filePos
+					if !subdomainExcludedTypes[record.Type] {
+						record.SubDomain = subdomain
+					}
 				}
 				// Generation complete!  Append the results.
-				dc.Records = append(dc.Records, records...)
+				dc.addImportedRecords(rawRec, records...)
 			} else {
 				typeNum, err := dnsutilv2.StringToType(typeName)
 				if err != nil {
@@ -115,7 +127,7 @@ func (config *DNSConfig) ImportRawRecords() error {
 				}
 
 				// Conversion complete!  Append it.
-				dc.AddRecordConfig(rec)
+				dc.addImportedRecords(rawRec, rec)
 			}
 
 			// We're never going to see this rawRec again. Free its Args.
@@ -128,4 +140,15 @@ func (config *DNSConfig) ImportRawRecords() error {
 	}
 
 	return nil
+}
+
+// addImportedRecords appends the records generated from rawRec to the list they
+// belong to. Records tagged with ENSURE_ABSENT_REC() must not be in dc.Records,
+// because everything in that list is created at the provider.
+func (dc *DomainConfig) addImportedRecords(rawRec RawRecordConfig, recs ...*RecordConfig) {
+	if rawRec.EnsureAbsent {
+		dc.EnsureAbsent = append(dc.EnsureAbsent, recs...)
+		return
+	}
+	dc.Records = append(dc.Records, recs...)
 }

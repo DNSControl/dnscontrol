@@ -95,6 +95,7 @@ func newRC(t *testing.T, dc *models.DomainConfig, label, rtype, content string) 
 	if err != nil {
 		t.Fatal(err)
 	}
+	rc.Original = &api.Record{Name: rc.GetLabelFQDN() + ".", Type: rtype, Content: content, TTL: 300}
 	return rc
 }
 
@@ -218,6 +219,30 @@ func TestGetZoneRecordsCorrectionsKeepsDependencyOrder(t *testing.T) {
 		{"POST", "/zones/5/records/create_many", []string{"new.example.com. A 2.2.2.2 300"}},
 		{"PATCH", "/zones/5/records", []string{"x.example.com. CNAME new.example.com. 300"}},
 		{"POST", "/zones/5/records/delete_many", []string{"old.example.com. A 1.1.1.1 300"}},
+	}
+	if got := fake.recorded(); !sameCalls(got, want) {
+		t.Errorf("requests mismatch\n got: %+v\nwant: %+v", got, want)
+	}
+}
+
+// LuaDNS only deletes exact matches, so a delete must name the content as it
+// is stored. The HTTPS parameters are out of order here.
+func TestGetZoneRecordsCorrectionsDeletesStoredContent(t *testing.T) {
+	l, fake := newFakeProvider(t, nil)
+	dc, err := models.NewDomainConfig("example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	existing := models.Records{newRC(t, dc, "www", "HTTPS", "1 . ipv4hint=192.0.2.1 alpn=h3,h2")}
+
+	corrections, _, err := l.GetZoneRecordsCorrections(dc, existing)
+	if err != nil {
+		t.Fatal(err)
+	}
+	runAll(t, corrections)
+
+	want := []recordedCall{
+		{"POST", "/zones/5/records/delete_many", []string{"www.example.com. HTTPS 1 . ipv4hint=192.0.2.1 alpn=h3,h2 300"}},
 	}
 	if got := fake.recorded(); !sameCalls(got, want) {
 		t.Errorf("requests mismatch\n got: %+v\nwant: %+v", got, want)

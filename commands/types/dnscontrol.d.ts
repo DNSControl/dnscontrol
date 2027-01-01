@@ -1424,6 +1424,49 @@ declare function DefaultTTL(ttl: Duration): DomainModifier;
 declare function DnsProvider(name: string, nsCount?: number): DomainModifier;
 
 /**
+ * WARNING: This feature is NOT READY FOR PRODUCTION and should be used
+ * only with adult supervision. It probably doesn't work at all with some DNS
+ * providers. Please file bugs or comments.
+ *
+ * `ENSURE_ABSENT_REC()` marks a record that must not exist. DNSControl does not
+ * create the record, and deletes it if it is in the zone. This works even when the
+ * domain uses [`NO_PURGE`](../domain-modifiers/NO_PURGE.md).
+ *
+ * Use it to delete a record from a domain that has `NO_PURGE`. In such a domain,
+ * removing a line from `dnsconfig.js` does not delete the record.
+ *
+ * In this example the zone has three A records for `pool`: 192.0.2.1, 192.0.2.2
+ * and 192.0.2.3. DNSControl deletes 192.0.2.2 and leaves the other two alone.
+ *
+ * ```javascript
+ * D("example.com", REGISTRAR("my_registrar"), SERVICE("my_dns_provider"), NO_PURGE,
+ *     A("pool", "192.0.2.2", ENSURE_ABSENT_REC()),
+ * );
+ * ```
+ *
+ * A record is deleted only if its label, type and target all match. The target is
+ * all of the record's data, so for an [`MX`](../domain-modifiers/MX.md) record the
+ * preference must match too. The TTL is not compared.
+ *
+ * Without `NO_PURGE`, DNSControl already deletes every record that is not in
+ * `dnsconfig.js`. A line with `ENSURE_ABSENT_REC()` then has the same effect as no
+ * line at all.
+ *
+ * Some things to keep in mind:
+ *
+ * * [`IGNORE`](../domain-modifiers/IGNORE.md) wins. A record that matches an
+ *   `IGNORE` pattern is never deleted.
+ * * With `NO_PURGE`, DNSControl manages every label and type that appears in
+ *   `dnsconfig.js`. If the file also has `A("pool", "192.0.2.4")`, the records for
+ *   `pool` become exactly 192.0.2.4, so 192.0.2.1 and 192.0.2.3 are deleted too.
+ * * If the same record is also listed without `ENSURE_ABSENT_REC()`, the record is
+ *   kept.
+ *
+ * @see https://docs.dnscontrol.org/language-reference/record-modifiers/ensure_absent_rec
+ */
+declare function ENSURE_ABSENT_REC(): RecordModifier;
+
+/**
  * `FORSALE_BUILDER` creates the `_for-sale` [`TXT`](TXT.md) records of
  * [RFC 10023](https://www.rfc-editor.org/rfc/rfc10023), which signal that a
  * registered domain name is available for purchase.
@@ -3388,7 +3431,7 @@ declare function NAPTR(subdomain: string, order: number, preference: number, ter
  * );
  * ```
  *
- * The main caveat of `NO_PURGE` is that intentionally deleting records becomes more difficult. Suppose a `NO_PURGE` zone has an record such as A("ken", "1.2.3.4"). Removing the record from `dnsconfig.js` will not delete "ken" from the domain. DNSControl has no way of knowing the record was deleted from the file The DNS record must be removed manually. Users of `NO_PURGE` are prone to finding themselves with an accumulation of orphaned DNS records. That's easy to fix for a small zone but can be a big mess for large zones.
+ * The main caveat of `NO_PURGE` is that intentionally deleting records becomes more difficult. Suppose a `NO_PURGE` zone has an record such as A("ken", "1.2.3.4"). Removing the record from `dnsconfig.js` will not delete "ken" from the domain. DNSControl has no way of knowing the record was deleted from the file. To delete it, keep the line and add [`ENSURE_ABSENT_REC()`](../record-modifiers/ENSURE_ABSENT_REC.md): `A("ken", "1.2.3.4", ENSURE_ABSENT_REC())`. Otherwise the DNS record must be removed manually. Users of `NO_PURGE` are prone to finding themselves with an accumulation of orphaned DNS records. That's easy to fix for a small zone but can be a big mess for large zones.
  *
  * ## Support
  *
@@ -3400,6 +3443,7 @@ declare function NAPTR(subdomain: string, order: number, preference: number, ter
  *
  * * [`PURGE`](PURGE.md) is the default, thus this command is a no-op
  * * [`IGNORE`](IGNORE.md) is similar to `NO_PURGE` but is more selective
+ * * [`ENSURE_ABSENT_REC`](../record-modifiers/ENSURE_ABSENT_REC.md) deletes a specific record despite `NO_PURGE`
  *
  * @see https://docs.dnscontrol.org/language-reference/domain-modifiers/no_purge
  */
@@ -4291,13 +4335,15 @@ declare function SOA(name: string, ns: string, mbox: string, refresh: number, re
  *
  * * `label:` The label of the first TXT record. (Optional. Default: `"@"`)
  * * `overflow:` If set, SPF strings longer than 255 chars will be split into multiple TXT records. The value of this setting determines the template for what the additional labels will be named. If not set, no splitting will occur and DNSControl may generate TXT strings that are too long.
- * * `overhead1:` "Overhead for the 1st TXT record".  When calculating the max length of each TXT record, reduce the maximum for the first TXT record in the chain by this amount.
+ * * `overhead1:` "Overhead for the 1st TXT record".  When calculating the max length of each TXT record, reduce the maximum for the first TXT record in the chain by this amount. A number, or a string of digits.
  * * `raw:` The label of the unaltered SPF settings. Setting to an empty string `''` will disable this. (Optional. Default: `"_rawspf"`)
  * * `ttl:` This allows setting a specific TTL on this SPF record. (Optional. Default: using default record TTL)
- * * `txtMaxSize` The maximum size for each TXT record. Values over 255 will result in [multiple strings][multi-string]. General recommendation is to [not go higher than 450][record-size] so that DNS responses will still fit in a UDP packet. (Optional. Default: `"255"`)
+ * * `txtMaxSize` The maximum size for each TXT record. Values over 255 will result in [multiple strings][multi-string]. General recommendation is to [not go higher than 450][record-size] so that DNS responses will still fit in a UDP packet. A number, or a string of digits. (Optional. Default: `255`)
  * * `parts:` The individual parts of the SPF settings.
  * * `flatten:` Which includes should be inlined. For safety purposes the flattening is done on an opt-in basis. If `"*"` is listed, all includes will be flattened... this might create more problems than is solves due to length limitations.
  * * `keepIgnoredRedirects:` Inlining an include can move its `redirect=` modifier into a record that has an `all` mechanism, where [RFC 7208 Section 6.1](https://tools.ietf.org/html/rfc7208#section-6.1) requires it to be ignored. Such modifiers are removed. Set this to `true` to keep them. (Optional. Default: `false`)
+ *
+ * Any other option is an error.
  *
  * [multi-string]: https://tools.ietf.org/html/rfc4408#section-3.1.3
  * [record-size]: https://tools.ietf.org/html/rfc4408#section-3.1.4
@@ -4424,7 +4470,7 @@ declare function SOA(name: string, ns: string, mbox: string, refresh: number, re
  *
  * @see https://docs.dnscontrol.org/language-reference/domain-modifiers/spf_builder
  */
-declare function SPF_BUILDER(opts: { label?: string; overflow?: string; overhead1?: string; raw?: string; ttl?: Duration; txtMaxSize?: number; parts: string[]; flatten?: string[]; keepIgnoredRedirects?: boolean }): DomainModifier;
+declare function SPF_BUILDER(opts: { label?: string; overflow?: string; overhead1?: string | number; raw?: string; ttl?: Duration; txtMaxSize?: number | string; parts: string[]; flatten?: string[]; keepIgnoredRedirects?: boolean }): DomainModifier;
 
 /**
  * `SRV` adds a [Service locator record](https://www.rfc-editor.org/rfc/rfc2782) to a domain. The name should be the relative label for the record.

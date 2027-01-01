@@ -74,7 +74,7 @@ func (p *netcupv2Provider) fetchAllZones() (map[string]*apiDomain, error) {
 	zones := make(map[string]*apiDomain, len(domains))
 	for i := range domains {
 		d := domains[i]
-		if !d.IsDnsManaged {
+		if !d.IsDNSManaged {
 			continue
 		}
 		name := strings.ToLower(strings.TrimSuffix(d.FQDN, "."))

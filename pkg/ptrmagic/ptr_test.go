@@ -25,6 +25,10 @@ func TestPtrMagic(t *testing.T) {
 		{"1.2.3", "4.in-addr.arpa", "1.2.3", false},
 		{"1.2.3.4", "in-addr.arpa", "1.2.3.4", false}, // Not supported, but it works.
 
+		// A zone for a single address (REV("1.2.3.4/32")): the record is at the apex.
+		{"1.2.3.4", "4.3.2.1.in-addr.arpa", "@", false},
+		{"1.2.3.5", "4.3.2.1.in-addr.arpa", "", true},
+
 		// Magic IPv6:
 		{"1", "0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa", "1", false},
 		{"1.0", "0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa", "1.0", false},
@@ -40,6 +44,10 @@ func TestPtrMagic(t *testing.T) {
 		{"1.0.0.0.0.0.0.0.0.0.0.0", "0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa", "1.0.0.0.0.0.0.0.0.0.0.0", false},
 		{"1.0.0.0.0.0.0.0.0.0.0.0.0", "0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa", "1.0.0.0.0.0.0.0.0.0.0.0.0", false},
 		{"1.0.0.0.0.0.0.0.0.0.0.0.0.0", "0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa", "1.0.0.0.0.0.0.0.0.0.0.0.0.0", false},
+
+		// A zone for a single address (REV("2001:db8::1/128")): the record is at the apex.
+		{"2001:db8::1", "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa", "@", false},
+		{"2001:db8::2", "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa", "", true},
 
 		// RFC2317 (Classless)
 		// 172.20.18.160/27 is .160 - .191:
@@ -90,7 +98,7 @@ func TestPtrMagic(t *testing.T) {
 	}
 	for _, tst := range tests {
 		t.Run(fmt.Sprintf("%s %s", tst.name, tst.domain), func(t *testing.T) {
-			o, errs := PtrNameMagic(tst.name, tst.domain)
+			o, errs := Label(tst.name, tst.domain)
 			if errs != nil && !tst.fail {
 				t.Errorf("Got error but expected none (%v)", errs)
 			} else if errs == nil && tst.fail {

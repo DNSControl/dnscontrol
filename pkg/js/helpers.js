@@ -1578,66 +1578,19 @@ function LOC_builder_push(value, dms) {
 // label: The DNS label for the primary SPF record. (default: '@')
 // raw: Where (which label) to store an unaltered version of the SPF settings.
 // ttl: The time for TTL, integer or string. (default: not defined, using DefaultTTL)
-// split: The template for additional records to be created (default: '_spf%d')
+// overflow: The template for additional records to be created, such as '_spf%d'. (default: no splitting)
 // flatten: A list of domains to be flattened.
 // overhead1: Amout of "buffer room" to reserve on the first item in the spf chain.
 // txtMaxSize: The maximum size for each TXT string. Values over 255 will result in multiple strings (default: '255')
 // keepIgnoredRedirects: Keep redirect= modifiers that flattening moved into a record with an "all" mechanism, which RFC 7208 requires to be ignored. (default: false)
+// The builder itself is models.BuilderSPF.
+var spfRecord = rawrecordBuilder("SPF_BUILDER", false, builderOptions);
 
-function SPF_BUILDER(value) {
-    if (!value.parts || value.parts.length < 2) {
-        throw "SPF_BUILDER requires at least 2 elements";
-    }
-    if (!value.label) {
-        value.label = "@";
-    }
-    if (!value.raw && value.raw !== "") {
-        value.raw = "_rawspf";
-    }
-
-    r = []; // The list of records to return.
-    p = {}; // The metaparameters to set on the main TXT record.
-    rawspf = value.parts.join(" "); // The unaltered SPF settings.
-
-    // If flattening is requested, generate a TXT record with the raw SPF settings.
-    if (value.flatten && value.flatten.length > 0) {
-        p.flatten = value.flatten.join(",");
-        // Only add the raw spf record if it isn't an empty string
-        if (value.raw !== "") {
-            rp = {};
-            if (value.ttl) {
-                r.push(TXT(value.raw, rawspf, rp, TTL(value.ttl)));
-            } else {
-                r.push(TXT(value.raw, rawspf, rp));
-            }
-        }
-    }
-
-    // If overflow is specified, enable splitting.
-    if (value.overflow) {
-        p.split = value.overflow;
-    }
-
-    if (value.overhead1) {
-        p.overhead1 = value.overhead1;
-    }
-
-    if (value.txtMaxSize) {
-        p.txtMaxSize = value.txtMaxSize;
-    }
-
-    if (value.keepIgnoredRedirects) {
-        p.keepIgnoredRedirects = "true";
-    }
-
-    // Generate a TXT record with the metaparameters.
-    if (value.ttl) {
-        r.push(TXT(value.label, rawspf, p, TTL(value.ttl)));
-    } else {
-        r.push(TXT(value.label, rawspf, p));
-    }
-
-    return r;
+// SPF_BUILDER used to return an array of records, so calls of the form
+// SPF_BUILDER(...).concat([...]) may exist. processDargs() flattens arrays, so
+// returning the modifier in one keeps those calls working.
+function SPF_BUILDER() {
+    return [spfRecord.apply(null, arguments)];
 }
 
 // CAA_BUILDER takes an object:
@@ -1675,19 +1628,12 @@ function CAA_BUILDER(value) {
         }
     }
 
+    // An empty list is the same as leaving the option out.
     if (
-        (!value.issue &&
-            !value.issuewild &&
-            !value.issuevmc &&
-            !value.issuemail) ||
-        (value.issue &&
-            value.issue.length == 0 &&
-            value.issuewild &&
-            value.issuewild.length == 0 &&
-            value.issuevmc &&
-            value.issuevmc.length == 0 &&
-            value.issuemail &&
-            value.issuemail.length == 0)
+        _isEmpty(value.issue) &&
+        _isEmpty(value.issuewild) &&
+        _isEmpty(value.issuevmc) &&
+        _isEmpty(value.issuemail)
     ) {
         throw "CAA_BUILDER requires at least one entry at issue, issuewild, issuevmc or issuemail";
     }
@@ -2086,7 +2032,7 @@ function DMARC_BUILDER(value) {
     // Percentage
     if (value.percent !== undefined && value.percent !== null) {
         record.push("pct=" + value.percent);
-        console.log("WARNING: DMARC pct tag depracated.");
+        console.log("WARNING: DMARC pct tag depreciated.");
     }
 
     // Aggregate reports
@@ -2124,7 +2070,7 @@ function DMARC_BUILDER(value) {
     // Failure report format
     if (value.ruf && value.failureFormat) {
         record.push("rf=" + value.failureFormat);
-        console.log("WARNING: DMARC rf tag depracated.");
+        console.log("WARNING: DMARC rf tag depreciated.");
     }
 
     // Report interval
@@ -2134,7 +2080,7 @@ function DMARC_BUILDER(value) {
         }
 
         record.push("ri=" + value.reportInterval);
-        console.log("WARNING: DMARC ri tag depracated.");
+        console.log("WARNING: DMARC ri tag depreciated.");
     }
 
     // Public Suffix Domain
@@ -2167,7 +2113,8 @@ function DMARC_BUILDER(value) {
 }
 
 // builderOptions is the rawrecordBuilder() optionalsFn for Go builders that
-// take an options object: M365_BUILDER, FORSALE_BUILDER and MIGADU_BUILDER.
+// take an options object: M365_BUILDER, FORSALE_BUILDER, MIGADU_BUILDER and
+// SPF_BUILDER.
 //
 // It moves that object out of the metadata list and into the argument list.
 // Builders receive record.args only (see models.ImportRawRecords), so an

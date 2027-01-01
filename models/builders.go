@@ -3,6 +3,14 @@ package models
 import "fmt"
 
 // RecordBuilderFn is a function that generates RecordConfigs for a builder type.
+// RecordBuilderFn is the Go implementation of a builder: a function in
+// dnsconfig.js that generates zero or more records.
+//
+// subdomain is the D_EXTEND() subdomain the builder was used under, or "" if
+// none. It is in IDNA form (punycode, lower case), ready to pass to
+// LabelFromDnsconfigjs(). ImportRawRecords() sets .FilePos on every record the
+// builder returns, and .SubDomain on those whose type D_EXTEND() relabels, so
+// the builder need not.
 type RecordBuilderFn func(dc *DomainConfig, ttl uint32, args []any, subdomain string) (Records, error)
 
 var mapBuilderNameToFn = make(map[string]RecordBuilderFn)

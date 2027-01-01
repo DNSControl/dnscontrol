@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	dnsv2 "codeberg.org/miekg/dns"
-	"github.com/DNSControl/dnscontrol/v5/pkg/nameutil"
 	"github.com/qdm12/reprint"
 )
 
@@ -153,41 +152,30 @@ func (rc *RecordConfig) Copy() (*RecordConfig, error) {
 	return newR, err
 }
 
-// SetLabel sets the .Name/.NameFQDN fields given a short name and origin.
-// origin must not have a trailing dot: The entire code base maintains dc.Name
-// without the trailig dot. Finding a dot here means something is very wrong.
+// Relabel moves an existing record to a new label, possibly in a new zone.
+// It sets the .Name/.NameFQDN/.NameUnicode/.NameFQDNUnicode fields given a
+// short name and origin.
 //
-// short must not have a training dot: That would mean you have a FQDN, and
-// shouldn't be using SetLabel().  Maybe SetLabelFromFQDN()?
-// Deprecated: NewRecordConfig and NewRecordConfigParse remove the need for this.
-func (rc *RecordConfig) SetLabel(short, origin string) {
+// Its only caller outside of tests is IMPORT_TRANSFORM
+// (pkg/normalize/apply_import_transform.go), which copies records into
+// another zone. New code should not use it: create the record with the
+// right label from the start, using NewRecordConfig or NewRecordConfigParse.
+// That includes test fixtures.
+//
+// origin must not have a trailing dot: The entire code base maintains dc.Name
+// without the trailing dot. Finding a dot here means something is very wrong.
+//
+// short must not have a trailing dot: That would mean you have a FQDN, and
+// shouldn't be using Relabel().
+func (rc *RecordConfig) Relabel(short, origin string) error {
 	// Assertions that make sure the function is being used correctly:
 	if strings.HasSuffix(origin, ".") {
 		panic(fmt.Errorf("origin (%s) is not supposed to end with a dot", origin))
 	}
 	if strings.HasSuffix(short, ".") {
-		if strings.HasSuffix(short, origin+".") {
-			fmt.Printf("DEBUG: ******** SetLabel on FQDNdot: %q origin=%q\n", short, origin)
-
-		}
-		if short != "**current-domain**" {
-			panic(fmt.Errorf("short (%s) is not supposed to end with a dot", short))
-		}
+		panic(fmt.Errorf("short (%s) is not supposed to end with a dot", short))
 	}
-
-	// TODO(tlim): We should add more validation here or in a separate validation
-	// module.  We might want to check things like (\w+\.)+
-
-	short = strings.ToLower(short)
-	origin = strings.ToLower(origin)
-	if short == "" || short == "@" {
-		rc.Name = "@"
-		rc.NameFQDN = origin
-	} else {
-		rc.Name = short
-		rc.NameFQDN = nameutil.ToFqdnNoDot(short, origin)
-	}
-	// TODO(tlim): This also needs to make .NameUnicode / .NameFQDNUnicode
+	return rc.setLabelNames(origin, short)
 }
 
 // GetLabel returns the shortname of the label associated with this RecordConfig.

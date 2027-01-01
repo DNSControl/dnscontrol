@@ -2,11 +2,14 @@ package models
 
 import (
 	"bytes"
+	"cmp"
 	"fmt"
+	"slices"
 	"strings"
 
 	dnsv2 "codeberg.org/miekg/dns"
 	svcbv2 "codeberg.org/miekg/dns/svcb"
+	"codeberg.org/miekg/dns/svcb/svcbutil"
 )
 
 // stringToSvcbv2Values converts a string to a SVCB value list.
@@ -18,13 +21,13 @@ func stringToSvcbv2Values(origin string, contents string) ([]svcbv2.Pair, error)
 
 	for _, field := range fields {
 		key, v, found := strings.Cut(field, "=")
-		knum := svcbv2.StringToKey(key)
+		knum := svcbutil.StringToKey(key)
 		if !found && !svcbKeyWithoutValue(knum) {
 			return nil, fmt.Errorf("invalid svcb.Pair: %q", field)
 		}
 
 		// Make the pair.
-		pairFn := svcbv2.KeyToPair(knum)
+		pairFn := svcbutil.KeyToPair(knum)
 		pair := pairFn()
 
 		// Strip the value of any quotes:
@@ -48,6 +51,33 @@ func svcbKeyWithoutValue(key uint16) bool {
 	return key == svcbv2.KeyNoDefaultALPN || key == svcbv2.KeyOhttp
 }
 
+// svcbParamsSorted reports whether the params, and the keys listed in mandatory, are in key order.
+func svcbParamsSorted(pairs []svcbv2.Pair) bool {
+	for _, p := range pairs {
+		if m, ok := p.(*svcbv2.MANDATORY); ok && !slices.IsSorted(m.Key) {
+			return false
+		}
+	}
+	return slices.IsSortedFunc(pairs, compareSvcbKeys)
+}
+
+// svcbSortParams returns a copy of the params in key order. The wire format needs the params, and
+// the keys listed in mandatory, sorted (RFC 9460, sections 2.2 and 8).
+func svcbSortParams(pairs []svcbv2.Pair) []svcbv2.Pair {
+	sorted := slices.Clone(pairs)
+	for i, p := range sorted {
+		if m, ok := p.(*svcbv2.MANDATORY); ok {
+			sorted[i] = &svcbv2.MANDATORY{Key: slices.Sorted(slices.Values(m.Key))}
+		}
+	}
+	slices.SortFunc(sorted, compareSvcbKeys)
+	return sorted
+}
+
+func compareSvcbKeys(a, b svcbv2.Pair) int {
+	return cmp.Compare(svcbutil.PairToKey(a), svcbutil.PairToKey(b))
+}
+
 // Svcbv2ValueToString converts a SVCB value list to a string.
 // Typical usage: models.Svcbv2ValueToString(rc.AsHTTPS().Value)
 // Does NOT generate quotes around values in key=value pairs.
@@ -57,8 +87,8 @@ func Svcbv2ValueToString(pairs []svcbv2.Pair) string {
 		if i > 0 {
 			sb.WriteString(" ")
 		}
-		knum := svcbv2.PairToKey(p)
-		k := svcbv2.KeyToString(knum)
+		knum := svcbutil.PairToKey(p)
+		k := svcbutil.KeyToString(knum)
 		if svcbKeyWithoutValue(knum) {
 			sb.WriteString(k)
 			continue
@@ -112,7 +142,7 @@ func svcbEncKey(rec *RecordConfig) string {
 func svcbEncValue(rec *RecordConfig) []byte {
 	rd := rec.AsSVCB()
 	for _, pair := range rd.Value {
-		kNum := svcbv2.PairToKey(pair)
+		kNum := svcbutil.PairToKey(pair)
 		if kNum != svcbv2.KeyEchConfig {
 			continue
 		}

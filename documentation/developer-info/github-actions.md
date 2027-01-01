@@ -44,7 +44,7 @@ Commit the resulting changes.
 
 ### Check: prettier
 
-**What it does:** Formats `pkg/js/helpers.js` using [Prettier](https://prettier.io/).
+**What it does:** Checks that `pkg/js/helpers.js` is formatted with [Prettier](https://prettier.io/), using the [Prettier Action](https://github.com/marketplace/actions/prettier-action) in check-only mode.
 
 **How to fix locally:**
 
@@ -61,16 +61,16 @@ Then run:
 prettier --write pkg/js/helpers.js
 ```
 
-Commit the resulting changes. Prettier configuration is in `.prettierrc`. CI runs a pinned version of Prettier (see `.github/workflows/pr_check_git_status.yml`). If your local version differs, the output may differ slightly.
+Commit the resulting changes. Prettier configuration is in `.prettierrc`. CI runs a pinned version of Prettier (the `prettier_version` input in `.github/workflows/pr_check_git_status.yml`). If your local version differs, the output may differ slightly.
 
 ### Check: fmtjson
 
-**What it does:** Formats all JSON files in the repository (except `package-lock.json`) using `bin/fmtjson`.
+**What it does:** Formats all JSON files in the repository using `bin/fmtjson`.
 
 **How to fix locally:**
 
 ```bash
-bin/fmtjson $(find . -path ./.vscode -prune -o -type f -name "*.json" ! -name "package-lock.json" -print)
+bin/fmtjson $(find . -path ./.vscode -prune -o -type f -name "*.json" -print)
 ```
 
 Commit the resulting changes.
@@ -137,13 +137,12 @@ go build .
 
 ## Commitlint
 
-Checks the pull request title against the Conventional Commits rules in `commitlint.config.js`. Only the title is checked, not the commits inside the pull request, because DNSControl squash-merges pull requests and the title becomes the commit message on `main`. Editing the title re-runs the check. See [Pull request titles](https://github.com/DNSControl/dnscontrol/blob/main/CONTRIBUTING.md#pull-request-titles) for the rules.
+Checks the pull request title against the Conventional Commits rules in `build/commitlint/lint.go`. Only the title is checked, not the commits inside the pull request, because DNSControl squash-merges pull requests and the title becomes the commit message on `main`. Editing the title re-runs the check. See [Pull request titles](https://github.com/DNSControl/dnscontrol/blob/main/CONTRIBUTING.md#pull-request-titles) for the rules.
 
 **How to check locally:**
 
 ```bash
-npm install
-echo "fix(p/ROUTE53): correct TTL rounding" | npx commitlint
+go run ./build/commitlint "fix(p/ROUTE53): correct TTL rounding"
 ```
 
 ## Running all checks at once

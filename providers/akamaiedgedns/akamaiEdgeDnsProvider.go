@@ -206,7 +206,7 @@ func (a *edgeDNSProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, exi
 			Msg: "Enable AutoDnsSec\n",
 			F:   func() error { return a.autoDNSSecEnable(ctx, true, dc.Name) },
 		})
-	} else if existingAutoDNSSecEnabled && !desiredAutoDNSSecEnabled {
+	} else if existingAutoDNSSecEnabled && dc.AutoDNSSEC == "off" {
 		corrections = append(corrections, &models.Correction{
 			Msg: "Disable AutoDnsSec\n",
 			F:   func() error { return a.autoDNSSecEnable(ctx, false, dc.Name) },

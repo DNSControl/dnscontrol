@@ -11,6 +11,7 @@ import (
 	"reflect"
 
 	dnsv2 "codeberg.org/miekg/dns"
+	dnsrdatav2 "codeberg.org/miekg/dns/rdata"
 	"github.com/DNSControl/dnscontrol/v5/pkg/privatetypes"
 	"github.com/DNSControl/dnscontrol/v5/pkg/rdatafields"
 )
@@ -44,6 +45,7 @@ import (
 
 // normalizeRDATA canonicalizes the fields of an dnsv2.RDATA.
 // Fields that are case-insensitive are downcased to make later comparisons easier.
+// SVCB and HTTPS parameters are sorted by key.
 // Hostnames are assumed to already be ASCII (not IDNA/PunyCode).
 // Mailboxes, opaque names, and unclassified fields are untouched.
 func normalizeRDATA(rd dnsv2.RDATA) dnsv2.RDATA {
@@ -70,6 +72,13 @@ func normalizeRDATA(rd dnsv2.RDATA) dnsv2.RDATA {
 		seen[rt] = true
 
 		var body bytes.Buffer
+		if rt == reflect.TypeFor[dnsrdatav2.SVCB]() {
+			body.WriteString(`		if !svcbParamsSorted(v.Value) {
+			v.Value = svcbSortParams(v.Value)
+			rd = v
+		}
+`)
+		}
 		for _, field := range rdatafields.Fields(rd) {
 			switch field.Kind {
 			case rdatafields.KindTargetHost, rdatafields.KindHexLower:

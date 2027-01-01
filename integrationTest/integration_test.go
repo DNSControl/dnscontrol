@@ -325,6 +325,7 @@ func makeTests() []*TestGroup {
 			tc("Change HTTPS change param", tr("@", dnsv2.TypeHTTPS, `1 test.com. port="99"`)),
 			tc("Change HTTPS more params", tr("@", dnsv2.TypeHTTPS, `1 test.com. alpn="h2" port="99"`)),
 			tc("Change HTTPS all", tr("@", dnsv2.TypeHTTPS, `3 example.com. alpn="h2,h3" port="999"`)),
+			tc("Change HTTPS param order", tr("@", dnsv2.TypeHTTPS, `3 example.com. port="999" alpn="h2,h3"`)).ExpectNoChanges(),
 		),
 
 		testgroup("HTTPS-Ech",
@@ -355,6 +356,7 @@ func makeTests() []*TestGroup {
 			tc("Change SVCB change param", tr("@", dnsv2.TypeSVCB, `1 test.com. port="99"`)),
 			tc("Change SVCB more params", tr("@", dnsv2.TypeSVCB, `1 test.com. alpn="h2" port="99"`)),
 			tc("Change SVCB all", tr("@", dnsv2.TypeSVCB, `3 example.com. alpn="h2,h3" port="999"`)),
+			tc("Change SVCB param order", tr("@", dnsv2.TypeSVCB, `3 example.com. port="999" alpn="h2,h3"`)).ExpectNoChanges(),
 		),
 
 		testgroup("SVCB-Ech",

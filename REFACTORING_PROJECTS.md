@@ -34,6 +34,41 @@ Useful refactoring projects. Please feel free to pick up any of these.
 
 * All the LOC() builders should be in Go, not helpers.js.
 
+* Convert dnsconfig.js values without panics. The `pkg/mustbe` functions
+  panic with a `*mustbe.ConversionError` when a value from dnsconfig.js cannot
+  be converted, so code that handles user input must `recover()`:
+  `runBuilder()` (models/builders.go), `newRecordConfigFromDnsconfigjs()`
+  (models/record_factory.go), and `spfOption()` (models/b_spf.go), which adds
+  the option's name to the error. Yet almost every caller can already return
+  an error: makers return `(RDATA, error)` and builders return
+  `(Records, error)`. The plan:
+  * Write each conversion once, returning an error, in a new package (say
+    `pkg/conv`, since the name `mustbe` promises a panic):
+    `func Uint16(a any) (uint16, error)`. The `mustbe` functions become
+    wrappers that panic on the error (the `regexp.Compile` /
+    `regexp.MustCompile` pattern), so nothing breaks and callers move over one
+    at a time.
+  * Add a converter that keeps the first error, like `bufio.Scanner`, so that
+    call sites stay as short as they are today and each error names the value
+    that caused it:
+
+    ```go
+    c := conv.New("SPF_BUILDER: ")
+    opts.ttl = c.TTL("ttl", raw["ttl"])
+    opts.txtMaxSize = c.Uint16("txtMaxSize", raw["txtMaxSize"])
+    opts.parts = c.Strings("parts", raw["parts"])
+    if err := c.Err(); err != nil {
+        return nil, err
+    }
+    ```
+
+    After an error, later calls return zero values. Nothing may use the
+    results until `Err()` has been checked.
+  * Convert the Go builders first (`spfOption()` goes away), then the makers.
+    `mustbe.RawString` alone has over 100 callers, so this is gradual work.
+  * Once no maker panics on bad input, the `recover()` in
+    `newRecordConfigFromDnsconfigjs()` remains only to report bugs.
+
 * There are multiple ways that code strips the trailing dot from a domain name.  Benchmark a few and standardize on the fastest. In pkg/nameutil. Possibly have one that is extra fast but panics if there is no "." at the end.
 
 * models/record.go FixPostion has an easy TODO.
@@ -46,8 +81,6 @@ Useful refactoring projects. Please feel free to pick up any of these.
 to debug. It could probably be reworked to be more simple and easier to debug.
 
 * External providers: It should be possible to add a provider without updating the source code to "dnscontrol". Terraform does it, why can't we?
-
-* mustbe.TargetHost() accepts "" or "." as a special flag. This can probably be replaced by nrc.Flags{}
 
 * models.SetLabel() should be removed (it's only used in a few places) or enhanced to also create the .NameUnicode/.NameFQDNUnicode fields. Then de-duplicate the code that does this for NewRecordConfig().
 
