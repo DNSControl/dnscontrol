@@ -6,7 +6,8 @@ permissions:
 # PRs, so the PR *title* becomes the commit message on main (and is what
 # .goreleaser.yml's changelog.groups matches against). So, unlike
 # commitlint's usual CI setup (which lints each commit message), this lints
-# only the PR title.
+# only the PR title. The rules live in build/commitlint (stdlib-only Go, so
+# no module download is needed).
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
@@ -21,11 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-go@v7
         with:
-          node-version: latest
-      - run: npm install
+          go-version-file: go.mod
+          cache: false
       - name: Lint PR title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: echo "$PR_TITLE" | npx commitlint --verbose
+        run: printf '%s\n' "$PR_TITLE" | go run ./build/commitlint

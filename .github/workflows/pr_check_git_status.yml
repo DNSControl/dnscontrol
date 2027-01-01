@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: latest
-      # Prettier is pinned here rather than in package.json.
+      # Prettier is pinned here (the repo has no package.json).
       # Keep the version in sync with what `brew install prettier` installs.
       - run: npx --yes prettier@3.10.1 --write pkg/js/helpers.js
       - uses: CatChen/check-git-status-action@v2

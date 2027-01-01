@@ -43,15 +43,3 @@ updates:
     commit-message:
       prefix: "build"
       include: "scope"
-
-  # Maintain dependencies for npm
-  # (Needed for commitlint and linkspector. See issue #5160.)
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "monthly"
-    cooldown:
-      default-days: 7
-    commit-message:
-      prefix: "build"
-      include: "scope"

@@ -65,7 +65,7 @@ It runs `go fmt`, `go generate`, `go mod tidy`, JSON formatting, and optionally 
 
 ## Pull request titles
 
-DNSControl squash-merges pull requests, so the pull request title becomes the commit message on `main`. The title must follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary): `type(scope): subject`. The `PR: Commitlint` check enforces this with the rules in `commitlint.config.js`. The commits inside your pull request are not checked.
+DNSControl squash-merges pull requests, so the pull request title becomes the commit message on `main`. The title must follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary): `type(scope): subject`. The `PR: Commitlint` check enforces this with the rules in `build/commitlint/lint.go`. The commits inside your pull request are not checked.
 
 | Type | Use for |
 | --- | --- |
@@ -86,10 +86,10 @@ Rules:
 - The subject starts with a lowercase letter. `fix(p/ROUTE53): Fix ...` fails the check.
 - Mark a breaking change with `!` after the type or scope, for example `feat(p/BIND)!: ...`.
 
-To check a title locally, run `npm install` once, then:
+To check a title locally:
 
 ```shell
-echo "fix(p/ROUTE53): correct TTL rounding" | npx commitlint
+go run ./build/commitlint "fix(p/ROUTE53): correct TTL rounding"
 ```
 
 GoReleaser uses the type and scope to group the release changelog. `test` and `chore` changes are left out of the changelog. See `.goreleaser.yml` for the exact patterns.
