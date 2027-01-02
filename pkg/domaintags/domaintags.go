@@ -26,6 +26,14 @@ type DomainNameVarieties struct {
 // * .NameUnicode: unicode version of the name, downcased.
 // * .UniqueName: "example.com!tag" unique across the entire config.
 // * .NameDisplay: "punycode.com!tag" or "punycode.com!tag (unicode.com)" if unicode.
+//
+// TODO: Once CompilePermitList is gone (it serves only the old
+// preview/push --domains flag), move this function into models/ as a
+// private function: DomainConfig.PopulateNamesFromRaw is then its only
+// user, apart from pkg/zonefilter, which uses it to normalize zone
+// patterns. Give pkg/zonefilter a small exported function in models/
+// instead (it needs the punycode name, the tag, and whether there was a
+// "!"). The DomainNameVarieties type is also used by providers/bind.
 func MakeDomainNameVarieties(n string) *DomainNameVarieties {
 	var err error
 	var tag, nameRaw, nameASCII, nameUnicode, uniqueName string
