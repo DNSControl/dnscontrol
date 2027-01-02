@@ -153,6 +153,22 @@ D("example.com", REGISTRAR(), SERVICE("bunny_dns"),
 DNSControl depends on the [Bunny API](https://docs.bunny.net/reference/bunnynet-api-overview) to manage your DNS
 records. You will need to generate an [API key](https://dash.bunny.net/account/settings) to use this provider.
 
+## Scoped API keys
+
+A [scoped API key](https://bunny.net/docs/account/scoped-api-keys) can be used in place of the account API key. Grant it the following DNS permissions:
+
+| Command | Permissions |
+| --- | --- |
+| `preview` | `DnsZone.Read` |
+| `push` | `DnsZone.Update` |
+| `push` that adds new domains | `DnsZone.Update` and `DnsZone.Create` |
+
+`DnsZone.Update` also covers enabling and disabling DNSSEC.
+
+A key that is limited to selected DNS zones is not allowed to list all zones, which DNSControl does to find the domains that do not exist yet. Run `preview` and `push` with the `--no-populate` flag when using such a key. Adding new domains and `get-zones` with `all` require a key that has access to all DNS zones.
+
+Domains with `BUNNY_DNS_SCRIPT` records also need Edge Scripts permissions: `EdgeScript.Read` for `preview`, and `EdgeScript.Create`, `EdgeScript.Update` and `EdgeScript.Delete` for `push`. DNSControl lists all scripts, so the key needs access to all Edge Scripts.
+
 ## New domains
 
 If a domain does not exist in your Bunny account, DNSControl will automatically add it with the `push` command.

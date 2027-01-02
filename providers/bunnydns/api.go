@@ -3,6 +3,7 @@ package bunnydns
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -80,6 +81,10 @@ type listZonesResponse struct {
 	HasMoreItems bool   `json:"HasMoreItems"`
 }
 
+type resolveZoneResponse struct {
+	ID int64 `json:"Id"`
+}
+
 type getZoneResponse struct {
 	zone
 	Records []record `json:"Records"`
@@ -117,28 +122,69 @@ type publishScriptRequest struct {
 
 type queryParams map[string]string
 
+var errZoneNotFound = errors.New("is not a zone in this BUNNY_DNS account")
+
+// findZoneByDomain looks the zone up by its domain and gets that single zone.
+// A scoped API key limited to selected zones may do both, but may not list all zones.
 func (b *bunnydnsProvider) findZoneByDomain(domain string) (*zone, error) {
 	b.zonesMu.Lock()
-	defer b.zonesMu.Unlock()
-
-	if b.zones == nil {
-		zones, err := b.getAllZones()
-		if err != nil {
-			return nil, err
-		}
-
-		b.zones = make(map[string]*zone, len(zones))
-		for _, zone := range zones {
-			b.zones[zone.Domain] = zone
-		}
-	}
-
 	zone, ok := b.zones[domain]
-	if !ok {
-		return nil, fmt.Errorf("%q is not a zone in this BUNNY_DNS account", domain)
+	b.zonesMu.Unlock()
+	if ok {
+		return zone, nil
 	}
 
-	return zone, nil
+	zoneID, err := b.resolveZoneID(domain)
+	if err != nil {
+		return nil, err
+	}
+
+	res, err := b.getZone(zoneID)
+	if err != nil {
+		return nil, err
+	}
+
+	b.zonesMu.Lock()
+	defer b.zonesMu.Unlock()
+	b.cacheZone(domain, &res.zone)
+	if b.fetchedRecords == nil {
+		b.fetchedRecords = make(map[int64][]record)
+	}
+	b.fetchedRecords[res.ID] = res.Records
+	return &res.zone, nil
+}
+
+// cacheZone must be called with zonesMu held.
+func (b *bunnydnsProvider) cacheZone(domain string, z *zone) {
+	if b.zones == nil {
+		b.zones = make(map[string]*zone)
+	}
+	b.zones[domain] = z
+}
+
+func (b *bunnydnsProvider) resolveZoneID(domain string) (int64, error) {
+	resp, err := b.send("GET", "/dnszone/resolve", queryParams{"domain": domain}, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer closeResponseBody(resp)
+
+	switch resp.StatusCode {
+	case http.StatusOK:
+		res := resolveZoneResponse{}
+		if err := json.NewDecoder(resp.Body).Decode(&res); err != nil {
+			return 0, err
+		}
+		return res.ID, nil
+	case http.StatusNotFound:
+		return 0, fmt.Errorf("%q %w", domain, errZoneNotFound)
+	case http.StatusForbidden:
+		return 0, fmt.Errorf("the BUNNY_DNS API key has no access to zone %q: a scoped API key needs the DnsZone.Read or DnsZone.Update permission on this zone", domain)
+	default:
+		data, _ := io.ReadAll(resp.Body)
+		printer.Println(fmt.Sprintf("BUNNY_DNS: Bad API response for GET /dnszone/resolve: %s", string(data)))
+		return 0, fmt.Errorf("bad status code from BUNNY_DNS: %d while resolving zone %q", resp.StatusCode, domain)
+	}
 }
 
 func (b *bunnydnsProvider) getAllZones() ([]*zone, error) {
@@ -177,21 +223,43 @@ func (b *bunnydnsProvider) createZone(domain string) (*zone, error) {
 	}
 
 	b.zonesMu.Lock()
-	b.zones[domain] = zone
+	b.cacheZone(domain, zone)
 	b.zonesMu.Unlock()
 	return zone, nil
 }
 
-func (b *bunnydnsProvider) getAllRecords(zoneID int64) ([]*record, error) {
+func (b *bunnydnsProvider) getZone(zoneID int64) (*getZoneResponse, error) {
 	zone := &getZoneResponse{}
 	err := b.request("GET", fmt.Sprintf("/dnszone/%d", zoneID), nil, nil, zone, nil)
 	if err != nil {
 		return nil, err
 	}
+	return zone, nil
+}
 
-	records := make([]*record, 0, len(zone.Records))
-	for i := range zone.Records {
-		records = append(records, &zone.Records[i])
+// takeFetchedRecords hands out the records that came with the lookup of the zone, once.
+func (b *bunnydnsProvider) takeFetchedRecords(zoneID int64) ([]record, bool) {
+	b.zonesMu.Lock()
+	defer b.zonesMu.Unlock()
+
+	fetched, ok := b.fetchedRecords[zoneID]
+	delete(b.fetchedRecords, zoneID)
+	return fetched, ok
+}
+
+func (b *bunnydnsProvider) getAllRecords(zoneID int64) ([]*record, error) {
+	fetched, ok := b.takeFetchedRecords(zoneID)
+	if !ok {
+		zone, err := b.getZone(zoneID)
+		if err != nil {
+			return nil, err
+		}
+		fetched = zone.Records
+	}
+
+	records := make([]*record, 0, len(fetched))
+	for i := range fetched {
+		records = append(records, &fetched[i])
 	}
 
 	return records, nil
@@ -442,18 +510,39 @@ func (b *bunnydnsProvider) request(method, endpoint string, query queryParams, b
 		validStatus = []int{http.StatusOK}
 	}
 
+	resp, err := b.send(method, endpoint, query, body)
+	if err != nil {
+		return err
+	}
+	defer closeResponseBody(resp)
+
+	if !slices.Contains(validStatus, resp.StatusCode) {
+		data, _ := io.ReadAll(resp.Body)
+		printer.Println(fmt.Sprintf("BUNNY_DNS: Bad API response for %s %s: %s", method, endpoint, string(data)))
+		return fmt.Errorf("bad status code from BUNNY_DNS: %d not in %v", resp.StatusCode, validStatus)
+	}
+
+	if target == nil {
+		return nil
+	}
+
+	return json.NewDecoder(resp.Body).Decode(target)
+}
+
+// send performs the API call and returns the response whatever its status code.
+func (b *bunnydnsProvider) send(method, endpoint string, query queryParams, body any) (*http.Response, error) {
 	var requestBody io.Reader
 	if body != nil {
 		requestBodyJSON, err := json.Marshal(body)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		requestBody = bytes.NewBuffer(requestBodyJSON)
 	}
 
 	req, err := http.NewRequest(method, baseURL+endpoint, requestBody)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	req.Header.Add("AccessKey", b.apiKey)
@@ -469,29 +558,11 @@ func (b *bunnydnsProvider) request(method, endpoint string, query queryParams, b
 		req.URL.RawQuery = q.Encode()
 	}
 
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return err
-	}
-	cleanup := func() {
-		if err := resp.Body.Close(); err != nil {
-			printer.Printf("BUNNY_DNS: Could not close response body after API call: %q\n", err)
-		}
-	}
+	return http.DefaultClient.Do(req)
+}
 
-	if !slices.Contains(validStatus, resp.StatusCode) {
-		data, _ := io.ReadAll(resp.Body)
-		printer.Println(fmt.Sprintf("BUNNY_DNS: Bad API response for %s %s: %s", method, endpoint, string(data)))
-		cleanup()
-		return fmt.Errorf("bad status code from BUNNY_DNS: %d not in %v", resp.StatusCode, validStatus)
+func closeResponseBody(resp *http.Response) {
+	if err := resp.Body.Close(); err != nil {
+		printer.Printf("BUNNY_DNS: Could not close response body after API call: %q\n", err)
 	}
-
-	if target == nil {
-		cleanup()
-		return nil
-	}
-
-	err = json.NewDecoder(resp.Body).Decode(target)
-	cleanup()
-	return err
 }
