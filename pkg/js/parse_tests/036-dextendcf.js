@@ -1,7 +1,4 @@
-var REG = NewRegistrar("Third-Party", "NONE");
-var CF = NewDnsProvider("Cloudflare", "CLOUDFLAREAPI");
-
-D("foo.com", REG, DnsProvider(CF));
+D("foo.com", REGISTRAR("Third-Party"), SERVICE("Cloudflare"));
 D_EXTEND("sub.foo.com",
     A("test1.foo.com", "10.2.3.1"),
     A("test2.foo.com", "10.2.3.2"),

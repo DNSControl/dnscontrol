@@ -1,4 +1,10 @@
 {
+  "registrars": [
+    {
+      "name": "Third-Party",
+      "type": "-"
+    }
+  ],
   "dns_providers": [
     {
       "name": "Cloudflare",
@@ -7,68 +13,62 @@
   ],
   "domains": [
     {
-      "dnsProviderOrder": [
-        "Cloudflare"
-      ],
+      "name": "foo.com",
+      "tag": "external",
+      "uniquename": "foo.com!external",
+      "registrar": "Third-Party",
       "dnsProviders": {
         "Cloudflare": -1
       },
-      "name": "foo.com",
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "records": [
         {
-          "comparablev3": "1.2.3.4",
-          "filepos": "[line:5:5]",
+          "typenum": 1,
+          "type": "A",
+          "ttl": 300,
           "name": "@",
           "name_unicode": "@",
-          "rdata": "1.2.3.4",
-          "ttl": 300,
-          "type": "A",
-          "typenum": 1
+          "comparablev3": "1.2.3.4",
+          "filepos": "[line:2:5]",
+          "rdata": "1.2.3.4"
         }
-      ],
-      "registrar": "Third-Party",
-      "tag": "external",
-      "uniquename": "foo.com!external"
+      ]
     },
     {
-      "dnsProviderOrder": [
-        "Cloudflare"
-      ],
+      "name": "foo.com",
+      "tag": "internal",
+      "uniquename": "foo.com!internal",
+      "registrar": "Third-Party",
       "dnsProviders": {
         "Cloudflare": -1
       },
-      "name": "foo.com",
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "records": [
         {
-          "comparablev3": "1.2.3.4",
-          "filepos": "[line:5:5]",
+          "typenum": 1,
+          "type": "A",
+          "ttl": 300,
           "name": "@",
           "name_unicode": "@",
-          "rdata": "1.2.3.4",
-          "ttl": 300,
-          "type": "A",
-          "typenum": 1
+          "comparablev3": "1.2.3.4",
+          "filepos": "[line:2:5]",
+          "rdata": "1.2.3.4"
         },
         {
-          "comparablev3": "127.0.0.1",
-          "filepos": "[line:10:5]",
+          "typenum": 1,
+          "type": "A",
+          "ttl": 300,
           "name": "local",
           "name_unicode": "local",
-          "rdata": "127.0.0.1",
-          "ttl": 300,
-          "type": "A",
-          "typenum": 1
+          "comparablev3": "127.0.0.1",
+          "filepos": "[line:7:5]",
+          "rdata": "127.0.0.1"
         }
-      ],
-      "registrar": "Third-Party",
-      "tag": "internal",
-      "uniquename": "foo.com!internal"
-    }
-  ],
-  "registrars": [
-    {
-      "name": "Third-Party",
-      "type": "NONE"
+      ]
     }
   ]
 }

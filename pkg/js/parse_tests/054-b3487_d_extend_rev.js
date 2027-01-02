@@ -1,7 +1,5 @@
-var DSP_BIND = NewDnsProvider("bind");
-var REG_CHANGEME = NewRegistrar("none");
-D("6.10.in-addr.arpa", REG_CHANGEME,
-    DnsProvider(DSP_BIND),
+D("6.10.in-addr.arpa", REGISTRAR(),
+    SERVICE("bind"),
     PTR("31.104", "example.site.com."),
     PTR("206.104", "example2.site.com."),
 );

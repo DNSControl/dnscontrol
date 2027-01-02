@@ -1,4 +1,10 @@
 {
+  "registrars": [
+    {
+      "name": "Third-Party",
+      "type": "-"
+    }
+  ],
   "dns_providers": [
     {
       "name": "Cloudflare",
@@ -7,86 +13,80 @@
   ],
   "domains": [
     {
-      "dnsProviderOrder": [
-        "Cloudflare"
-      ],
+      "name": "foo.com",
+      "uniquename": "foo.com",
+      "registrar": "Third-Party",
       "dnsProviders": {
         "Cloudflare": -1
       },
-      "name": "foo.com",
+      "dnsProviderOrder": [
+        "Cloudflare"
+      ],
       "records": [
         {
-          "comparablev3": "test3.foo.com \"test-worker\"",
-          "filepos": "[line:11:5]",
-          "name": "@",
-          "name_unicode": "@",
-          "rdata": "test3.foo.com \"test-worker\"",
-          "ttl": 300,
+          "typenum": 65288,
           "type": "CF_WORKER_ROUTE",
-          "typenum": 65288
+          "ttl": 300,
+          "name": "@",
+          "name_unicode": "@",
+          "comparablev3": "test3.foo.com \"test-worker\"",
+          "filepos": "[line:8:5]",
+          "rdata": "test3.foo.com \"test-worker\""
         },
         {
+          "typenum": 65289,
+          "type": "CLOUDFLAREAPI_SINGLE_REDIRECT",
+          "ttl": 1,
+          "name": "@",
+          "name_unicode": "@",
           "comparablev3": "\"301,test1.foo.com,https://goo.com/$1\" 301 \"http.host eq \\\"test1.foo.com\\\" and http.request.uri.path eq \\\"/\\\"\" \"concat(\\\"https://goo.com\\\", http.request.uri.path)\"",
-          "filepos": "[line:9:5]",
-          "name": "@",
-          "name_unicode": "@",
-          "rdata": "\"301,test1.foo.com,https://goo.com/$1\" 301 \"http.host eq \\\"test1.foo.com\\\" and http.request.uri.path eq \\\"/\\\"\" \"concat(\\\"https://goo.com\\\", http.request.uri.path)\"",
-          "ttl": 1,
-          "type": "CLOUDFLAREAPI_SINGLE_REDIRECT",
-          "typenum": 65289
-        },
-        {
-          "comparablev3": "\"302,test2.foo.com,https://goo.com/$1\" 302 \"http.host eq \\\"test2.foo.com\\\" and http.request.uri.path eq \\\"/\\\"\" \"concat(\\\"https://goo.com\\\", http.request.uri.path)\"",
-          "filepos": "[line:10:5]",
-          "name": "@",
-          "name_unicode": "@",
-          "rdata": "\"302,test2.foo.com,https://goo.com/$1\" 302 \"http.host eq \\\"test2.foo.com\\\" and http.request.uri.path eq \\\"/\\\"\" \"concat(\\\"https://goo.com\\\", http.request.uri.path)\"",
-          "ttl": 1,
-          "type": "CLOUDFLAREAPI_SINGLE_REDIRECT",
-          "typenum": 65289
-        },
-        {
-          "comparablev3": "10.2.3.1",
           "filepos": "[line:6:5]",
+          "rdata": "\"301,test1.foo.com,https://goo.com/$1\" 301 \"http.host eq \\\"test1.foo.com\\\" and http.request.uri.path eq \\\"/\\\"\" \"concat(\\\"https://goo.com\\\", http.request.uri.path)\""
+        },
+        {
+          "typenum": 65289,
+          "type": "CLOUDFLAREAPI_SINGLE_REDIRECT",
+          "ttl": 1,
+          "name": "@",
+          "name_unicode": "@",
+          "comparablev3": "\"302,test2.foo.com,https://goo.com/$1\" 302 \"http.host eq \\\"test2.foo.com\\\" and http.request.uri.path eq \\\"/\\\"\" \"concat(\\\"https://goo.com\\\", http.request.uri.path)\"",
+          "filepos": "[line:7:5]",
+          "rdata": "\"302,test2.foo.com,https://goo.com/$1\" 302 \"http.host eq \\\"test2.foo.com\\\" and http.request.uri.path eq \\\"/\\\"\" \"concat(\\\"https://goo.com\\\", http.request.uri.path)\""
+        },
+        {
+          "typenum": 1,
+          "type": "A",
+          "ttl": 300,
           "name": "test1.foo.com.sub",
           "name_unicode": "test1.foo.com.sub",
-          "rdata": "10.2.3.1",
+          "comparablev3": "10.2.3.1",
+          "filepos": "[line:3:5]",
           "subdomain": "sub",
-          "ttl": 300,
-          "type": "A",
-          "typenum": 1
+          "rdata": "10.2.3.1"
         },
         {
-          "comparablev3": "10.2.3.2",
-          "filepos": "[line:7:5]",
+          "typenum": 1,
+          "type": "A",
+          "ttl": 300,
           "name": "test2.foo.com.sub",
           "name_unicode": "test2.foo.com.sub",
-          "rdata": "10.2.3.2",
+          "comparablev3": "10.2.3.2",
+          "filepos": "[line:4:5]",
           "subdomain": "sub",
-          "ttl": 300,
-          "type": "A",
-          "typenum": 1
+          "rdata": "10.2.3.2"
         },
         {
-          "comparablev3": "10.2.3.3",
-          "filepos": "[line:8:5]",
+          "typenum": 1,
+          "type": "A",
+          "ttl": 300,
           "name": "test3.foo.com.sub",
           "name_unicode": "test3.foo.com.sub",
-          "rdata": "10.2.3.3",
+          "comparablev3": "10.2.3.3",
+          "filepos": "[line:5:5]",
           "subdomain": "sub",
-          "ttl": 300,
-          "type": "A",
-          "typenum": 1
+          "rdata": "10.2.3.3"
         }
-      ],
-      "registrar": "Third-Party",
-      "uniquename": "foo.com"
-    }
-  ],
-  "registrars": [
-    {
-      "name": "Third-Party",
-      "type": "NONE"
+      ]
     }
   ]
 }

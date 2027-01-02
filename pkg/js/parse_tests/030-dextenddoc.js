@@ -1,9 +1,6 @@
-var REG = NewRegistrar("Third-Party", "NONE");
-var DNS = NewDnsProvider("Cloudflare", "CLOUDFLAREAPI");
-
 // The example from documentation/language-reference/top-level-functions/D_EXTEND.md
 
-D("domain.tld", REG, DnsProvider(DNS),
+D("domain.tld", REGISTRAR("Third-Party"),
     A("@", "127.0.0.1"), // domain.tld
     A("www", "127.0.0.2"), // www.domain.tld
     CNAME("a", "b"), // a.domain.tld -> b.domain.tld

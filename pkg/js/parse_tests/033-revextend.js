@@ -1,10 +1,8 @@
 // This tests D_EXTEND() in reverse and forward domains.
-var REGISTRAR = NewRegistrar("none", "NONE"); // No registrar.
-var BIND = NewDnsProvider("bind", "BIND");
 
 // Delegating reverse zones
-D(REV("9.8.0.0/16"), REGISTRAR,
-    DnsProvider(BIND),
+D(REV("9.8.0.0/16"), REGISTRAR(),
+    SERVICE("bind"),
     NS(REV("9.8.2.1"), "ns1.example.com."),
 );
 D_EXTEND(REV("9.8.7.0/24"),
@@ -12,8 +10,8 @@ D_EXTEND(REV("9.8.7.0/24"),
 );
 
 // Forward zone
-D("example.com", REGISTRAR,
-    DnsProvider(BIND),
+D("example.com", REGISTRAR(),
+    SERVICE("bind"),
     NS("foo", "ns1.fooexample.com."),
     A("ns1", "192.0.2.1"),
 );

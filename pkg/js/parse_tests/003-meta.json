@@ -1,32 +1,32 @@
 {
-  "dns_providers": [],
-  "domains": [
-    {
-      "dnsProviders": {},
-      "name": "foo.com",
-      "records": [
-        {
-          "comparablev3": "1.2.3.4",
-          "filepos": "[line:4:5]",
-          "meta": {
-            "cloudflare_proxy": "ON"
-          },
-          "name": "@",
-          "name_unicode": "@",
-          "rdata": "1.2.3.4",
-          "ttl": 300,
-          "type": "A",
-          "typenum": 1
-        }
-      ],
-      "registrar": "Cloudflare",
-      "uniquename": "foo.com"
-    }
-  ],
   "registrars": [
     {
       "name": "Cloudflare",
-      "type": "CLOUDFLAREAPI"
+      "type": "-"
+    }
+  ],
+  "dns_providers": [],
+  "domains": [
+    {
+      "name": "foo.com",
+      "uniquename": "foo.com",
+      "registrar": "Cloudflare",
+      "dnsProviders": {},
+      "records": [
+        {
+          "typenum": 1,
+          "type": "A",
+          "ttl": 300,
+          "name": "@",
+          "name_unicode": "@",
+          "comparablev3": "1.2.3.4",
+          "meta": {
+            "cloudflare_proxy": "ON"
+          },
+          "filepos": "[line:2:5]",
+          "rdata": "1.2.3.4"
+        }
+      ]
     }
   ]
 }
