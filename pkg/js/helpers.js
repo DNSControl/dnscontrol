@@ -392,8 +392,10 @@ function D_EXTEND(name) {
     }
 
     // The empty tag is not part of the name: "example.com!" is "example.com".
-    name = _removeEmptyTag(name)[0];
-    var domainName = _removeEmptyTag(domain.obj.name)[0];
+    // Compare lowercased names: they may differ in case (and lowercasing
+    // may change a name's length), and _getDomainObject matched them that way.
+    name = _lowerDomainName(_removeEmptyTag(name)[0]);
+    var domainName = _lowerDomainName(_removeEmptyTag(domain.obj.name)[0]);
     domain.obj.subdomain = name.substr(0, name.length - domainName.length - 1);
 
     var state = domain.obj._registrarState;
@@ -419,20 +421,31 @@ function _removeEmptyTag(name) {
     return [name, tagWasRemoved];
 }
 
+// _lowerDomainName("Sub.Example.COM!Tag") returns "sub.example.com!Tag":
+// domain names are compared without regard to case, tags are not.
+// Go converts the name to its final form later; this only has to make
+// names that differ only in case compare equal.
+function _lowerDomainName(name) {
+    var bang = name.indexOf("!");
+    if (bang === -1) {
+        return name.toLowerCase();
+    }
+    return name.substring(0, bang).toLowerCase() + name.substring(bang);
+}
+
 // _getDomainObject(name): This implements the domain matching
 // algorithm used by D_EXTEND(). Candidate matches are an exact match
 // of the domain's name, or if name is a proper subdomain of the
-// domain's name. The longest match is returned.
+// domain's name. The longest match is returned. Names are compared
+// without regard to case (see _lowerDomainName).
 function _getDomainObject(name) {
-    var nameTrimmedTag = _removeEmptyTag(name);
-    name = nameTrimmedTag[0];
+    name = _lowerDomainName(_removeEmptyTag(name)[0]);
     var domain = null;
     var domainLen = 0;
     for (var i = 0; i < conf.domains.length; i++) {
-        var thisName = conf.domains[i]["name"];
-        // check for empty tag
-        var thisNameTrimmedTag = _removeEmptyTag(thisName);
-        thisName = thisNameTrimmedTag[0];
+        var thisName = _lowerDomainName(
+            _removeEmptyTag(conf.domains[i]["name"])[0]
+        );
 
         var desiredSuffix = "." + thisName;
         var foundSuffix = name.substr(-desiredSuffix.length);

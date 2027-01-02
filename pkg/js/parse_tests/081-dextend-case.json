@@ -1,0 +1,129 @@
+{
+  "dns_providers": [
+    {
+      "name": "bind",
+      "type": "CLOUDFLAREAPI"
+    }
+  ],
+  "domains": [
+    {
+      "dnsProviderOrder": [
+        "bind"
+      ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.com",
+      "records": [
+        {
+          "comparablev3": "192.0.2.1",
+          "filepos": "[line:4:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "192.0.2.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "192.0.2.2",
+          "filepos": "[line:7:5]",
+          "name": "one",
+          "name_unicode": "one",
+          "rdata": "192.0.2.2",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "192.0.2.3",
+          "filepos": "[line:10:5]",
+          "name": "two.sub",
+          "name_unicode": "two.sub",
+          "rdata": "192.0.2.3",
+          "subdomain": "sub",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "example.com"
+    },
+    {
+      "dnsProviderOrder": [
+        "bind"
+      ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.net",
+      "records": [
+        {
+          "comparablev3": "192.0.2.4",
+          "filepos": "[line:16:5]",
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "192.0.2.4",
+          "subdomain": "www",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "none",
+      "tag": "Inside",
+      "uniquename": "example.net!Inside"
+    },
+    {
+      "dnsProviderOrder": [
+        "bind"
+      ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.org",
+      "records": [
+        {
+          "comparablev3": "192.0.2.1",
+          "filepos": "[line:4:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "192.0.2.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "192.0.2.2",
+          "filepos": "[line:7:5]",
+          "name": "one",
+          "name_unicode": "one",
+          "rdata": "192.0.2.2",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "192.0.2.3",
+          "filepos": "[line:10:5]",
+          "name": "two.sub",
+          "name_unicode": "two.sub",
+          "rdata": "192.0.2.3",
+          "subdomain": "sub",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "example.org"
+    }
+  ],
+  "registrars": [
+    {
+      "name": "none",
+      "type": "-"
+    }
+  ]
+}
