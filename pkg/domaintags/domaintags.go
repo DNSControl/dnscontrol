@@ -30,10 +30,9 @@ type DomainNameVarieties struct {
 // TODO: Once CompilePermitList is gone (it serves only the old
 // preview/push --domains flag), move this function into models/ as a
 // private function: DomainConfig.PopulateNamesFromRaw is then its only
-// user, apart from pkg/zonefilter, which uses it to normalize zone
-// patterns. Give pkg/zonefilter a small exported function in models/
-// instead (it needs the punycode name, the tag, and whether there was a
-// "!"). The DomainNameVarieties type is also used by providers/bind.
+// user. (pkg/zonefilter normalizes zone patterns through
+// models.NewDomainConfig, so it is not affected.) The DomainNameVarieties
+// type is also used by providers/bind.
 func MakeDomainNameVarieties(n string) *DomainNameVarieties {
 	var err error
 	var tag, nameRaw, nameASCII, nameUnicode, uniqueName string

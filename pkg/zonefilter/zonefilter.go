@@ -40,7 +40,6 @@ import (
 	"unicode"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
-	"github.com/DNSControl/dnscontrol/v5/pkg/domaintags"
 )
 
 // Target says what PROVIDER= matches.
@@ -156,12 +155,14 @@ func parseItem(s string, t Target) (item, error) {
 		if err := checkZonePattern(body); err != nil {
 			return it, fmt.Errorf("%q: %w", s, err)
 		}
-		// Normalize the pattern the way DomainConfig.PopulateNamesFromRaw
-		// normalizes zone names, so that the two compare exactly.
-		// TODO: When domaintags.MakeDomainNameVarieties moves into models/
-		// (see the TODO there), call models/ for this instead.
-		v := domaintags.MakeDomainNameVarieties(body)
-		it.zone = zonePattern{name: v.NameASCII, tag: v.Tag, hasBang: v.HasBang}
+		name, tag, hasBang := strings.Cut(body, "!")
+		// Normalize the name (case, punycode) with the same code that sets
+		// DomainConfig.Name, so that the two compare exactly.
+		dc, err := models.NewDomainConfig(name)
+		if err != nil {
+			return it, fmt.Errorf("%q: %w", s, err)
+		}
+		it.zone = zonePattern{name: dc.Name, tag: tag, hasBang: hasBang}
 		return it, nil
 	}
 
@@ -211,10 +212,13 @@ func parseItem(s string, t Target) (item, error) {
 	return it, nil
 }
 
-// checkZonePattern rejects a "*" anywhere but the whole name or a leading
-// "*.", where it would silently match nothing.
+// checkZonePattern rejects a trailing dot, and a "*" anywhere but the
+// whole name or a leading "*.": such patterns would silently match nothing.
 func checkZonePattern(p string) error {
 	name, _, _ := strings.Cut(p, "!")
+	if strings.HasSuffix(name, ".") {
+		return fmt.Errorf("a zone name must not end with a dot")
+	}
 	if name == "*" {
 		return nil
 	}
@@ -311,7 +315,7 @@ func (f *Filter) match(name, tag string, groups []string, provider string) bool 
 
 // match reports whether the pattern matches the zone with this name
 // (punycode, lowercase) and tag. It is the per-item logic of
-// domaintags.PermitList.Permitted, except that "*" with no "!" matches
+// domaintags.PermitList.Permitted (in the old preview/push), except that "*" with no "!" matches
 // tagged zones too.
 func (p zonePattern) match(name, tag string) bool {
 	switch {

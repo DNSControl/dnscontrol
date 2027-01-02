@@ -198,6 +198,8 @@ func TestCompileErrors(t *testing.T) {
 		{"!all", Services, "must be the only item"},
 		{"!", Services, "nothing to exclude"},
 		{"!!a.com", Services, "only one '!'"},
+		{"example.com.", Services, "must not end with a dot"},
+		{"*.example.com.!tag", Services, "must not end with a dot"},
 		{"foo*.com", Services, `"*" may only be`},
 		{"a.*.com", Services, `"*" may only be`},
 		{"GROUP=", Services, "needs a value"},
