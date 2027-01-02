@@ -333,3 +333,13 @@ func TestOutputDebugMultiLine(t *testing.T) {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}
 }
+
+func TestNilOutput(t *testing.T) {
+	var o *Output
+	runScenario(o, 1) // Must not panic.
+	o.Printf("x\n")
+	o.Errorf("x\n")
+	if p := o.Preset(); p != PresetDefault {
+		t.Errorf("nil Output: Preset() = %v", p)
+	}
+}

@@ -246,7 +246,7 @@ func run(args PreviewArgs, push bool, interactive bool, out printer.CLI, report 
 		o.Warnf("%s\n", w)
 	}
 	o.DebugOp("Generating the plan.\n")
-	plan := GeneratePlan(cfg, filters)
+	plan := GeneratePlan(cfg, filters, o)
 	if len(cfg.Domains) == 0 {
 		o.Printf("INFO: dnsconfig.js defines no zones. Nothing to do.\n")
 		return nil
@@ -257,9 +257,9 @@ func run(args PreviewArgs, push bool, interactive bool, out printer.CLI, report 
 	}
 
 	o.Phase("GATHER PHASE:")
-	PrintPlan(o, plan)
+	PrintPlan(plan)
 	o.Phase("CHANGE PHASE:")
-	PrintZones(o, plan)
+	PrintZones(plan)
 
 	// // Group configured providers by provider type and credential entry, then
 	// // list the zones that use each combination.

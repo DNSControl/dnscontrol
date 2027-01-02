@@ -209,7 +209,8 @@ func FileCreationNeeded(format string, args ...any) {
 // Output is the printer of newpreview/newpush. Each method prints one
 // Item, if the preset says so. Printf, Warnf and Errorf always print.
 // With --debug, each line starts with the slug of the Item that printed
-// it ("[numcorr]"), or "[warning]", "[error]" or "[report]".
+// it ("[numcorr]"), or "[warning]", "[error]" or "[report]". A nil
+// *Output prints nothing.
 type Output struct {
 	w      io.Writer
 	preset Preset
@@ -224,10 +225,18 @@ func NewOutput(w io.Writer, p Preset) *Output {
 }
 
 // Preset returns the preset o prints.
-func (o *Output) Preset() Preset { return o.preset }
+func (o *Output) Preset() Preset {
+	if o == nil {
+		return PresetDefault
+	}
+	return o.preset
+}
 
 // show reports whether to print it, given the count its If mode tests.
 func (o *Output) show(it Item, n int) bool {
+	if o == nil {
+		return false
+	}
 	switch o.preset.Mode(it) {
 	case Always:
 		return true
@@ -239,6 +248,9 @@ func (o *Output) show(it Item, n int) bool {
 
 // printf prints. With --debug, each line starts with label (see labelLines).
 func (o *Output) printf(label, format string, args ...any) {
+	if o == nil {
+		return
+	}
 	s := fmt.Sprintf(format, args...)
 	o.mu.Lock()
 	defer o.mu.Unlock()

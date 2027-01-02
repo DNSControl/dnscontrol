@@ -52,39 +52,55 @@ func loadPlanTestConfigAndCreds(t *testing.T) (*models.DNSConfig, map[string]map
 // planText returns what PrintPlan prints with --full.
 func planText(plan Plan) string {
 	var buf bytes.Buffer
-	PrintPlan(printer.NewOutput(&buf, printer.PresetFull), plan)
+	plan.Out = printer.NewOutput(&buf, printer.PresetFull)
+	PrintPlan(plan)
 	return buf.String()
 }
 
 // zonesText returns what PrintZones prints with --full.
 func zonesText(plan Plan) string {
 	var buf bytes.Buffer
-	PrintZones(printer.NewOutput(&buf, printer.PresetFull), plan)
+	plan.Out = printer.NewOutput(&buf, printer.PresetFull)
+	PrintZones(plan)
 	return buf.String()
 }
 
 // TestPrintPlanPresets checks that the plan is printed only with --full
 // and --debug, and labelled with --debug.
 func TestPrintPlanPresets(t *testing.T) {
-	plan := GeneratePlan(loadPlanTestConfig(t), nil)
+	plan := GeneratePlan(loadPlanTestConfig(t), nil, nil)
 	for _, p := range []printer.Preset{printer.PresetBrief, printer.PresetDefault} {
 		var buf bytes.Buffer
-		o := printer.NewOutput(&buf, p)
-		PrintPlan(o, plan)
-		PrintZones(o, plan)
+		plan.Out = printer.NewOutput(&buf, p)
+		PrintPlan(plan)
+		PrintZones(plan)
 		if buf.Len() != 0 {
 			t.Errorf("%s: printed the plan:\n%s", p, buf.String())
 		}
 	}
 	var buf bytes.Buffer
-	PrintZones(printer.NewOutput(&buf, printer.PresetDebug), plan)
+	plan.Out = printer.NewOutput(&buf, printer.PresetDebug)
+	PrintZones(plan)
 	if got := buf.String(); !strings.HasPrefix(got, "[plan]               other.org (gandi)\n[plan]                 gandi2\n") {
 		t.Errorf("--debug: got:\n%s", got)
 	}
 }
 
+func TestGeneratePlanOut(t *testing.T) {
+	var buf bytes.Buffer
+	o := printer.NewOutput(&buf, printer.PresetFull)
+	plan := GeneratePlan(loadPlanTestConfig(t), nil, o)
+	if plan.Out != o {
+		t.Fatalf("plan.Out = %p, want %p", plan.Out, o)
+	}
+	PrintZones(plan)
+	if !strings.HasPrefix(buf.String(), "other.org (gandi)\n") {
+		t.Errorf("PrintZones did not print to plan.Out:\n%s", buf.String())
+	}
+}
+
 func TestPrintPlan(t *testing.T) {
-	plan := GeneratePlan(loadPlanTestConfig(t), nil)
+	plan := GeneratePlan(loadPlanTestConfig(t), nil, nil)
 
 	want := `GANDI_V5
   gandi2
@@ -107,7 +123,7 @@ BIND
 }
 
 func TestGeneratePlanZoneDetails(t *testing.T) {
-	plan := GeneratePlan(loadPlanTestConfig(t), nil)
+	plan := GeneratePlan(loadPlanTestConfig(t), nil, nil)
 
 	find := func(ptype, cred, unique string) *ZonePlan {
 		for _, pp := range plan.Providers {
@@ -170,7 +186,7 @@ func TestGeneratePlanZoneDetails(t *testing.T) {
 }
 
 func TestPrintZones(t *testing.T) {
-	plan := GeneratePlan(loadPlanTestConfig(t), nil)
+	plan := GeneratePlan(loadPlanTestConfig(t), nil, nil)
 
 	// Zones in dnsconfig.js order; SERVICE()s in the order they are called.
 	want := `other.org (gandi)
@@ -345,7 +361,7 @@ func TestGeneratePlanFilters(t *testing.T) {
 			if err != nil {
 				t.Fatalf("compilePlanFilters: %v", err)
 			}
-			plan := GeneratePlan(cfg, pf)
+			plan := GeneratePlan(cfg, pf, nil)
 			gotPairs, gotZones := planSummary(plan)
 			if gotPairs != tt.wantPairs {
 				t.Errorf("pairs:\n got  %s\n want %s", gotPairs, tt.wantPairs)
@@ -369,7 +385,7 @@ func TestPrintPlanSkips(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan := GeneratePlan(cfg, pf)
+	plan := GeneratePlan(cfg, pf, nil)
 	wantPlan := `GANDI_V5
   gandi2
     other.org (gandi) [skip: records]
@@ -396,7 +412,7 @@ parked.net (gandi) [skip: delegation]
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := planText(GeneratePlan(cfg, pf))
+	got := planText(GeneratePlan(cfg, pf, nil))
 	if !strings.Contains(got, "other.org (gandi) [skip: populate, records]\n") {
 		t.Errorf("PrintPlan() does not show the populate skip:\n%s", got)
 	}

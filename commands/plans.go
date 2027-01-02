@@ -21,6 +21,9 @@ type Plan struct {
 	// PopulateOff means the populate phase does not run (--no-populate),
 	// so ZonePlan.SkipPopulate is always true and is not worth displaying.
 	PopulateOff bool
+
+	// Out is where the plan and its phases print. A nil Out prints nothing.
+	Out *printer.Output
 }
 
 // ProviderPlan is the work to be done for one provider type (BIND, GANDI_V5, etc.).
@@ -66,7 +69,8 @@ type ZoneChange struct {
 }
 
 // GeneratePlan decides which (zone, SERVICE()) pairs are in the plan,
-// using pf (nil selects everything), and marks what each phase skips.
+// using pf (nil selects everything), and marks what each phase skips. The
+// plan prints to out (see Plan.Out).
 //
 // The pairs are grouped by DNS provider type, then by credentials entry.
 // Registrars (REGISTRAR()) do not make pairs; a zone with no SERVICE() makes
@@ -74,7 +78,7 @@ type ZoneChange struct {
 // listed in the order it is first seen in dnsconfig.js, including the order
 // of the SERVICE() calls within a D() (see
 // DomainConfig.DNSProviderInstancesInOrder).
-func GeneratePlan(cfg *models.DNSConfig, pf *PlanFilters) Plan {
+func GeneratePlan(cfg *models.DNSConfig, pf *PlanFilters, out *printer.Output) Plan {
 	if pf == nil {
 		pf = &PlanFilters{}
 	}
@@ -82,7 +86,7 @@ func GeneratePlan(cfg *models.DNSConfig, pf *PlanFilters) Plan {
 	var ptypes []string                  // In first-seen order.
 	credsByType := map[string][]string{} // ptype -> creds, in first-seen order.
 	zones := map[credKey][]ZonePlan{}    // In first-seen order.
-	plan := Plan{PopulateOff: pf.PopulateOff}
+	plan := Plan{PopulateOff: pf.PopulateOff, Out: out}
 
 	for _, dc := range cfg.Domains {
 		services := dc.DNSProviderInstancesInOrder()
@@ -160,7 +164,8 @@ func (p Plan) IsEmpty() bool { return len(p.Zones) == 0 }
 // the registrar's credentials entry name in parentheses, and then by the
 // phases it skips, if any. Zones with no SERVICE() are listed under
 // "(no DNS provider)", with no credentials entry line.
-func PrintPlan(o *printer.Output, plan Plan) {
+func PrintPlan(plan Plan) {
+	o := plan.Out
 	for _, pp := range plan.Providers {
 		if pp.ProviderType == NoDNSProvider {
 			o.Plan("(no DNS provider)\n")
@@ -194,7 +199,8 @@ func PrintPlan(o *printer.Output, plan Plan) {
 // calls appear. A zone whose registrar is not NONE is followed by the
 // registrar's credentials entry name in parentheses, and then by
 // "[skip: delegation]" if --update-delegations skips it.
-func PrintZones(o *printer.Output, plan Plan) {
+func PrintZones(plan Plan) {
+	o := plan.Out
 	for _, zc := range plan.Zones {
 		var skips []string
 		if zc.SkipDelegation {
