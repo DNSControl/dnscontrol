@@ -1,10 +1,4 @@
 {
-  "registrars": [
-    {
-      "name": "none",
-      "type": "-"
-    }
-  ],
   "dns_providers": [
     {
       "name": "bind",
@@ -13,116 +7,122 @@
   ],
   "domains": [
     {
-      "name": "3.2.1.in-addr.arpa",
-      "uniquename": "3.2.1.in-addr.arpa",
-      "registrar": "none",
-      "dnsProviders": {
-        "bind": -1
-      },
       "dnsProviderOrder": [
         "bind"
       ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "3.2.1.in-addr.arpa",
       "records": [
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "1",
-          "name_unicode": "1",
           "comparablev3": "foo.example.com.",
           "filepos": "[line:4:5]",
-          "rdata": "foo.example.com."
+          "name": "1",
+          "name_unicode": "1",
+          "rdata": "foo.example.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "2",
-          "name_unicode": "2",
           "comparablev3": "bar.example.com.",
           "filepos": "[line:5:5]",
-          "rdata": "bar.example.com."
+          "name": "2",
+          "name_unicode": "2",
+          "rdata": "bar.example.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
+          "comparablev3": "baz.example.com.",
+          "filepos": "[line:6:5]",
+          "meta": {
+            "skip_fqdn_check": "true"
+          },
           "name": "3",
           "name_unicode": "3",
-          "comparablev3": "baz.example.com.",
-          "meta": {
-            "skip_fqdn_check": "true"
-          },
-          "filepos": "[line:6:5]",
-          "rdata": "baz.example.com."
+          "rdata": "baz.example.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "4",
-          "name_unicode": "4",
           "comparablev3": "silly.example.com.",
           "filepos": "[line:11:5]",
+          "name": "4",
+          "name_unicode": "4",
+          "rdata": "silly.example.com.",
           "subdomain": "4",
-          "rdata": "silly.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "5",
-          "name_unicode": "5",
           "comparablev3": "willy.example.com.",
           "filepos": "[line:14:5]",
+          "name": "5",
+          "name_unicode": "5",
+          "rdata": "willy.example.com.",
           "subdomain": "5",
-          "rdata": "willy.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "6",
-          "name_unicode": "6",
           "comparablev3": "billy.example.com.",
           "filepos": "[line:17:5]",
+          "name": "6",
+          "name_unicode": "6",
+          "rdata": "billy.example.com.",
           "subdomain": "6",
-          "rdata": "billy.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "7",
-          "name_unicode": "7",
           "comparablev3": "my.example.com.",
           "filepos": "[line:21:5]",
-          "rdata": "my.example.com."
+          "name": "7",
+          "name_unicode": "7",
+          "rdata": "my.example.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "8",
-          "name_unicode": "8",
           "comparablev3": "fair.example.com.",
           "filepos": "[line:24:5]",
-          "rdata": "fair.example.com."
+          "name": "8",
+          "name_unicode": "8",
+          "rdata": "fair.example.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "9",
-          "name_unicode": "9",
           "comparablev3": "lady.example.com.",
+          "filepos": "[line:27:5]",
           "meta": {
             "skip_fqdn_check": "true"
           },
-          "filepos": "[line:27:5]",
-          "rdata": "lady.example.com."
+          "name": "9",
+          "name_unicode": "9",
+          "rdata": "lady.example.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         }
-      ]
+      ],
+      "registrar": "none",
+      "uniquename": "3.2.1.in-addr.arpa"
+    }
+  ],
+  "registrars": [
+    {
+      "name": "none",
+      "type": "-"
     }
   ]
 }

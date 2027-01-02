@@ -1,10 +1,4 @@
 {
-  "registrars": [
-    {
-      "name": "none",
-      "type": "-"
-    }
-  ],
   "dns_providers": [
     {
       "name": "bind",
@@ -13,147 +7,153 @@
   ],
   "domains": [
     {
-      "name": "6.10.in-addr.arpa",
-      "uniquename": "6.10.in-addr.arpa",
-      "registrar": "none",
-      "dnsProviders": {
-        "bind": -1
-      },
       "dnsProviderOrder": [
         "bind"
       ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "6.10.in-addr.arpa",
       "records": [
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "31.104",
-          "name_unicode": "31.104",
           "comparablev3": "example.site.com.",
           "filepos": "[line:3:5]",
-          "rdata": "example.site.com."
+          "name": "31.104",
+          "name_unicode": "31.104",
+          "rdata": "example.site.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "206.104",
-          "name_unicode": "206.104",
           "comparablev3": "example2.site.com.",
           "filepos": "[line:4:5]",
-          "rdata": "example2.site.com."
+          "name": "206.104",
+          "name_unicode": "206.104",
+          "rdata": "example2.site.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "0.119",
-          "name_unicode": "0.119",
           "comparablev3": "ip-10-6-119-0.example.com.",
           "filepos": "[line:15:5]",
+          "name": "0.119",
+          "name_unicode": "0.119",
+          "rdata": "ip-10-6-119-0.example.com.",
           "subdomain": "119",
-          "rdata": "ip-10-6-119-0.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "1.119",
-          "name_unicode": "1.119",
           "comparablev3": "ip-10-6-119-1.example.com.",
           "filepos": "[line:16:5]",
+          "name": "1.119",
+          "name_unicode": "1.119",
+          "rdata": "ip-10-6-119-1.example.com.",
           "subdomain": "119",
-          "rdata": "ip-10-6-119-1.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "2.119",
-          "name_unicode": "2.119",
           "comparablev3": "ip-10-6-119-2.example.com.",
           "filepos": "[line:17:5]",
+          "name": "2.119",
+          "name_unicode": "2.119",
+          "rdata": "ip-10-6-119-2.example.com.",
           "subdomain": "119",
-          "rdata": "ip-10-6-119-2.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "3.119",
-          "name_unicode": "3.119",
           "comparablev3": "ip-10-6-119-3.example.com.",
           "filepos": "[line:18:5]",
+          "name": "3.119",
+          "name_unicode": "3.119",
+          "rdata": "ip-10-6-119-3.example.com.",
           "subdomain": "119",
-          "rdata": "ip-10-6-119-3.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "50.200",
-          "name_unicode": "50.200",
           "comparablev3": "ip-10-6-200-50.example.com.",
           "filepos": "[line:8:5]",
+          "name": "50.200",
+          "name_unicode": "50.200",
+          "rdata": "ip-10-6-200-50.example.com.",
           "subdomain": "200",
-          "rdata": "ip-10-6-200-50.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "51.200",
-          "name_unicode": "51.200",
           "comparablev3": "ip-10-6-200-51.example.com.",
           "filepos": "[line:9:5]",
+          "name": "51.200",
+          "name_unicode": "51.200",
+          "rdata": "ip-10-6-200-51.example.com.",
           "subdomain": "200",
-          "rdata": "ip-10-6-200-51.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "52.200",
-          "name_unicode": "52.200",
           "comparablev3": "ip-10-6-200-52.example.com.",
           "filepos": "[line:10:5]",
+          "name": "52.200",
+          "name_unicode": "52.200",
+          "rdata": "ip-10-6-200-52.example.com.",
           "subdomain": "200",
-          "rdata": "ip-10-6-200-52.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "53.200",
-          "name_unicode": "53.200",
           "comparablev3": "ip-10-6-200-53.example.com.",
           "filepos": "[line:11:5]",
+          "name": "53.200",
+          "name_unicode": "53.200",
+          "rdata": "ip-10-6-200-53.example.com.",
           "subdomain": "200",
-          "rdata": "ip-10-6-200-53.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "20.220",
-          "name_unicode": "20.220",
           "comparablev3": "ip-10-6-220-20.example.com.",
           "filepos": "[line:22:5]",
+          "name": "20.220",
+          "name_unicode": "20.220",
+          "rdata": "ip-10-6-220-20.example.com.",
           "subdomain": "220",
-          "rdata": "ip-10-6-220-20.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "30.230",
-          "name_unicode": "30.230",
           "comparablev3": "ip-10-6-230-30.example.com.",
           "filepos": "[line:26:5]",
+          "name": "30.230",
+          "name_unicode": "30.230",
+          "rdata": "ip-10-6-230-30.example.com.",
           "subdomain": "230",
-          "rdata": "ip-10-6-230-30.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         }
-      ]
+      ],
+      "registrar": "none",
+      "uniquename": "6.10.in-addr.arpa"
+    }
+  ],
+  "registrars": [
+    {
+      "name": "none",
+      "type": "-"
     }
   ]
 }

@@ -1,59 +1,59 @@
 {
+  "dns_providers": [],
+  "domains": [
+    {
+      "dnsProviders": {},
+      "name": "foo.com",
+      "records": [
+        {
+          "comparablev3": "1.2.3.4",
+          "filepos": "[line:4:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "1.2.3.4",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "1.2.3.5",
+          "filepos": "[line:5:5]",
+          "name": "p1",
+          "name_unicode": "p1",
+          "rdata": "1.2.3.5",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "1.2.4.3",
+          "filepos": "[line:6:5]",
+          "name": "p255",
+          "name_unicode": "p255",
+          "rdata": "1.2.4.3",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "190.2.3.4",
+          "filepos": "[line:9:5]",
+          "name": "yyy",
+          "name_unicode": "yyy",
+          "rdata": "190.2.3.4",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "Third-Party",
+      "uniquename": "foo.com"
+    }
+  ],
   "registrars": [
     {
       "name": "Third-Party",
       "type": "-"
-    }
-  ],
-  "dns_providers": [],
-  "domains": [
-    {
-      "name": "foo.com",
-      "uniquename": "foo.com",
-      "registrar": "Third-Party",
-      "dnsProviders": {},
-      "records": [
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "@",
-          "name_unicode": "@",
-          "comparablev3": "1.2.3.4",
-          "filepos": "[line:4:5]",
-          "rdata": "1.2.3.4"
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "p1",
-          "name_unicode": "p1",
-          "comparablev3": "1.2.3.5",
-          "filepos": "[line:5:5]",
-          "rdata": "1.2.3.5"
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "p255",
-          "name_unicode": "p255",
-          "comparablev3": "1.2.4.3",
-          "filepos": "[line:6:5]",
-          "rdata": "1.2.4.3"
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "yyy",
-          "name_unicode": "yyy",
-          "comparablev3": "190.2.3.4",
-          "filepos": "[line:9:5]",
-          "rdata": "190.2.3.4"
-        }
-      ]
     }
   ]
 }

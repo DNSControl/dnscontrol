@@ -1,10 +1,4 @@
 {
-  "registrars": [
-    {
-      "name": "Third-Party",
-      "type": "-"
-    }
-  ],
   "dns_providers": [
     {
       "name": "Cloudflare",
@@ -13,56 +7,62 @@
   ],
   "domains": [
     {
-      "name": "foo.com",
-      "uniquename": "foo.com",
-      "registrar": "Third-Party",
-      "dnsProviders": {
-        "Cloudflare": -1
-      },
       "dnsProviderOrder": [
         "Cloudflare"
       ],
+      "dnsProviders": {
+        "Cloudflare": -1
+      },
+      "name": "foo.com",
       "records": [
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "@",
-          "name_unicode": "@",
           "comparablev3": "3.3.3.3",
+          "filepos": "[line:15:5]",
           "meta": {
             "transform": "0.0.0.0 ~ 1.1.1.0 ~ 2.2.2.2 ~  ; 1.1.1.1 ~ 2.2.2.2 ~  ~ 3.3.3.3,4.4.4.4,5.5.5.5"
           },
-          "filepos": "[line:15:5]",
-          "rdata": "3.3.3.3"
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
           "name": "@",
           "name_unicode": "@",
+          "rdata": "3.3.3.3",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
           "comparablev3": "4.4.4.4",
+          "filepos": "[line:15:5]",
           "meta": {
             "transform": "0.0.0.0 ~ 1.1.1.0 ~ 2.2.2.2 ~  ; 1.1.1.1 ~ 2.2.2.2 ~  ~ 3.3.3.3,4.4.4.4,5.5.5.5"
           },
-          "filepos": "[line:15:5]",
-          "rdata": "4.4.4.4"
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
           "name": "@",
           "name_unicode": "@",
+          "rdata": "4.4.4.4",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
           "comparablev3": "5.5.5.5",
+          "filepos": "[line:15:5]",
           "meta": {
             "transform": "0.0.0.0 ~ 1.1.1.0 ~ 2.2.2.2 ~  ; 1.1.1.1 ~ 2.2.2.2 ~  ~ 3.3.3.3,4.4.4.4,5.5.5.5"
           },
-          "filepos": "[line:15:5]",
-          "rdata": "5.5.5.5"
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "5.5.5.5",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "Third-Party",
+      "uniquename": "foo.com"
+    }
+  ],
+  "registrars": [
+    {
+      "name": "Third-Party",
+      "type": "-"
     }
   ]
 }

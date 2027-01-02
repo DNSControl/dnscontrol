@@ -1,10 +1,4 @@
 {
-  "registrars": [
-    {
-      "name": "none",
-      "type": "-"
-    }
-  ],
   "dns_providers": [
     {
       "name": "bind",
@@ -13,92 +7,98 @@
   ],
   "domains": [
     {
-      "name": "d.c.b.a.1.1.0.2.ip6.arpa",
-      "uniquename": "d.c.b.a.1.1.0.2.ip6.arpa",
-      "registrar": "none",
-      "dnsProviders": {
-        "bind": -1
-      },
       "dnsProviderOrder": [
         "bind"
       ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "d.c.b.a.1.1.0.2.ip6.arpa",
       "records": [
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
-          "name_unicode": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "comparablev3": "host11.example.com.",
           "filepos": "[line:2:5]",
-          "rdata": "host11.example.com."
+          "name": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "name_unicode": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "rdata": "host11.example.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
-          "name_unicode": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "comparablev3": "host22.example.com.",
           "filepos": "[line:3:5]",
-          "rdata": "host22.example.com."
+          "name": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "name_unicode": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "rdata": "host22.example.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         }
-      ]
+      ],
+      "registrar": "none",
+      "uniquename": "d.c.b.a.1.1.0.2.ip6.arpa"
     },
     {
-      "name": "8.b.d.0.1.0.0.2.ip6.arpa",
-      "uniquename": "8.b.d.0.1.0.0.2.ip6.arpa",
-      "registrar": "none",
-      "dnsProviders": {
-        "bind": -1
-      },
       "dnsProviderOrder": [
         "bind"
       ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "8.b.d.0.1.0.0.2.ip6.arpa",
       "records": [
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
-          "name_unicode": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "comparablev3": "server11.example.com.",
           "filepos": "[line:7:5]",
-          "rdata": "server11.example.com."
+          "name": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "name_unicode": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "rdata": "server11.example.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
-          "name_unicode": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "comparablev3": "server22.example.com.",
           "filepos": "[line:8:5]",
-          "rdata": "server22.example.com."
+          "name": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "name_unicode": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "rdata": "server22.example.com.",
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "d.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
-          "name_unicode": "d.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "comparablev3": "abcd.example.com.",
           "filepos": "[line:12:5]",
+          "name": "d.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "name_unicode": "d.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "rdata": "abcd.example.com.",
           "subdomain": "d.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
-          "rdata": "abcd.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         },
         {
-          "typenum": 12,
-          "type": "PTR",
-          "ttl": 300,
-          "name": "e.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
-          "name_unicode": "e.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "comparablev3": "abce.example.com.",
           "filepos": "[line:13:5]",
+          "name": "e.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "name_unicode": "e.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
+          "rdata": "abce.example.com.",
           "subdomain": "d.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
-          "rdata": "abce.example.com."
+          "ttl": 300,
+          "type": "PTR",
+          "typenum": 12
         }
-      ]
+      ],
+      "registrar": "none",
+      "uniquename": "8.b.d.0.1.0.0.2.ip6.arpa"
+    }
+  ],
+  "registrars": [
+    {
+      "name": "none",
+      "type": "-"
     }
   ]
 }

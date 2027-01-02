@@ -1,146 +1,146 @@
 {
+  "dns_providers": [],
+  "domains": [
+    {
+      "dnsProviders": {},
+      "name": "domain.tld",
+      "records": [
+        {
+          "comparablev3": "127.0.0.1",
+          "filepos": "[line:4:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "127.0.0.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "b.domain.tld.",
+          "filepos": "[line:6:5]",
+          "name": "a",
+          "name_unicode": "a",
+          "rdata": "b.domain.tld.",
+          "ttl": 300,
+          "type": "CNAME",
+          "typenum": 5
+        },
+        {
+          "comparablev3": "127.0.0.3",
+          "filepos": "[line:9:5]",
+          "name": "aaa",
+          "name_unicode": "aaa",
+          "rdata": "127.0.0.3",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "d.domain.tld.",
+          "filepos": "[line:10:5]",
+          "name": "c",
+          "name_unicode": "c",
+          "rdata": "d.domain.tld.",
+          "ttl": 300,
+          "type": "CNAME",
+          "typenum": 5
+        },
+        {
+          "comparablev3": "127.0.0.7",
+          "filepos": "[line:22:5]",
+          "name": "sub",
+          "name_unicode": "sub",
+          "rdata": "127.0.0.7",
+          "subdomain": "sub",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "127.0.0.4",
+          "filepos": "[line:13:5]",
+          "name": "bbb.sub",
+          "name_unicode": "bbb.sub",
+          "rdata": "127.0.0.4",
+          "subdomain": "sub",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "127.0.0.5",
+          "filepos": "[line:14:5]",
+          "name": "ccc.sub",
+          "name_unicode": "ccc.sub",
+          "rdata": "127.0.0.5",
+          "subdomain": "sub",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "f.sub.domain.tld.",
+          "filepos": "[line:15:5]",
+          "name": "e.sub",
+          "name_unicode": "e.sub",
+          "rdata": "f.sub.domain.tld.",
+          "subdomain": "sub",
+          "ttl": 300,
+          "type": "CNAME",
+          "typenum": 5
+        },
+        {
+          "comparablev3": "j.sub.domain.tld.",
+          "filepos": "[line:23:5]",
+          "name": "i.sub",
+          "name_unicode": "i.sub",
+          "rdata": "j.sub.domain.tld.",
+          "subdomain": "sub",
+          "ttl": 300,
+          "type": "CNAME",
+          "typenum": 5
+        },
+        {
+          "comparablev3": "127.0.0.6",
+          "filepos": "[line:18:5]",
+          "name": "ddd.sub.sub",
+          "name_unicode": "ddd.sub.sub",
+          "rdata": "127.0.0.6",
+          "subdomain": "sub.sub",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "h.sub.sub.domain.tld.",
+          "filepos": "[line:19:5]",
+          "name": "g.sub.sub",
+          "name_unicode": "g.sub.sub",
+          "rdata": "h.sub.sub.domain.tld.",
+          "subdomain": "sub.sub",
+          "ttl": 300,
+          "type": "CNAME",
+          "typenum": 5
+        },
+        {
+          "comparablev3": "127.0.0.2",
+          "filepos": "[line:5:5]",
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "127.0.0.2",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "Third-Party",
+      "uniquename": "domain.tld"
+    }
+  ],
   "registrars": [
     {
       "name": "Third-Party",
       "type": "-"
-    }
-  ],
-  "dns_providers": [],
-  "domains": [
-    {
-      "name": "domain.tld",
-      "uniquename": "domain.tld",
-      "registrar": "Third-Party",
-      "dnsProviders": {},
-      "records": [
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "@",
-          "name_unicode": "@",
-          "comparablev3": "127.0.0.1",
-          "filepos": "[line:4:5]",
-          "rdata": "127.0.0.1"
-        },
-        {
-          "typenum": 5,
-          "type": "CNAME",
-          "ttl": 300,
-          "name": "a",
-          "name_unicode": "a",
-          "comparablev3": "b.domain.tld.",
-          "filepos": "[line:6:5]",
-          "rdata": "b.domain.tld."
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "aaa",
-          "name_unicode": "aaa",
-          "comparablev3": "127.0.0.3",
-          "filepos": "[line:9:5]",
-          "rdata": "127.0.0.3"
-        },
-        {
-          "typenum": 5,
-          "type": "CNAME",
-          "ttl": 300,
-          "name": "c",
-          "name_unicode": "c",
-          "comparablev3": "d.domain.tld.",
-          "filepos": "[line:10:5]",
-          "rdata": "d.domain.tld."
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "sub",
-          "name_unicode": "sub",
-          "comparablev3": "127.0.0.7",
-          "filepos": "[line:22:5]",
-          "subdomain": "sub",
-          "rdata": "127.0.0.7"
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "bbb.sub",
-          "name_unicode": "bbb.sub",
-          "comparablev3": "127.0.0.4",
-          "filepos": "[line:13:5]",
-          "subdomain": "sub",
-          "rdata": "127.0.0.4"
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "ccc.sub",
-          "name_unicode": "ccc.sub",
-          "comparablev3": "127.0.0.5",
-          "filepos": "[line:14:5]",
-          "subdomain": "sub",
-          "rdata": "127.0.0.5"
-        },
-        {
-          "typenum": 5,
-          "type": "CNAME",
-          "ttl": 300,
-          "name": "e.sub",
-          "name_unicode": "e.sub",
-          "comparablev3": "f.sub.domain.tld.",
-          "filepos": "[line:15:5]",
-          "subdomain": "sub",
-          "rdata": "f.sub.domain.tld."
-        },
-        {
-          "typenum": 5,
-          "type": "CNAME",
-          "ttl": 300,
-          "name": "i.sub",
-          "name_unicode": "i.sub",
-          "comparablev3": "j.sub.domain.tld.",
-          "filepos": "[line:23:5]",
-          "subdomain": "sub",
-          "rdata": "j.sub.domain.tld."
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "ddd.sub.sub",
-          "name_unicode": "ddd.sub.sub",
-          "comparablev3": "127.0.0.6",
-          "filepos": "[line:18:5]",
-          "subdomain": "sub.sub",
-          "rdata": "127.0.0.6"
-        },
-        {
-          "typenum": 5,
-          "type": "CNAME",
-          "ttl": 300,
-          "name": "g.sub.sub",
-          "name_unicode": "g.sub.sub",
-          "comparablev3": "h.sub.sub.domain.tld.",
-          "filepos": "[line:19:5]",
-          "subdomain": "sub.sub",
-          "rdata": "h.sub.sub.domain.tld."
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "www",
-          "name_unicode": "www",
-          "comparablev3": "127.0.0.2",
-          "filepos": "[line:5:5]",
-          "rdata": "127.0.0.2"
-        }
-      ]
     }
   ]
 }

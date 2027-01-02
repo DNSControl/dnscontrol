@@ -1,10 +1,4 @@
 {
-  "registrars": [
-    {
-      "name": "Third-Party",
-      "type": "-"
-    }
-  ],
   "dns_providers": [
     {
       "name": "otherconfig",
@@ -21,304 +15,310 @@
   ],
   "domains": [
     {
-      "name": "example.com",
-      "uniquename": "example.com",
-      "registrar": "Third-Party",
-      "dnsProviders": {
-        "otherconfig": -1
-      },
       "dnsProviderOrder": [
         "otherconfig"
       ],
+      "dnsProviders": {
+        "otherconfig": -1
+      },
+      "name": "example.com",
       "records": [
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "main",
-          "name_unicode": "main",
           "comparablev3": "3.3.3.3",
           "filepos": "[line:2:5]",
-          "rdata": "3.3.3.3"
+          "name": "main",
+          "name_unicode": "main",
+          "rdata": "3.3.3.3",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         },
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "www",
-          "name_unicode": "www",
           "comparablev3": "33.33.33.33",
           "filepos": "[line:14:5]",
-          "rdata": "33.33.33.33"
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "33.33.33.33",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "Third-Party",
+      "uniquename": "example.com"
     },
     {
-      "name": "example.com",
-      "tag": "inside",
-      "uniquename": "example.com!inside",
-      "registrar": "Third-Party",
-      "dnsProviders": {
-        "Cloudflare": -1
-      },
       "dnsProviderOrder": [
         "Cloudflare"
       ],
+      "dnsProviders": {
+        "Cloudflare": -1
+      },
+      "name": "example.com",
       "records": [
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "main",
-          "name_unicode": "main",
           "comparablev3": "1.1.1.1",
           "filepos": "[line:6:5]",
-          "rdata": "1.1.1.1"
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
           "name": "main",
           "name_unicode": "main",
+          "rdata": "1.1.1.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
           "comparablev3": "11.11.11.11",
           "filepos": "[line:18:5]",
-          "rdata": "11.11.11.11"
+          "name": "main",
+          "name_unicode": "main",
+          "rdata": "11.11.11.11",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "Third-Party",
+      "tag": "inside",
+      "uniquename": "example.com!inside"
     },
     {
-      "name": "example.com",
-      "tag": "outside",
-      "uniquename": "example.com!outside",
-      "registrar": "Third-Party",
-      "dnsProviders": {
-        "bind": -1
-      },
       "dnsProviderOrder": [
         "bind"
       ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.com",
       "records": [
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "main",
-          "name_unicode": "main",
           "comparablev3": "8.8.8.8",
           "filepos": "[line:10:5]",
-          "rdata": "8.8.8.8"
+          "name": "main",
+          "name_unicode": "main",
+          "rdata": "8.8.8.8",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "Third-Party",
+      "tag": "outside",
+      "uniquename": "example.com!outside"
     },
     {
-      "name": "example.net",
-      "uniquename": "example.net",
-      "registrar": "Third-Party",
-      "dnsProviders": {
-        "bind": -1
-      },
       "dnsProviderOrder": [
         "bind"
       ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.net",
       "records": [
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "main",
-          "name_unicode": "main",
           "comparablev3": "203.0.113.12",
           "filepos": "[line:26:5]",
-          "rdata": "203.0.113.12"
+          "name": "main",
+          "name_unicode": "main",
+          "rdata": "203.0.113.12",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         },
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "www",
-          "name_unicode": "www",
           "comparablev3": "203.0.113.1",
           "filepos": "[line:22:5]",
-          "rdata": "203.0.113.1"
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "203.0.113.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "Third-Party",
+      "uniquename": "example.net"
     },
     {
-      "name": "example.net",
-      "tag": "inside",
-      "uniquename": "example.net!inside",
-      "registrar": "Third-Party",
-      "dnsProviders": {
-        "Cloudflare": -1
-      },
       "dnsProviderOrder": [
         "Cloudflare"
       ],
+      "dnsProviders": {
+        "Cloudflare": -1
+      },
+      "name": "example.net",
       "records": [
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "main",
-          "name_unicode": "main",
           "comparablev3": "192.0.2.1",
           "filepos": "[line:31:5]",
-          "rdata": "192.0.2.1"
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
           "name": "main",
           "name_unicode": "main",
-          "comparablev3": "203.0.113.12",
-          "filepos": "[line:26:5]",
-          "rdata": "203.0.113.12"
+          "rdata": "192.0.2.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         },
         {
-          "typenum": 1,
-          "type": "A",
+          "comparablev3": "203.0.113.12",
+          "filepos": "[line:26:5]",
+          "name": "main",
+          "name_unicode": "main",
+          "rdata": "203.0.113.12",
           "ttl": 300,
-          "name": "www",
-          "name_unicode": "www",
+          "type": "A",
+          "typenum": 1
+        },
+        {
           "comparablev3": "203.0.113.1",
           "filepos": "[line:22:5]",
-          "rdata": "203.0.113.1"
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "203.0.113.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "Third-Party",
+      "tag": "inside",
+      "uniquename": "example.net!inside"
     },
     {
-      "name": "example.net",
-      "tag": "outside",
-      "uniquename": "example.net!outside",
-      "registrar": "Third-Party",
-      "dnsProviders": {
-        "bind": -1
-      },
       "dnsProviderOrder": [
         "bind"
       ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.net",
       "records": [
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "main",
-          "name_unicode": "main",
           "comparablev3": "203.0.113.1",
           "filepos": "[line:36:5]",
-          "rdata": "203.0.113.1"
-        },
-        {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
           "name": "main",
           "name_unicode": "main",
+          "rdata": "203.0.113.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
           "comparablev3": "203.0.113.12",
           "filepos": "[line:26:5]",
-          "rdata": "203.0.113.12"
+          "name": "main",
+          "name_unicode": "main",
+          "rdata": "203.0.113.12",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         },
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "www",
-          "name_unicode": "www",
           "comparablev3": "203.0.113.1",
           "filepos": "[line:22:5]",
-          "rdata": "203.0.113.1"
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "203.0.113.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "Third-Party",
+      "tag": "outside",
+      "uniquename": "example.net!outside"
     },
     {
-      "name": "empty.example.net",
-      "uniquename": "empty.example.net",
-      "registrar": "Third-Party",
-      "dnsProviders": {
-        "bind": -1
-      },
       "dnsProviderOrder": [
         "bind"
       ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "empty.example.net",
       "records": [
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "main",
-          "name_unicode": "main",
           "comparablev3": "203.0.113.22",
           "filepos": "[line:44:5]",
-          "rdata": "203.0.113.22"
+          "name": "main",
+          "name_unicode": "main",
+          "rdata": "203.0.113.22",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         },
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "main.sub",
-          "name_unicode": "main.sub",
           "comparablev3": "203.0.113.22",
           "filepos": "[line:60:5]",
+          "name": "main.sub",
+          "name_unicode": "main.sub",
+          "rdata": "203.0.113.22",
           "subdomain": "sub",
-          "rdata": "203.0.113.22"
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         },
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "www",
-          "name_unicode": "www",
           "comparablev3": "203.0.113.2",
           "filepos": "[line:40:5]",
-          "rdata": "203.0.113.2"
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "203.0.113.2",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "Third-Party",
+      "uniquename": "empty.example.net"
     },
     {
-      "name": "example-b.net",
-      "uniquename": "example-b.net!",
-      "registrar": "Third-Party",
-      "dnsProviders": {
-        "bind": -1
-      },
       "dnsProviderOrder": [
         "bind"
       ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example-b.net",
       "records": [
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "main",
-          "name_unicode": "main",
           "comparablev3": "203.0.113.12",
           "filepos": "[line:52:5]",
-          "rdata": "203.0.113.12"
+          "name": "main",
+          "name_unicode": "main",
+          "rdata": "203.0.113.12",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         },
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "main.sub",
-          "name_unicode": "main.sub",
           "comparablev3": "203.0.113.12",
           "filepos": "[line:56:5]",
+          "name": "main.sub",
+          "name_unicode": "main.sub",
+          "rdata": "203.0.113.12",
           "subdomain": "sub",
-          "rdata": "203.0.113.12"
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         },
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "www",
-          "name_unicode": "www",
           "comparablev3": "203.0.113.1",
           "filepos": "[line:48:5]",
-          "rdata": "203.0.113.1"
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "203.0.113.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "Third-Party",
+      "uniquename": "example-b.net!"
+    }
+  ],
+  "registrars": [
+    {
+      "name": "Third-Party",
+      "type": "-"
     }
   ]
 }

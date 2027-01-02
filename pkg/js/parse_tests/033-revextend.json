@@ -1,10 +1,4 @@
 {
-  "registrars": [
-    {
-      "name": "none",
-      "type": "-"
-    }
-  ],
   "dns_providers": [
     {
       "name": "bind",
@@ -13,104 +7,110 @@
   ],
   "domains": [
     {
-      "name": "8.9.in-addr.arpa",
-      "uniquename": "8.9.in-addr.arpa",
-      "registrar": "none",
-      "dnsProviders": {
-        "bind": -1
-      },
       "dnsProviderOrder": [
         "bind"
       ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "8.9.in-addr.arpa",
       "records": [
         {
-          "typenum": 2,
-          "type": "NS",
-          "ttl": 300,
-          "name": "1.2",
-          "name_unicode": "1.2",
           "comparablev3": "ns1.example.com.",
           "filepos": "[line:6:5]",
-          "rdata": "ns1.example.com."
+          "name": "1.2",
+          "name_unicode": "1.2",
+          "rdata": "ns1.example.com.",
+          "ttl": 300,
+          "type": "NS",
+          "typenum": 2
         },
         {
-          "typenum": 2,
-          "type": "NS",
-          "ttl": 300,
-          "name": "6.7",
-          "name_unicode": "6.7",
           "comparablev3": "ns2.example.org.",
           "filepos": "[line:9:5]",
+          "name": "6.7",
+          "name_unicode": "6.7",
+          "rdata": "ns2.example.org.",
           "subdomain": "7",
-          "rdata": "ns2.example.org."
+          "ttl": 300,
+          "type": "NS",
+          "typenum": 2
         }
-      ]
+      ],
+      "registrar": "none",
+      "uniquename": "8.9.in-addr.arpa"
     },
     {
-      "name": "example.com",
-      "uniquename": "example.com",
-      "registrar": "none",
-      "dnsProviders": {
-        "bind": -1
-      },
       "dnsProviderOrder": [
         "bind"
       ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.com",
       "records": [
         {
-          "typenum": 2,
-          "type": "NS",
-          "ttl": 300,
-          "name": "foo",
-          "name_unicode": "foo",
           "comparablev3": "ns1.fooexample.com.",
           "filepos": "[line:15:5]",
-          "rdata": "ns1.fooexample.com."
+          "name": "foo",
+          "name_unicode": "foo",
+          "rdata": "ns1.fooexample.com.",
+          "ttl": 300,
+          "type": "NS",
+          "typenum": 2
         },
         {
-          "typenum": 2,
-          "type": "NS",
-          "ttl": 300,
-          "name": "more.lego",
-          "name_unicode": "more.lego",
           "comparablev3": "ns1.example.com.",
           "filepos": "[line:19:5]",
+          "name": "more.lego",
+          "name_unicode": "more.lego",
+          "rdata": "ns1.example.com.",
           "subdomain": "lego",
-          "rdata": "ns1.example.com."
+          "ttl": 300,
+          "type": "NS",
+          "typenum": 2
         },
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "ns1.lego",
-          "name_unicode": "ns1.lego",
           "comparablev3": "192.0.2.2",
           "filepos": "[line:21:5]",
+          "name": "ns1.lego",
+          "name_unicode": "ns1.lego",
+          "rdata": "192.0.2.2",
           "subdomain": "lego",
-          "rdata": "192.0.2.2"
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         },
         {
-          "typenum": 2,
-          "type": "NS",
-          "ttl": 300,
-          "name": "short.lego",
-          "name_unicode": "short.lego",
           "comparablev3": "ns1.lego.example.com.",
           "filepos": "[line:20:5]",
+          "name": "short.lego",
+          "name_unicode": "short.lego",
+          "rdata": "ns1.lego.example.com.",
           "subdomain": "lego",
-          "rdata": "ns1.lego.example.com."
+          "ttl": 300,
+          "type": "NS",
+          "typenum": 2
         },
         {
-          "typenum": 1,
-          "type": "A",
-          "ttl": 300,
-          "name": "ns1",
-          "name_unicode": "ns1",
           "comparablev3": "192.0.2.1",
           "filepos": "[line:16:5]",
-          "rdata": "192.0.2.1"
+          "name": "ns1",
+          "name_unicode": "ns1",
+          "rdata": "192.0.2.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
         }
-      ]
+      ],
+      "registrar": "none",
+      "uniquename": "example.com"
+    }
+  ],
+  "registrars": [
+    {
+      "name": "none",
+      "type": "-"
     }
   ]
 }
