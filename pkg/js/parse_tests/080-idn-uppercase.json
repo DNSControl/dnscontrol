@@ -1,0 +1,80 @@
+{
+  "dns_providers": [
+    {
+      "name": "bind",
+      "type": "CLOUDFLAREAPI"
+    }
+  ],
+  "domains": [
+    {
+      "dnsProviderOrder": [
+        "bind"
+      ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "xn--d1acufc.xn--p1ai",
+      "records": [
+        {
+          "comparablev3": "192.0.2.1",
+          "filepos": "[line:4:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "192.0.2.1",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "10 mail.example.com.",
+          "filepos": "[line:7:5]",
+          "name": "@",
+          "name_unicode": "@",
+          "rdata": "10 mail.example.com.",
+          "ttl": 300,
+          "type": "MX",
+          "typenum": 15
+        },
+        {
+          "comparablev3": "xn--t1a.xn--d1acufc.xn--p1ai.",
+          "filepos": "[line:6:5]",
+          "name": "www",
+          "name_unicode": "www",
+          "rdata": "xn--t1a.xn--d1acufc.xn--p1ai.",
+          "ttl": 300,
+          "type": "CNAME",
+          "typenum": 5
+        },
+        {
+          "comparablev3": "192.0.2.3",
+          "filepos": "[line:13:5]",
+          "name": "xn--v1a.xn--f1a",
+          "name_unicode": "\u0446.\u0436",
+          "rdata": "192.0.2.3",
+          "subdomain": "xn--f1a",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "192.0.2.2",
+          "filepos": "[line:5:5]",
+          "name": "xn--t1a",
+          "name_unicode": "\u0444",
+          "rdata": "192.0.2.2",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        }
+      ],
+      "registrar": "none",
+      "uniquename": "xn--d1acufc.xn--p1ai"
+    }
+  ],
+  "registrars": [
+    {
+      "name": "none",
+      "type": "-"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import (
 
 	dnsv2 "codeberg.org/miekg/dns"
 	dnsutilv2 "codeberg.org/miekg/dns/dnsutil"
-	"golang.org/x/net/idna"
+	"github.com/DNSControl/dnscontrol/v5/pkg/domaintags"
 )
 
 func init() {
@@ -119,11 +119,10 @@ func BuilderMigadu(dc *DomainConfig, ttl uint32, args []any, subdomain string) (
 	// The DKIM targets embed the mail domain, so it has to be the name the
 	// records are created under. A mismatch would publish another domain's
 	// DKIM targets.
-	mailDomain, err := idna.ToASCII(strings.TrimRight(strings.TrimSpace(name), "."))
+	mailDomain, err := domaintags.ToASCIILower(strings.TrimRight(strings.TrimSpace(name), "."))
 	if err != nil {
 		return nil, fmt.Errorf("%sthe domain name is not a valid IDNA name: %w", errPrefix, err)
 	}
-	mailDomain = strings.ToLower(mailDomain)
 	recordName := dc.Name
 	if label != "@" {
 		recordName = label + "." + dc.Name

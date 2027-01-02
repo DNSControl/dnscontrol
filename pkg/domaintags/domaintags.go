@@ -47,11 +47,10 @@ func MakeDomainNameVarieties(n string) *DomainNameVarieties {
 		nameRaw = n[0:len(nameRaw)]
 	}
 
-	nameASCII, err = idna.ToASCII(nameRaw)
+	nameASCII, err = ToASCIILower(nameRaw)
 	if err != nil {
 		nameASCII = nameRaw // Fallback to raw name on error.
 	} else {
-		nameASCII = strings.ToLower(nameASCII)
 		// Avoid pointless duplication.
 		if strings.HasPrefix(n, nameASCII) {
 			nameASCII = n[0:len(nameASCII)]
