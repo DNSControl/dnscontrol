@@ -45,7 +45,7 @@ A typical DNS provider implements 5 methods and DNSControl takes care of the res
 - Initialize() -- Initialize a fresh provider instance from credentials and metadata.
 - GetZoneRecords() -- Download the list of DNS records.
 - GetZoneRecordsCorrections() -- Generate a list of corrections.
-- GetNameservers() -- Query the API and return the list of parent nameservers.
+- GetNameservers() -- Return the nameservers this provider adds to the zone's delegation (see [Nameservers and surveying zones](#nameservers-and-surveying-zones)).
 - AuditRecords() -- Validate records without credentials or initialization.
 
 These methods cover initialization, validation, and the operations needed for `dnscontrol preview` and `dnscontrol push`.
@@ -206,6 +206,49 @@ The function `GetZoneRecordsCorrections()` is a bit interesting. It returns a li
 - Of course, if you need to create a `models.RecordConfig` please use the factories listed above.
 
 The remaining steps assume you're creating a DNS Service Provider.
+
+### Nameservers and surveying zones
+
+`GetNameservers()` returns the nameservers this provider adds to the zone's
+delegation at the registrar, without trailing dots. It might query the API,
+or return a fixed list.
+
+- An empty list means there are none to add. A provider with no delegation
+  information for a zone (private or internal DNS, for example) returns an
+  empty list.
+- Some registrars require the delegation to be updated without the DNS
+  provider's default nameservers. A provider whose defaults must be left out
+  does not return them, so that they are not sent when the delegation is
+  corrected.
+- If the nameservers can not be determined, return an error, not an empty
+  list.
+
+`dnscontrol newpreview` and `newpush` start by surveying the zones: which
+exist at the provider (and so need not be created), the provider's ID for
+each, and their nameservers. If the provider implements
+[`providers.ZoneSurveyor`](https://pkg.go.dev/github.com/DNSControl/dnscontrol/v5/pkg/providers#ZoneSurveyor),
+its `SurveyZones()` is called once with all the zones of a credentials entry
+(one call per distinct `SERVICE()` metadata). Otherwise DNSControl calls
+`ListZones()` (if implemented) and then `GetNameservers()` for each zone,
+which is slower and can not tell split horizon zones apart.
+
+`SurveyZones(zones []*providers.ZoneSurvey) error` fills in, for each zone:
+
+- `Exists`: the zone exists at the provider.
+- `ID`: the ID the provider's API uses for the zone: the zone name, or an
+  opaque string. It must be set if the zone exists, and `""` if not.
+- `Nameservers` and `NameserversKnown`: as `GetNameservers()` would return
+  them. Leave `NameserversKnown` false if the provider can not tell. You may
+  skip gathering them when `WantNameservers` is false (the zone's delegation
+  will not be checked).
+- `NameserverAddrs`: the IPv4 and IPv6 addresses of the nameservers, if the
+  API reports them, keyed by the nameserver's name.
+- `Err`: set this if one zone could not be checked. Returning an error
+  instead makes every zone unknown.
+
+Use as few API calls as possible: typically one call that lists every zone
+with its ID and nameservers. Each `ZoneSurvey` includes the zone's `Tag`;
+use it if the API names split horizon zones by tag.
 
 ## Step 7: Create `auditrecords.go`
 

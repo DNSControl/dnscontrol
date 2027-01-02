@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"slices"
 	"strings"
 
 	"github.com/DNSControl/dnscontrol/v5/pkg/bindserial"
@@ -42,7 +41,6 @@ type PreviewArgs struct {
 	PlanFilterArgs
 	Notify            bool
 	WarnChanges       bool
-	ConcurMode        string
 	ConcurMax         int // Maximum number of concurrent connections
 	NoPopulate        bool
 	PopulateOnPreview bool
@@ -74,24 +72,11 @@ func (args *PreviewArgs) flags() []cli.Flag {
 		Destination: &args.WarnChanges,
 		Usage:       `set to true for non-zero return code if there are changes`,
 	})
-	flags = append(flags, &cli.StringFlag{
-		Name:        "cmode",
-		Destination: &args.ConcurMode,
-		Value:       "concurrent",
-		Usage:       `Which providers to run concurrently: concurrent, none, all`,
-		Action: func(ctx context.Context, c *cli.Command, s string) error {
-			if !slices.Contains([]string{"concurrent", "none", "all"}, s) {
-				fmt.Printf("%q is not a valid option for --cmode.  Values are: concurrent, none, all\n", s)
-				os.Exit(1)
-			}
-			return nil
-		},
-	})
 	flags = append(flags, &cli.IntFlag{
 		Name:        "cmax",
 		Destination: &args.ConcurMax,
 		Value:       100,
-		Usage:       `Maximum number of concurrent connections`,
+		Usage:       `Maximum number of concurrent provider calls (1 runs them one at a time)`,
 		Action: func(ctx context.Context, c *cli.Command, v int) error {
 			if v < 1 {
 				fmt.Printf("%d is not a valid value for --cmax.  Values must be 1 or greater\n", v)
@@ -256,10 +241,20 @@ func run(args PreviewArgs, push bool, interactive bool, out printer.CLI, report 
 		return nil
 	}
 
+	o.DebugOp("Initializing the DNS providers.\n")
+	if err := initPlanDrivers(cfg, providerConfigs, plan); err != nil {
+		return err
+	}
+	o.DebugOp("Surveying the zones.\n")
+	gatherErr := plan.Gather(GatherOptions{ConcurMax: args.ConcurMax})
+
 	o.Phase("GATHER PHASE:")
 	PrintPlan(plan)
 	o.Phase("CHANGE PHASE:")
 	PrintZones(plan)
+	if gatherErr != nil {
+		return gatherErr
+	}
 
 	// // Group configured providers by provider type and credential entry, then
 	// // list the zones that use each combination.

@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
@@ -24,6 +25,10 @@ type Plan struct {
 
 	// Out is where the plan and its phases print. A nil Out prints nothing.
 	Out *printer.Output
+
+	// Gathered reports that Gather has filled in the ZonePlans' Existence,
+	// ZoneID and nameservers.
+	Gathered bool
 }
 
 // ProviderPlan is the work to be done for one provider type (BIND, GANDI_V5, etc.).
@@ -53,6 +58,36 @@ type ZonePlan struct {
 
 	SkipPopulate bool // Do not create the zone at this provider (--populate-zones).
 	SkipRecords  bool // Do not update the zone's records at this provider (--update-records).
+
+	// Set by Plan.Gather (see providers.ZoneSurvey):
+
+	Existence        ZoneExistence                     // Whether the zone exists at the provider.
+	ZoneID           string                            // The provider's ID for the zone; "" unless Existence is ZoneExists.
+	Nameservers      []*models.Nameserver              // The nameservers the provider adds to the delegation. Ignored unless NameserversKnown.
+	NameserversKnown bool                              // Nameservers was gathered.
+	NameserverAddrs  map[string]models.NameserverAddrs // The nameservers' addresses, by name, for those that are known.
+}
+
+// ZoneExistence is whether a zone exists at a provider.
+type ZoneExistence int
+
+// The values of ZoneExistence.
+const (
+	ExistenceUnknown ZoneExistence = iota // Not gathered, or the provider can not tell.
+	ZoneExists
+	ZoneMissing
+)
+
+// String returns "unknown", "exists" or "missing".
+func (e ZoneExistence) String() string {
+	switch e {
+	case ZoneExists:
+		return "exists"
+	case ZoneMissing:
+		return "missing"
+	default:
+		return "unknown"
+	}
 }
 
 // ZoneChange is the CHANGE PHASE work for one zone.
@@ -155,7 +190,7 @@ func registrarName(dc *models.DomainConfig) string {
 }
 
 // IsEmpty reports whether the plan has nothing in it.
-func (p Plan) IsEmpty() bool { return len(p.Zones) == 0 }
+func (plan Plan) IsEmpty() bool { return len(plan.Zones) == 0 }
 
 // PrintPlan prints the GATHER PHASE of the plan as printer.ItemPlan lines
 // (printed only with --full and --debug): provider types, then the
@@ -186,7 +221,7 @@ func PrintPlan(plan Plan) {
 						skips = append(skips, "records")
 					}
 				}
-				o.Plan("    %s%s\n", zoneLabel(zp.UniqueName, zp.Domain.RegistrarInstance), skipLabel(skips))
+				o.Plan("    %s%s%s\n", zoneLabel(zp.UniqueName, zp.Domain.RegistrarInstance), skipLabel(skips), gatherLabel(plan, zp))
 			}
 		}
 	}
@@ -210,6 +245,37 @@ func PrintZones(plan Plan) {
 		for _, p := range zc.DNSProviders {
 			o.Plan("  %s\n", p.Name)
 		}
+	}
+}
+
+// gatherLabel returns what Gather learned about a zone, for PrintPlan:
+// " [missing]" or " [unknown]", and with --debug " [id=ID ns=NS]" for a
+// zone that exists. It returns "" if the plan was not gathered.
+func gatherLabel(plan Plan, zp ZonePlan) string {
+	if !plan.Gathered || zp.DNSProvider == nil {
+		return ""
+	}
+	switch zp.Existence {
+	case ZoneMissing:
+		return " [missing]"
+	case ZoneExists:
+		if plan.Out.Preset() != printer.PresetDebug {
+			return ""
+		}
+		ns := "?"
+		if zp.NameserversKnown {
+			names := make([]string, len(zp.Nameservers))
+			for i, n := range zp.Nameservers {
+				names[i] = n.Name
+			}
+			ns = strings.Join(names, ",")
+			if ns == "" {
+				ns = "none"
+			}
+		}
+		return fmt.Sprintf(" [id=%s ns=%s]", zp.ZoneID, ns)
+	default:
+		return " [unknown]"
 	}
 }
 
