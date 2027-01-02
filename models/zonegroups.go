@@ -10,9 +10,8 @@ import (
 // zone group (see SET_ZONE_GROUPS()). Group names are used in filter
 // lists on the command line, such as "--zones GROUP=primary", so they
 // must not contain the characters those lists use and must not be one
-// of the words the lists reserve.
-//
-// Keep in sync with _zoneGroupNameError in pkg/js/helpers.js.
+// of the words the lists reserve. It is the only place these rules are
+// checked: SET_ZONE_GROUPS() stores names as given.
 func ValidateZoneGroupName(name string) error {
 	if name == "" {
 		return fmt.Errorf("group name must not be empty")

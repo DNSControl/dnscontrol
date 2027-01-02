@@ -6,13 +6,20 @@ parameter_types:
   "groups...": string[]
 ---
 
+{% hint style="warning" %}
+**EXPERIMENTAL**: `SET_ZONE_GROUPS` is an experimental feature. It may
+change in incompatible ways or be removed in a future release. Nothing
+uses zone groups at this time.
+{% endhint %}
+
 `SET_ZONE_GROUPS` adds the zone to one or more groups. A group is a
 label, such as `primary` or `eu`, that can be used later to select a
 set of zones without listing each one.
 
 A zone can be in any number of groups. Each call adds to the groups
 already set; a group that is already set is ignored. The groups are
-kept in the order they are first added.
+kept in the order they are first added. `SET_ZONE_GROUPS()` with no
+arguments does nothing.
 
 `SET_ZONE_GROUPS` can be used in [`D`](../top-level-functions/D.md),
 [`D_EXTEND`](../top-level-functions/D_EXTEND.md) and

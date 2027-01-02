@@ -31,6 +31,7 @@ func ValidateAndNormalizeConfig(config *models.DNSConfig) (errs []error) {
 	// no work here: they are put into canonical form when they are constructed.
 	for _, domain := range config.Domains {
 		errs = append(errs, normalizeNameservers(domain)...)
+		errs = append(errs, normalizeZoneGroups(domain)...)
 	}
 
 	// Phase 3: Check each record, including those added in phase 1.
@@ -92,9 +93,6 @@ func checkRecords(domain *models.DomainConfig) (errs []error) {
 
 // checkZone runs the zone-wide checks on a domain.
 func checkZone(d *models.DomainConfig) (errs []error) {
-	// Check the zone's group names. SET_ZONE_GROUPS() checks them too,
-	// but an IR file (--ir) does not go through SET_ZONE_GROUPS().
-	errs = append(errs, checkZoneGroups(d)...)
 	identityFn := domainRecordIdentity(d)
 	// Check that CNAMES don't have to co-exist with any other records
 	errs = append(errs, checkCNAMEs(d, identityFn)...)

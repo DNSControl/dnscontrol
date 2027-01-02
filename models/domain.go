@@ -52,7 +52,8 @@ type DomainConfig struct {
 	AutoDNSSEC string `json:"auto_dnssec,omitempty"` // "", "on", "off"
 
 	// ZoneGroups lists the groups the zone is in, in the order they were
-	// added by SET_ZONE_GROUPS(). Each name is unique.
+	// added by SET_ZONE_GROUPS(). pkg/normalize validates the names and
+	// removes duplicates. EXPERIMENTAL: nothing uses this yet.
 	ZoneGroups []string `json:"zone_groups,omitempty"`
 	// DNSSEC        bool              `json:"dnssec,omitempty"`
 
