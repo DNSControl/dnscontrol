@@ -1280,6 +1280,58 @@ function ENSURE_ABSENT_REC() {
 //   return r;
 // }
 
+// SET_ZONE_GROUPS(group, ...)
+// Adds the zone to one or more groups. Groups are used to select zones
+// on the command line. Duplicates are ignored. It may be used in D(),
+// D_EXTEND() and DEFAULTS().
+function SET_ZONE_GROUPS() {
+    var groups = [];
+    for (var i = 0; i < arguments.length; i++) {
+        var g = arguments[i];
+        var err = _zoneGroupNameError(g);
+        if (err) {
+            throw "SET_ZONE_GROUPS: " + err;
+        }
+        groups.push(g);
+    }
+    if (groups.length === 0) {
+        throw "SET_ZONE_GROUPS: at least one group name is required";
+    }
+    return function (d) {
+        if (d.zone_groups === undefined) {
+            d.zone_groups = [];
+        }
+        for (var i = 0; i < groups.length; i++) {
+            if (d.zone_groups.indexOf(groups[i]) === -1) {
+                d.zone_groups.push(groups[i]);
+            }
+        }
+    };
+}
+
+// _zoneGroupNameError returns why name can not be a zone group, or "".
+// Keep in sync with models.ValidateZoneGroupName.
+function _zoneGroupNameError(name) {
+    if (typeof name !== "string") {
+        return "group name must be a string, got " + typeof name;
+    }
+    if (name === "") {
+        return "group name must not be empty";
+    }
+    if (/[,=*!\s]/.test(name)) {
+        return (
+            "group name " +
+            JSON.stringify(name) +
+            " must not contain a comma, '=', '*', '!' or whitespace"
+        );
+    }
+    var lower = name.toLowerCase();
+    if (lower === "all" || lower === "none") {
+        return "group name " + JSON.stringify(name) + " is reserved";
+    }
+    return "";
+}
+
 // AUTODNSSEC
 // Permitted values are:
 // ""  Do not modify the setting (the default)

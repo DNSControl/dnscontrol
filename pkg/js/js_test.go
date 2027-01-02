@@ -209,6 +209,13 @@ func TestErrors(t *testing.T) {
 		{"MIGADU_BUILDER unknown option", `D("foo.com","reg",MIGADU_BUILDER("foo.com",{ttl:"1h"}))`},
 		{"MIGADU_BUILDER label without the mail domain", `D("foo.com","reg",MIGADU_BUILDER("foo.com",{label:"mail"}))`},
 		{"MIGADU_BUILDER with a record modifier", `D("foo.com","reg",MIGADU_BUILDER("foo.com",{},CF_PROXY_OFF))`},
+		{"SET_ZONE_GROUPS no args", `D("foo.com","reg",SET_ZONE_GROUPS())`},
+		{"SET_ZONE_GROUPS empty", `D("foo.com","reg",SET_ZONE_GROUPS(""))`},
+		{"SET_ZONE_GROUPS comma", `D("foo.com","reg",SET_ZONE_GROUPS("a,b"))`},
+		{"SET_ZONE_GROUPS bang", `D("foo.com","reg",SET_ZONE_GROUPS("!a"))`},
+		{"SET_ZONE_GROUPS reserved all", `D("foo.com","reg",SET_ZONE_GROUPS("ALL"))`},
+		{"SET_ZONE_GROUPS reserved none", `D("foo.com","reg",SET_ZONE_GROUPS("none"))`},
+		{"SET_ZONE_GROUPS not a string", `D("foo.com","reg",SET_ZONE_GROUPS(1))`},
 	}
 	for _, tst := range tests {
 		t.Run(tst.desc, func(t *testing.T) {
