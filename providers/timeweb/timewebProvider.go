@@ -127,19 +127,6 @@ func (p *timewebProvider) GetNameservers(string) ([]*models.Nameserver, error) {
 	return models.ToNameservers(nameservers)
 }
 
-// ListZones returns the domains in the Timeweb account.
-func (p *timewebProvider) ListZones() ([]string, error) {
-	domains, err := p.api.listDomains()
-	if err != nil {
-		return nil, err
-	}
-	names := make([]string, 0, len(domains))
-	for _, d := range domains {
-		names = append(names, d.FQDN)
-	}
-	return names, nil
-}
-
 // EnsureZoneExists adds the domain to the account when it is not there yet.
 func (p *timewebProvider) EnsureZoneExists(dc *models.DomainConfig) error {
 	_, err := p.api.getDomain(dc.Name)

@@ -145,11 +145,6 @@ func (c *cloudflareProvider) GetNameservers(domain string) ([]*models.Nameserver
 	return models.ToNameservers(z.NameServers)
 }
 
-// ListZones returns a list of the DNS zones.
-func (c *cloudflareProvider) ListZones() ([]string, error) {
-	return c.zoneCache.GetZoneNames()
-}
-
 // GetZoneRecords gets the records of a zone and returns them in RecordConfig format.
 func (c *cloudflareProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {
 	domainID, err := c.getDomainID(dc.Name)

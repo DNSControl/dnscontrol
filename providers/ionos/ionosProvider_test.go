@@ -335,17 +335,6 @@ func TestGetNameserversReadsEnabledApexNS(t *testing.T) {
 	}
 }
 
-func TestListZones(t *testing.T) {
-	p, _ := newTestProvider(t)
-	got, err := p.ListZones()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(got, []string{"example.com"}) {
-		t.Errorf("zones = %v", got)
-	}
-}
-
 func TestAPIErrorCarriesCodeAndMessage(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)

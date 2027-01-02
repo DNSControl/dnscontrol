@@ -142,22 +142,6 @@ func newLiveDNSClient(client *gandiv5Provider) *livedns.LiveDNS {
 	return g
 }
 
-// // ListZones lists the zones on this account.
-func (client *gandiv5Provider) ListZones() ([]string, error) {
-	g := newLiveDNSClient(client)
-
-	listResp, err := withRetry("list zones", g.ListDomains)
-	if err != nil {
-		return nil, err
-	}
-
-	zones := make([]string, len(listResp))
-	for i, zone := range listResp {
-		zones[i] = zone.FQDN
-	}
-	return zones, nil
-}
-
 // GetZoneRecords gathers the DNS records and converts them to
 // dnscontrol's format.
 func (client *gandiv5Provider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {

@@ -312,10 +312,6 @@ func (api *autoDNSProvider) EnsureZoneExists(dc *models.DomainConfig) error {
 	return err
 }
 
-func (api *autoDNSProvider) ListZones() ([]string, error) {
-	return api.getZones()
-}
-
 func (api *autoDNSProvider) GetRegistrarCorrections(dc *models.DomainConfig) ([]*models.Correction, error) {
 	domain, err := api.getDomain(dc.Name)
 	if err != nil {

@@ -151,19 +151,6 @@ func (p *noderingsProvider) GetNameservers(domain string) ([]*models.Nameserver,
 	return models.ToNameservers(ns)
 }
 
-// ListZones returns the zones of the account (used by "dnscontrol get-zones").
-func (p *noderingsProvider) ListZones() ([]string, error) {
-	zones, err := p.loadZones(true)
-	if err != nil {
-		return nil, err
-	}
-	names := make([]string, 0, len(zones))
-	for _, z := range zones {
-		names = append(names, zoneKey(z.Name))
-	}
-	return names, nil
-}
-
 // EnsureZoneExists creates the zone when the account does not have it yet.
 func (p *noderingsProvider) EnsureZoneExists(dc *models.DomainConfig) error {
 	_, ok, err := p.getZone(dc.Name)

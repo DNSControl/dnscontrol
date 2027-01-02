@@ -105,11 +105,6 @@ func (p *ionosProvider) SetConversionObserver(observer providers.ConversionObser
 	p.observer = observer
 }
 
-// ListZones returns the names of the zones of the account.
-func (p *ionosProvider) ListZones() ([]string, error) {
-	return p.zoneCache.GetZoneNames()
-}
-
 // GetNameservers returns the enabled NS records at the apex of the zone: the
 // API has no endpoint that lists the nameservers of a zone.
 func (p *ionosProvider) GetNameservers(domain string) ([]*models.Nameserver, error) {

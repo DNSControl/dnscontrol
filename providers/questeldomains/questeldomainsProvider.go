@@ -308,11 +308,6 @@ func (p *questeldomainsProvider) submit(zoneName string, ops []patchOperation) e
 	return p.api.waitForJob(jobID, p.jobTimeout)
 }
 
-// ListZones returns all the zones the token can reach.
-func (p *questeldomainsProvider) ListZones() ([]string, error) {
-	return p.api.listZones()
-}
-
 func (p *questeldomainsProvider) rememberOpenRequests(zoneName string, n *int) {
 	p.mu.Lock()
 	defer p.mu.Unlock()

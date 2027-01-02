@@ -105,19 +105,6 @@ func (c *gigahostProvider) findZone(domain string) (zone, error) {
 	return z, nil
 }
 
-// ListZones returns all zone names in the account.
-func (c *gigahostProvider) ListZones() ([]string, error) {
-	zones, err := c.getAllZones()
-	if err != nil {
-		return nil, err
-	}
-	names := make([]string, 0, len(zones))
-	for _, z := range zones {
-		names = append(names, z.ZoneName)
-	}
-	return names, nil
-}
-
 // gigahostNameservers are Gigahost's authoritative nameservers. Gigahost has no
 // per-zone parent-nameserver endpoint; every zone it hosts is served by this
 // fixed set. Confirmed by the provider 2026-06-23.

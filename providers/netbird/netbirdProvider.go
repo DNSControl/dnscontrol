@@ -166,20 +166,6 @@ func (api *netbirdProvider) EnsureZoneExists(dc *models.DomainConfig) error {
 	return api.createZone(&req)
 }
 
-// ListZones returns the list of zones (domains) in this account.
-func (api *netbirdProvider) ListZones() ([]string, error) {
-	zones, err := api.listZones()
-	if err != nil {
-		return nil, err
-	}
-
-	var result []string
-	for _, zone := range zones {
-		result = append(result, zone.Domain)
-	}
-	return result, nil
-}
-
 // GetNameservers returns the nameservers for domain.
 // NetBird doesn't provide traditional nameservers as it's a peer-to-peer DNS service.
 func (api *netbirdProvider) GetNameservers(_ string) ([]*models.Nameserver, error) {

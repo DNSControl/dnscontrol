@@ -225,8 +225,3 @@ func (c *desecProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, exist
 
 	return corrections, actualChangeCount, nil
 }
-
-// ListZones return all the zones in the account.
-func (c *desecProvider) ListZones() ([]string, error) {
-	return c.listDomainIndex()
-}

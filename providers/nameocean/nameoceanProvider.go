@@ -106,11 +106,6 @@ func (p *nameoceanProvider) GetNameservers(string) ([]*models.Nameserver, error)
 	return models.ToNameservers(defaultNameservers)
 }
 
-// ListZones returns the zones in the account.
-func (p *nameoceanProvider) ListZones() ([]string, error) {
-	return p.listZones()
-}
-
 // EnsureZoneExists creates a zone if it does not exist.
 func (p *nameoceanProvider) EnsureZoneExists(dc *models.DomainConfig) error {
 	return p.createZone(dc.Name)
