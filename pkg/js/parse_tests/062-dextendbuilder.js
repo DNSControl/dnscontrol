@@ -1,14 +1,12 @@
 // Test if a builder such as LOC() abides by the .SubDomain convention. If this
 // works for one builder, it should work for them all.
 
-var REG = NewRegistrar("Third-Party", "NONE");
-var DNS = NewDnsProvider("Cloudflare", "CLOUDFLAREAPI");
 
 // Test the name matching algorithm
 
-D("domain.tld", REG, DnsProvider(DNS), );
+D("domain.tld", REGISTRAR("Third-Party"), SERVICE("Cloudflare"), );
 
-D("sub.domain.tld", REG, DnsProvider(DNS), );
+D("sub.domain.tld", REGISTRAR("Third-Party"), SERVICE("Cloudflare"), );
 
 // Should match domain.tld
 D_EXTEND("domain.tld",

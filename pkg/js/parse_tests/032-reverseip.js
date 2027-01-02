@@ -1,9 +1,6 @@
 // This tests PTR records, REV(), and PTR label magic.
 // This tests D_EXTEND()'s ability to generate proper labels when REV() is used as a label.
-var REGISTRAR = NewRegistrar('none', 'NONE'); // No registrar.
-var BIND = NewDnsProvider('bind', 'BIND');
-
-D(REV('1.2.3.0/24'), REGISTRAR, DnsProvider(BIND),
+D(REV('1.2.3.0/24'), REGISTRAR(), SERVICE("bind"),
     PTR("1", 'foo.example.com.'),
     PTR("1.2.3.2", 'bar.example.com.'),
     PTR(REV("1.2.3.3"), 'baz.example.com.', {

@@ -17,7 +17,7 @@
       "records": [
         {
           "comparablev3": "42 21 54.000 N 71 06 18.000 W -24m 30m 0.00m 0.00m",
-          "filepos": "[line:16:5]",
+          "filepos": "[line:14:5]",
           "name": "loctest1",
           "name_unicode": "loctest1",
           "rdata": "42 21 54.000 N 71 06 18.000 W -24m 30m 0.00m 0.00m",
@@ -27,7 +27,7 @@
         },
         {
           "comparablev3": "42 21 54.000 N 71 06 18.000 W -24m 30m 0.00m 0.00m",
-          "filepos": "[line:22:5]",
+          "filepos": "[line:20:5]",
           "name": "loctest2.ssub",
           "name_unicode": "loctest2.ssub",
           "rdata": "42 21 54.000 N 71 06 18.000 W -24m 30m 0.00m 0.00m",
@@ -56,7 +56,7 @@
   "registrars": [
     {
       "name": "Third-Party",
-      "type": "NONE"
+      "type": "-"
     }
   ]
 }

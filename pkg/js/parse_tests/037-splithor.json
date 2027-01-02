@@ -10,7 +10,7 @@
     },
     {
       "name": "bind",
-      "type": "BIND"
+      "type": "CLOUDFLAREAPI"
     }
   ],
   "domains": [
@@ -25,7 +25,7 @@
       "records": [
         {
           "comparablev3": "3.3.3.3",
-          "filepos": "[line:7:5]",
+          "filepos": "[line:2:5]",
           "name": "main",
           "name_unicode": "main",
           "rdata": "3.3.3.3",
@@ -35,7 +35,7 @@
         },
         {
           "comparablev3": "33.33.33.33",
-          "filepos": "[line:19:5]",
+          "filepos": "[line:14:5]",
           "name": "www",
           "name_unicode": "www",
           "rdata": "33.33.33.33",
@@ -58,7 +58,7 @@
       "records": [
         {
           "comparablev3": "1.1.1.1",
-          "filepos": "[line:11:5]",
+          "filepos": "[line:6:5]",
           "name": "main",
           "name_unicode": "main",
           "rdata": "1.1.1.1",
@@ -68,7 +68,7 @@
         },
         {
           "comparablev3": "11.11.11.11",
-          "filepos": "[line:23:5]",
+          "filepos": "[line:18:5]",
           "name": "main",
           "name_unicode": "main",
           "rdata": "11.11.11.11",
@@ -92,7 +92,7 @@
       "records": [
         {
           "comparablev3": "8.8.8.8",
-          "filepos": "[line:15:5]",
+          "filepos": "[line:10:5]",
           "name": "main",
           "name_unicode": "main",
           "rdata": "8.8.8.8",
@@ -116,7 +116,7 @@
       "records": [
         {
           "comparablev3": "203.0.113.12",
-          "filepos": "[line:31:5]",
+          "filepos": "[line:26:5]",
           "name": "main",
           "name_unicode": "main",
           "rdata": "203.0.113.12",
@@ -126,7 +126,7 @@
         },
         {
           "comparablev3": "203.0.113.1",
-          "filepos": "[line:27:5]",
+          "filepos": "[line:22:5]",
           "name": "www",
           "name_unicode": "www",
           "rdata": "203.0.113.1",
@@ -149,7 +149,7 @@
       "records": [
         {
           "comparablev3": "192.0.2.1",
-          "filepos": "[line:36:5]",
+          "filepos": "[line:31:5]",
           "name": "main",
           "name_unicode": "main",
           "rdata": "192.0.2.1",
@@ -159,7 +159,7 @@
         },
         {
           "comparablev3": "203.0.113.12",
-          "filepos": "[line:31:5]",
+          "filepos": "[line:26:5]",
           "name": "main",
           "name_unicode": "main",
           "rdata": "203.0.113.12",
@@ -169,7 +169,7 @@
         },
         {
           "comparablev3": "203.0.113.1",
-          "filepos": "[line:27:5]",
+          "filepos": "[line:22:5]",
           "name": "www",
           "name_unicode": "www",
           "rdata": "203.0.113.1",
@@ -193,7 +193,7 @@
       "records": [
         {
           "comparablev3": "203.0.113.1",
-          "filepos": "[line:41:5]",
+          "filepos": "[line:36:5]",
           "name": "main",
           "name_unicode": "main",
           "rdata": "203.0.113.1",
@@ -203,7 +203,7 @@
         },
         {
           "comparablev3": "203.0.113.12",
-          "filepos": "[line:31:5]",
+          "filepos": "[line:26:5]",
           "name": "main",
           "name_unicode": "main",
           "rdata": "203.0.113.12",
@@ -213,7 +213,7 @@
         },
         {
           "comparablev3": "203.0.113.1",
-          "filepos": "[line:27:5]",
+          "filepos": "[line:22:5]",
           "name": "www",
           "name_unicode": "www",
           "rdata": "203.0.113.1",
@@ -237,7 +237,7 @@
       "records": [
         {
           "comparablev3": "203.0.113.22",
-          "filepos": "[line:49:5]",
+          "filepos": "[line:44:5]",
           "name": "main",
           "name_unicode": "main",
           "rdata": "203.0.113.22",
@@ -247,7 +247,7 @@
         },
         {
           "comparablev3": "203.0.113.22",
-          "filepos": "[line:65:5]",
+          "filepos": "[line:60:5]",
           "name": "main.sub",
           "name_unicode": "main.sub",
           "rdata": "203.0.113.22",
@@ -258,7 +258,7 @@
         },
         {
           "comparablev3": "203.0.113.2",
-          "filepos": "[line:45:5]",
+          "filepos": "[line:40:5]",
           "name": "www",
           "name_unicode": "www",
           "rdata": "203.0.113.2",
@@ -281,7 +281,7 @@
       "records": [
         {
           "comparablev3": "203.0.113.12",
-          "filepos": "[line:57:5]",
+          "filepos": "[line:52:5]",
           "name": "main",
           "name_unicode": "main",
           "rdata": "203.0.113.12",
@@ -291,7 +291,7 @@
         },
         {
           "comparablev3": "203.0.113.12",
-          "filepos": "[line:61:5]",
+          "filepos": "[line:56:5]",
           "name": "main.sub",
           "name_unicode": "main.sub",
           "rdata": "203.0.113.12",
@@ -302,7 +302,7 @@
         },
         {
           "comparablev3": "203.0.113.1",
-          "filepos": "[line:53:5]",
+          "filepos": "[line:48:5]",
           "name": "www",
           "name_unicode": "www",
           "rdata": "203.0.113.1",
@@ -318,7 +318,7 @@
   "registrars": [
     {
       "name": "Third-Party",
-      "type": "NONE"
+      "type": "-"
     }
   ]
 }

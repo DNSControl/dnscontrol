@@ -2,7 +2,7 @@
   "dns_providers": [
     {
       "name": "bind",
-      "type": "BIND"
+      "type": "CLOUDFLAREAPI"
     }
   ],
   "domains": [
@@ -17,7 +17,7 @@
       "records": [
         {
           "comparablev3": "host11.example.com.",
-          "filepos": "[line:5:5]",
+          "filepos": "[line:2:5]",
           "name": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "name_unicode": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "rdata": "host11.example.com.",
@@ -27,7 +27,7 @@
         },
         {
           "comparablev3": "host22.example.com.",
-          "filepos": "[line:6:5]",
+          "filepos": "[line:3:5]",
           "name": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "name_unicode": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "rdata": "host22.example.com.",
@@ -50,7 +50,7 @@
       "records": [
         {
           "comparablev3": "server11.example.com.",
-          "filepos": "[line:10:5]",
+          "filepos": "[line:7:5]",
           "name": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "name_unicode": "1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "rdata": "server11.example.com.",
@@ -60,7 +60,7 @@
         },
         {
           "comparablev3": "server22.example.com.",
-          "filepos": "[line:11:5]",
+          "filepos": "[line:8:5]",
           "name": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "name_unicode": "2.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "rdata": "server22.example.com.",
@@ -70,7 +70,7 @@
         },
         {
           "comparablev3": "abcd.example.com.",
-          "filepos": "[line:15:5]",
+          "filepos": "[line:12:5]",
           "name": "d.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "name_unicode": "d.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "rdata": "abcd.example.com.",
@@ -81,7 +81,7 @@
         },
         {
           "comparablev3": "abce.example.com.",
-          "filepos": "[line:16:5]",
+          "filepos": "[line:13:5]",
           "name": "e.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "name_unicode": "e.c.b.a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
           "rdata": "abce.example.com.",

@@ -1,23 +1,13 @@
 {
-  "dns_providers": [
-    {
-      "name": "Cloudflare",
-      "type": "CLOUDFLAREAPI"
-    }
-  ],
+  "dns_providers": [],
   "domains": [
     {
-      "dnsProviderOrder": [
-        "Cloudflare"
-      ],
-      "dnsProviders": {
-        "Cloudflare": -1
-      },
+      "dnsProviders": {},
       "name": "domain.tld",
       "records": [
         {
           "comparablev3": "127.0.0.1",
-          "filepos": "[line:7:5]",
+          "filepos": "[line:4:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "127.0.0.1",
@@ -27,7 +17,7 @@
         },
         {
           "comparablev3": "127.0.0.3",
-          "filepos": "[line:21:5]",
+          "filepos": "[line:18:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "127.0.0.3",
@@ -37,7 +27,7 @@
         },
         {
           "comparablev3": "127.0.0.2",
-          "filepos": "[line:8:5]",
+          "filepos": "[line:5:5]",
           "name": "a",
           "name_unicode": "a",
           "rdata": "127.0.0.2",
@@ -47,7 +37,7 @@
         },
         {
           "comparablev3": "c.domain.tld.",
-          "filepos": "[line:9:5]",
+          "filepos": "[line:6:5]",
           "name": "b",
           "name_unicode": "b",
           "rdata": "c.domain.tld.",
@@ -57,7 +47,7 @@
         },
         {
           "comparablev3": "127.0.0.4",
-          "filepos": "[line:22:5]",
+          "filepos": "[line:19:5]",
           "name": "d",
           "name_unicode": "d",
           "rdata": "127.0.0.4",
@@ -67,7 +57,7 @@
         },
         {
           "comparablev3": "f.domain.tld.",
-          "filepos": "[line:23:5]",
+          "filepos": "[line:20:5]",
           "name": "e",
           "name_unicode": "e",
           "rdata": "f.domain.tld.",
@@ -77,7 +67,7 @@
         },
         {
           "comparablev3": "127.0.0.7",
-          "filepos": "[line:42:5]",
+          "filepos": "[line:39:5]",
           "name": "ssub",
           "name_unicode": "ssub",
           "rdata": "127.0.0.7",
@@ -88,7 +78,7 @@
         },
         {
           "comparablev3": "127.0.0.8",
-          "filepos": "[line:43:5]",
+          "filepos": "[line:40:5]",
           "name": "j.ssub",
           "name_unicode": "j.ssub",
           "rdata": "127.0.0.8",
@@ -99,7 +89,7 @@
         },
         {
           "comparablev3": "l.ssub.domain.tld.",
-          "filepos": "[line:44:5]",
+          "filepos": "[line:41:5]",
           "name": "k.ssub",
           "name_unicode": "k.ssub",
           "rdata": "l.ssub.domain.tld.",
@@ -110,7 +100,7 @@
         },
         {
           "comparablev3": "127.0.0.5",
-          "filepos": "[line:28:5]",
+          "filepos": "[line:25:5]",
           "name": "ub",
           "name_unicode": "ub",
           "rdata": "127.0.0.5",
@@ -121,7 +111,7 @@
         },
         {
           "comparablev3": "127.0.0.6",
-          "filepos": "[line:29:5]",
+          "filepos": "[line:26:5]",
           "name": "g.ub",
           "name_unicode": "g.ub",
           "rdata": "127.0.0.6",
@@ -132,7 +122,7 @@
         },
         {
           "comparablev3": "i.ub.domain.tld.",
-          "filepos": "[line:30:5]",
+          "filepos": "[line:27:5]",
           "name": "h.ub",
           "name_unicode": "h.ub",
           "rdata": "i.ub.domain.tld.",
@@ -146,17 +136,12 @@
       "uniquename": "domain.tld"
     },
     {
-      "dnsProviderOrder": [
-        "Cloudflare"
-      ],
-      "dnsProviders": {
-        "Cloudflare": -1
-      },
+      "dnsProviders": {},
       "name": "sub.domain.tld",
       "records": [
         {
           "comparablev3": "127.0.1.1",
-          "filepos": "[line:13:5]",
+          "filepos": "[line:10:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "127.0.1.1",
@@ -166,7 +151,7 @@
         },
         {
           "comparablev3": "127.0.1.3",
-          "filepos": "[line:35:5]",
+          "filepos": "[line:32:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "127.0.1.3",
@@ -176,7 +161,7 @@
         },
         {
           "comparablev3": "127.0.1.2",
-          "filepos": "[line:14:5]",
+          "filepos": "[line:11:5]",
           "name": "aa",
           "name_unicode": "aa",
           "rdata": "127.0.1.2",
@@ -186,7 +171,7 @@
         },
         {
           "comparablev3": "cc.sub.domain.tld.",
-          "filepos": "[line:15:5]",
+          "filepos": "[line:12:5]",
           "name": "bb",
           "name_unicode": "bb",
           "rdata": "cc.sub.domain.tld.",
@@ -196,7 +181,7 @@
         },
         {
           "comparablev3": "127.0.1.4",
-          "filepos": "[line:36:5]",
+          "filepos": "[line:33:5]",
           "name": "dd",
           "name_unicode": "dd",
           "rdata": "127.0.1.4",
@@ -206,7 +191,7 @@
         },
         {
           "comparablev3": "ff.sub.domain.tld.",
-          "filepos": "[line:37:5]",
+          "filepos": "[line:34:5]",
           "name": "ee",
           "name_unicode": "ee",
           "rdata": "ff.sub.domain.tld.",
@@ -222,7 +207,7 @@
   "registrars": [
     {
       "name": "Third-Party",
-      "type": "NONE"
+      "type": "-"
     }
   ]
 }

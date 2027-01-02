@@ -1,6 +1,3 @@
-var REG = NewRegistrar("Third-Party", "NONE");
-var CF = NewDnsProvider("Cloudflare", "CLOUDFLAREAPI");
-
 // This is a cloudflare-specific transform. It is no longer used because
 // IMPORT_TRANSFORM works for all providers.
 
@@ -14,7 +11,7 @@ var TRANSFORM_INT = [{
     newIP: ["3.3.3.3", "4.4.4.4", IP("5.5.5.5")]
 }];
 
-D("foo.com", REG, DnsProvider(CF),
+D("foo.com", REGISTRAR("Third-Party"), SERVICE("Cloudflare"),
     A("@", "1.2.3.4", {
         transform: TRANSFORM_INT
     }),

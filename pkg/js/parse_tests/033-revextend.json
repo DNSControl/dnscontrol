@@ -2,7 +2,7 @@
   "dns_providers": [
     {
       "name": "bind",
-      "type": "BIND"
+      "type": "CLOUDFLAREAPI"
     }
   ],
   "domains": [
@@ -17,7 +17,7 @@
       "records": [
         {
           "comparablev3": "ns1.example.com.",
-          "filepos": "[line:8:5]",
+          "filepos": "[line:6:5]",
           "name": "1.2",
           "name_unicode": "1.2",
           "rdata": "ns1.example.com.",
@@ -27,7 +27,7 @@
         },
         {
           "comparablev3": "ns2.example.org.",
-          "filepos": "[line:11:5]",
+          "filepos": "[line:9:5]",
           "name": "6.7",
           "name_unicode": "6.7",
           "rdata": "ns2.example.org.",
@@ -51,7 +51,7 @@
       "records": [
         {
           "comparablev3": "ns1.fooexample.com.",
-          "filepos": "[line:17:5]",
+          "filepos": "[line:15:5]",
           "name": "foo",
           "name_unicode": "foo",
           "rdata": "ns1.fooexample.com.",
@@ -61,7 +61,7 @@
         },
         {
           "comparablev3": "ns1.example.com.",
-          "filepos": "[line:21:5]",
+          "filepos": "[line:19:5]",
           "name": "more.lego",
           "name_unicode": "more.lego",
           "rdata": "ns1.example.com.",
@@ -72,7 +72,7 @@
         },
         {
           "comparablev3": "192.0.2.2",
-          "filepos": "[line:23:5]",
+          "filepos": "[line:21:5]",
           "name": "ns1.lego",
           "name_unicode": "ns1.lego",
           "rdata": "192.0.2.2",
@@ -83,7 +83,7 @@
         },
         {
           "comparablev3": "ns1.lego.example.com.",
-          "filepos": "[line:22:5]",
+          "filepos": "[line:20:5]",
           "name": "short.lego",
           "name_unicode": "short.lego",
           "rdata": "ns1.lego.example.com.",
@@ -94,7 +94,7 @@
         },
         {
           "comparablev3": "192.0.2.1",
-          "filepos": "[line:18:5]",
+          "filepos": "[line:16:5]",
           "name": "ns1",
           "name_unicode": "ns1",
           "rdata": "192.0.2.1",
@@ -110,7 +110,7 @@
   "registrars": [
     {
       "name": "none",
-      "type": "NONE"
+      "type": "-"
     }
   ]
 }

@@ -1,23 +1,13 @@
 {
-  "dns_providers": [
-    {
-      "name": "Cloudflare",
-      "type": "CLOUDFLAREAPI"
-    }
-  ],
+  "dns_providers": [],
   "domains": [
     {
-      "dnsProviderOrder": [
-        "Cloudflare"
-      ],
-      "dnsProviders": {
-        "Cloudflare": -1
-      },
+      "dnsProviders": {},
       "name": "foo.com",
       "records": [
         {
           "comparablev3": "10.1.1.1",
-          "filepos": "[line:6:5]",
+          "filepos": "[line:3:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "10.1.1.1",
@@ -27,7 +17,7 @@
         },
         {
           "comparablev3": "10.2.2.2",
-          "filepos": "[line:7:5]",
+          "filepos": "[line:4:5]",
           "name": "www",
           "name_unicode": "www",
           "rdata": "10.2.2.2",
@@ -40,17 +30,12 @@
       "uniquename": "foo.com"
     },
     {
-      "dnsProviderOrder": [
-        "Cloudflare"
-      ],
-      "dnsProviders": {
-        "Cloudflare": -1
-      },
+      "dnsProviders": {},
       "name": "bar.foo.com",
       "records": [
         {
           "comparablev3": "10.3.3.3",
-          "filepos": "[line:10:5]",
+          "filepos": "[line:7:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "10.3.3.3",
@@ -60,7 +45,7 @@
         },
         {
           "comparablev3": "10.4.4.4",
-          "filepos": "[line:11:5]",
+          "filepos": "[line:8:5]",
           "name": "www",
           "name_unicode": "www",
           "rdata": "10.4.4.4",
@@ -73,17 +58,12 @@
       "uniquename": "bar.foo.com"
     },
     {
-      "dnsProviderOrder": [
-        "Cloudflare"
-      ],
-      "dnsProviders": {
-        "Cloudflare": -1
-      },
+      "dnsProviders": {},
       "name": "foo.edu",
       "records": [
         {
           "comparablev3": "10.5.5.5",
-          "filepos": "[line:16:5]",
+          "filepos": "[line:13:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "10.5.5.5",
@@ -93,7 +73,7 @@
         },
         {
           "comparablev3": "10.7.7.7",
-          "filepos": "[line:20:5]",
+          "filepos": "[line:17:5]",
           "name": "more1",
           "name_unicode": "more1",
           "rdata": "10.7.7.7",
@@ -103,7 +83,7 @@
         },
         {
           "comparablev3": "10.8.8.8",
-          "filepos": "[line:21:5]",
+          "filepos": "[line:18:5]",
           "name": "more2",
           "name_unicode": "more2",
           "rdata": "10.8.8.8",
@@ -113,7 +93,7 @@
         },
         {
           "comparablev3": "10.6.6.6",
-          "filepos": "[line:17:5]",
+          "filepos": "[line:14:5]",
           "name": "www",
           "name_unicode": "www",
           "rdata": "10.6.6.6",
@@ -129,7 +109,7 @@
   "registrars": [
     {
       "name": "Third-Party",
-      "type": "NONE"
+      "type": "-"
     }
   ]
 }

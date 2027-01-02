@@ -17,7 +17,7 @@
       "records": [
         {
           "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
-          "filepos": "[line:6:5]",
+          "filepos": "[line:3:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
@@ -40,7 +40,7 @@
       "records": [
         {
           "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 ip4:198.51.100.0/24 ~all\"",
-          "filepos": "[line:14:5]",
+          "filepos": "[line:11:5]",
           "name": "_rawspf",
           "name_unicode": "_rawspf",
           "rdata": "\"v=spf1 ip4:192.0.2.0/24 ip4:198.51.100.0/24 ~all\"",
@@ -50,7 +50,7 @@
         },
         {
           "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 ip4:198.51.100.0/24 ~all\"",
-          "filepos": "[line:14:5]",
+          "filepos": "[line:11:5]",
           "meta": {
             "flatten": "spf.example.net,spf2.example.net",
             "keepIgnoredRedirects": "true"
@@ -77,7 +77,7 @@
       "records": [
         {
           "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
-          "filepos": "[line:25:5]",
+          "filepos": "[line:22:5]",
           "meta": {
             "flatten": "spf.example.net"
           },
@@ -103,7 +103,7 @@
       "records": [
         {
           "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
-          "filepos": "[line:35:5]",
+          "filepos": "[line:32:5]",
           "meta": {
             "flatten": "spf.example.net"
           },
@@ -116,7 +116,7 @@
         },
         {
           "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
-          "filepos": "[line:35:5]",
+          "filepos": "[line:32:5]",
           "name": "_myraw",
           "name_unicode": "_myraw",
           "rdata": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
@@ -139,7 +139,7 @@
       "records": [
         {
           "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 include:_spf1.split.com -all\"",
-          "filepos": "[line:44:5]",
+          "filepos": "[line:41:5]",
           "meta": {
             "overhead1": "5",
             "split": "_spf%d",
@@ -154,7 +154,7 @@
         },
         {
           "comparablev3": "\"v=spf1 ip4:198.51.100.0/24 ip4:203.0.113.0/24 -all\"",
-          "filepos": "[line:44:5]",
+          "filepos": "[line:41:5]",
           "meta": {
             "overhead1": "5",
             "split": "_spf%d",
@@ -182,7 +182,7 @@
       "records": [
         {
           "comparablev3": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
-          "filepos": "[line:53:18]",
+          "filepos": "[line:50:18]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
@@ -192,7 +192,7 @@
         },
         {
           "comparablev3": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
-          "filepos": "[line:53:18]",
+          "filepos": "[line:50:18]",
           "name": "sub",
           "name_unicode": "sub",
           "rdata": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
@@ -216,7 +216,7 @@
       "records": [
         {
           "comparablev3": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
-          "filepos": "[line:53:18]",
+          "filepos": "[line:50:18]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "\"v=spf1 ip4:203.0.113.0/24 -all\"",
@@ -239,7 +239,7 @@
       "records": [
         {
           "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 include:_spf1.splitnum.com -all\"",
-          "filepos": "[line:63:5]",
+          "filepos": "[line:60:5]",
           "meta": {
             "overhead1": "5",
             "split": "_spf%d",
@@ -254,7 +254,7 @@
         },
         {
           "comparablev3": "\"v=spf1 ip4:198.51.100.0/24 ip4:203.0.113.0/24 -all\"",
-          "filepos": "[line:63:5]",
+          "filepos": "[line:60:5]",
           "meta": {
             "overhead1": "5",
             "split": "_spf%d",
@@ -282,7 +282,7 @@
       "records": [
         {
           "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
-          "filepos": "[line:73:5]",
+          "filepos": "[line:70:5]",
           "meta": {
             "flatten": "spf.example.net"
           },
@@ -295,7 +295,7 @@
         },
         {
           "comparablev3": "\"v=spf1 ip4:192.0.2.0/24 -all\"",
-          "filepos": "[line:73:5]",
+          "filepos": "[line:70:5]",
           "name": "_rawspf",
           "name_unicode": "_rawspf",
           "rdata": "\"v=spf1 ip4:192.0.2.0/24 -all\"",

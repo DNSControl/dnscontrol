@@ -17,7 +17,7 @@
       "records": [
         {
           "comparablev3": "test3.foo.com \"test-worker\"",
-          "filepos": "[line:11:5]",
+          "filepos": "[line:8:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "test3.foo.com \"test-worker\"",
@@ -27,7 +27,7 @@
         },
         {
           "comparablev3": "\"301,test1.foo.com,https://goo.com/$1\" 301 \"http.host eq \\\"test1.foo.com\\\" and http.request.uri.path eq \\\"/\\\"\" \"concat(\\\"https://goo.com\\\", http.request.uri.path)\"",
-          "filepos": "[line:9:5]",
+          "filepos": "[line:6:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "\"301,test1.foo.com,https://goo.com/$1\" 301 \"http.host eq \\\"test1.foo.com\\\" and http.request.uri.path eq \\\"/\\\"\" \"concat(\\\"https://goo.com\\\", http.request.uri.path)\"",
@@ -37,7 +37,7 @@
         },
         {
           "comparablev3": "\"302,test2.foo.com,https://goo.com/$1\" 302 \"http.host eq \\\"test2.foo.com\\\" and http.request.uri.path eq \\\"/\\\"\" \"concat(\\\"https://goo.com\\\", http.request.uri.path)\"",
-          "filepos": "[line:10:5]",
+          "filepos": "[line:7:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "\"302,test2.foo.com,https://goo.com/$1\" 302 \"http.host eq \\\"test2.foo.com\\\" and http.request.uri.path eq \\\"/\\\"\" \"concat(\\\"https://goo.com\\\", http.request.uri.path)\"",
@@ -47,7 +47,7 @@
         },
         {
           "comparablev3": "10.2.3.1",
-          "filepos": "[line:6:5]",
+          "filepos": "[line:3:5]",
           "name": "test1.foo.com.sub",
           "name_unicode": "test1.foo.com.sub",
           "rdata": "10.2.3.1",
@@ -58,7 +58,7 @@
         },
         {
           "comparablev3": "10.2.3.2",
-          "filepos": "[line:7:5]",
+          "filepos": "[line:4:5]",
           "name": "test2.foo.com.sub",
           "name_unicode": "test2.foo.com.sub",
           "rdata": "10.2.3.2",
@@ -69,7 +69,7 @@
         },
         {
           "comparablev3": "10.2.3.3",
-          "filepos": "[line:8:5]",
+          "filepos": "[line:5:5]",
           "name": "test3.foo.com.sub",
           "name_unicode": "test3.foo.com.sub",
           "rdata": "10.2.3.3",
@@ -86,7 +86,7 @@
   "registrars": [
     {
       "name": "Third-Party",
-      "type": "NONE"
+      "type": "-"
     }
   ]
 }

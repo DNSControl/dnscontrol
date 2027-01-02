@@ -17,7 +17,7 @@
       "records": [
         {
           "comparablev3": "1.2.3.4",
-          "filepos": "[line:5:5]",
+          "filepos": "[line:2:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "1.2.3.4",
@@ -41,7 +41,7 @@
       "records": [
         {
           "comparablev3": "1.2.3.4",
-          "filepos": "[line:5:5]",
+          "filepos": "[line:2:5]",
           "name": "@",
           "name_unicode": "@",
           "rdata": "1.2.3.4",
@@ -51,7 +51,7 @@
         },
         {
           "comparablev3": "127.0.0.1",
-          "filepos": "[line:10:5]",
+          "filepos": "[line:7:5]",
           "name": "local",
           "name_unicode": "local",
           "rdata": "127.0.0.1",
@@ -68,7 +68,7 @@
   "registrars": [
     {
       "name": "Third-Party",
-      "type": "NONE"
+      "type": "-"
     }
   ]
 }

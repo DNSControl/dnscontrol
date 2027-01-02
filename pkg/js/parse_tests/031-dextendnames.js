@@ -1,15 +1,12 @@
-var REG = NewRegistrar("Third-Party", "NONE");
-var DNS = NewDnsProvider("Cloudflare", "CLOUDFLAREAPI");
-
 // Test the name matching algorithm
 
-D("domain.tld", REG, DnsProvider(DNS),
+D("domain.tld", REGISTRAR("Third-Party"),
     A("@", "127.0.0.1"),
     A("a", "127.0.0.2"),
     CNAME("b", "c"),
 );
 
-D("sub.domain.tld", REG, DnsProvider(DNS),
+D("sub.domain.tld", REGISTRAR("Third-Party"),
     A("@", "127.0.1.1"),
     A("aa", "127.0.1.2"),
     CNAME("bb", "cc"),

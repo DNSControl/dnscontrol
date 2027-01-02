@@ -7,7 +7,7 @@
       "records": [
         {
           "comparablev3": "1.2.3.4",
-          "filepos": "[line:4:5]",
+          "filepos": "[line:2:5]",
           "meta": {
             "cloudflare_proxy": "ON"
           },
@@ -26,7 +26,7 @@
   "registrars": [
     {
       "name": "Cloudflare",
-      "type": "CLOUDFLAREAPI"
+      "type": "-"
     }
   ]
 }

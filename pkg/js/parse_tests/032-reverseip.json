@@ -2,7 +2,7 @@
   "dns_providers": [
     {
       "name": "bind",
-      "type": "BIND"
+      "type": "CLOUDFLAREAPI"
     }
   ],
   "domains": [
@@ -17,7 +17,7 @@
       "records": [
         {
           "comparablev3": "foo.example.com.",
-          "filepos": "[line:7:5]",
+          "filepos": "[line:4:5]",
           "name": "1",
           "name_unicode": "1",
           "rdata": "foo.example.com.",
@@ -27,7 +27,7 @@
         },
         {
           "comparablev3": "bar.example.com.",
-          "filepos": "[line:8:5]",
+          "filepos": "[line:5:5]",
           "name": "2",
           "name_unicode": "2",
           "rdata": "bar.example.com.",
@@ -37,7 +37,7 @@
         },
         {
           "comparablev3": "baz.example.com.",
-          "filepos": "[line:9:5]",
+          "filepos": "[line:6:5]",
           "meta": {
             "skip_fqdn_check": "true"
           },
@@ -50,7 +50,7 @@
         },
         {
           "comparablev3": "silly.example.com.",
-          "filepos": "[line:14:5]",
+          "filepos": "[line:11:5]",
           "name": "4",
           "name_unicode": "4",
           "rdata": "silly.example.com.",
@@ -61,7 +61,7 @@
         },
         {
           "comparablev3": "willy.example.com.",
-          "filepos": "[line:17:5]",
+          "filepos": "[line:14:5]",
           "name": "5",
           "name_unicode": "5",
           "rdata": "willy.example.com.",
@@ -72,7 +72,7 @@
         },
         {
           "comparablev3": "billy.example.com.",
-          "filepos": "[line:20:5]",
+          "filepos": "[line:17:5]",
           "name": "6",
           "name_unicode": "6",
           "rdata": "billy.example.com.",
@@ -83,7 +83,7 @@
         },
         {
           "comparablev3": "my.example.com.",
-          "filepos": "[line:24:5]",
+          "filepos": "[line:21:5]",
           "name": "7",
           "name_unicode": "7",
           "rdata": "my.example.com.",
@@ -93,7 +93,7 @@
         },
         {
           "comparablev3": "fair.example.com.",
-          "filepos": "[line:27:5]",
+          "filepos": "[line:24:5]",
           "name": "8",
           "name_unicode": "8",
           "rdata": "fair.example.com.",
@@ -103,7 +103,7 @@
         },
         {
           "comparablev3": "lady.example.com.",
-          "filepos": "[line:30:5]",
+          "filepos": "[line:27:5]",
           "meta": {
             "skip_fqdn_check": "true"
           },
@@ -122,7 +122,7 @@
   "registrars": [
     {
       "name": "none",
-      "type": "NONE"
+      "type": "-"
     }
   ]
 }

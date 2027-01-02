@@ -1,8 +1,5 @@
-var REG = NewRegistrar("none");
-var DSP = NewDnsProvider("bind");
-
 // Only the required option.
-D("minimal.com", REG, DnsProvider(DSP),
+D("minimal.com", REGISTRAR(), SERVICE("bind"),
     SPF_BUILDER({
         parts: ["v=spf1", "ip4:192.0.2.0/24", "-all"],
     }),
@@ -10,7 +7,7 @@ D("minimal.com", REG, DnsProvider(DSP),
 
 // Label, string TTL and flatten (which adds the default raw record). The
 // parts have no include:, so flattening needs no DNS lookups.
-D("flatten.com", REG, DnsProvider(DSP),
+D("flatten.com", REGISTRAR(), SERVICE("bind"),
     SPF_BUILDER({
         label: "mail",
         ttl: "1h",
@@ -21,7 +18,7 @@ D("flatten.com", REG, DnsProvider(DSP),
 );
 
 // raw: "" disables the raw record; a numeric TTL.
-D("noraw.com", REG, DnsProvider(DSP),
+D("noraw.com", REGISTRAR(), SERVICE("bind"),
     SPF_BUILDER({
         raw: "",
         ttl: 600,
@@ -31,7 +28,7 @@ D("noraw.com", REG, DnsProvider(DSP),
 );
 
 // A custom raw label.
-D("customraw.com", REG, DnsProvider(DSP),
+D("customraw.com", REGISTRAR(), SERVICE("bind"),
     SPF_BUILDER({
         raw: "_myraw",
         parts: ["v=spf1", "ip4:192.0.2.0/24", "-all"],
@@ -40,7 +37,7 @@ D("customraw.com", REG, DnsProvider(DSP),
 );
 
 // Splitting, with string sizes.
-D("split.com", REG, DnsProvider(DSP),
+D("split.com", REGISTRAR(), SERVICE("bind"),
     SPF_BUILDER({
         overflow: "_spf%d",
         overhead1: "5",
@@ -53,13 +50,13 @@ D("split.com", REG, DnsProvider(DSP),
 var SPF_SHARED = SPF_BUILDER({
     parts: ["v=spf1", "ip4:203.0.113.0/24", "-all"],
 });
-D("shared1.com", REG, DnsProvider(DSP), SPF_SHARED);
-D("shared2.com", REG, DnsProvider(DSP), DefaultTTL(900), SPF_SHARED);
+D("shared1.com", REGISTRAR(), SERVICE("bind"), SPF_SHARED);
+D("shared2.com", REGISTRAR(), SERVICE("bind"), DefaultTTL(900), SPF_SHARED);
 D_EXTEND("sub.shared1.com", SPF_SHARED);
 
 // Splitting, with numeric sizes. Before SPF_BUILDER was a Go builder, numbers
 // were corrupted on the way to the metadata and ignored.
-D("splitnum.com", REG, DnsProvider(DSP),
+D("splitnum.com", REGISTRAR(), SERVICE("bind"),
     SPF_BUILDER({
         overflow: "_spf%d",
         overhead1: 5,
@@ -69,7 +66,7 @@ D("splitnum.com", REG, DnsProvider(DSP),
 );
 
 // null options are treated as not set, as they were in JavaScript.
-D("nulls.com", REG, DnsProvider(DSP),
+D("nulls.com", REGISTRAR(), SERVICE("bind"),
     SPF_BUILDER({
         label: null,
         raw: null,
