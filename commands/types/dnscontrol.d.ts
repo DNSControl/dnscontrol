@@ -1325,6 +1325,8 @@ declare function DS(name: string, keytag: number, algorithm: number, digesttype:
  *
  * Matching the domain name to previously-defined domains is done using a `longest match` algorithm. If `domain.tld` and `sub.domain.tld` are defined as separate domains via separate [`D()`](D.md) statements, then `D_EXTEND("sub.sub.domain.tld", ...)` would match `sub.domain.tld`, not `domain.tld`.
  *
+ * Domain names are matched without regard to case: `D_EXTEND("Sub.EXAMPLE.com", ...)` extends `D("example.com", ...)`. A split horizon tag is not part of the name, so its case must match: `D_EXTEND("example.com!Inside", ...)` does not extend `D("example.com!inside", ...)`.
+ *
  * When extending a subdomain, `REGISTRAR()` changes the registrar for the entire
  * matched domain. It does not create a separate domain or registrar for the subdomain.
  *

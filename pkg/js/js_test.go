@@ -195,6 +195,8 @@ func TestErrors(t *testing.T) {
 		{"ADGUARDHOME_AAAA_PASSTHROUGH With non-empty value", `D("foo.com","reg",ADGUARDHOME_AAAA_PASSTHROUGH("foo,","baaa"))`},
 		{"Bad cidr", `D(reverse("foo.com"), "reg")`},
 		{"Dup domains", `D("example.org", "reg"); D("example.org", "reg")`},
+		{"D_EXTEND tag case differs", `D("example.com!Inside", "reg"); D_EXTEND("example.com!inside")`},
+		{"D_EXTEND untagged does not match tagged", `D("example.com!inside", "reg"); D_EXTEND("Example.com")`},
 		{"Bad NAMESERVER", `D("example.com","reg", NAMESERVER("@","ns1.foo.com."))`},
 		{"Bad Hash function", `D(HASH("123", "abc"),"reg")`},
 		{"M365_BUILDER without initialDomain", `D("foo.com","reg",M365_BUILDER("foo.com"))`},
