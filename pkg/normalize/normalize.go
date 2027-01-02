@@ -31,6 +31,7 @@ func ValidateAndNormalizeConfig(config *models.DNSConfig) (errs []error) {
 	// no work here: they are put into canonical form when they are constructed.
 	for _, domain := range config.Domains {
 		errs = append(errs, normalizeNameservers(domain)...)
+		errs = append(errs, normalizeZoneGroups(domain)...)
 	}
 
 	// Phase 3: Check each record, including those added in phase 1.

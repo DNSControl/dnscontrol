@@ -1,0 +1,92 @@
+{
+  "dns_providers": [
+    {
+      "name": "bind",
+      "type": "CLOUDFLAREAPI"
+    }
+  ],
+  "domains": [
+    {
+      "dnsProviderOrder": [
+        "bind"
+      ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.com",
+      "records": [],
+      "registrar": "none",
+      "uniquename": "example.com",
+      "zone_groups": [
+        "primary",
+        "eu",
+        "Primary"
+      ]
+    },
+    {
+      "dnsProviderOrder": [
+        "bind"
+      ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.org",
+      "records": [],
+      "registrar": "none",
+      "uniquename": "example.org"
+    },
+    {
+      "dnsProviderOrder": [
+        "bind"
+      ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.net",
+      "records": [],
+      "registrar": "none",
+      "uniquename": "example.net",
+      "zone_groups": [
+        "secondary",
+        "us"
+      ]
+    },
+    {
+      "dnsProviderOrder": [
+        "bind"
+      ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.info",
+      "records": [],
+      "registrar": "none",
+      "uniquename": "example.info",
+      "zone_groups": [
+        "managed",
+        "eu"
+      ]
+    },
+    {
+      "dnsProviderOrder": [
+        "bind"
+      ],
+      "dnsProviders": {
+        "bind": -1
+      },
+      "name": "example.biz",
+      "records": [],
+      "registrar": "none",
+      "uniquename": "example.biz",
+      "zone_groups": [
+        "managed"
+      ]
+    }
+  ],
+  "registrars": [
+    {
+      "name": "none",
+      "type": "-"
+    }
+  ]
+}

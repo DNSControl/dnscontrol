@@ -1280,6 +1280,29 @@ function ENSURE_ABSENT_REC() {
 //   return r;
 // }
 
+// SET_ZONE_GROUPS(group, ...)
+// Adds the zone to one or more groups. It may be used in D(), D_EXTEND()
+// and DEFAULTS(). The names are stored as given: the Go code
+// (pkg/normalize) validates them and removes duplicates.
+function SET_ZONE_GROUPS() {
+    var groups = [];
+    for (var i = 0; i < arguments.length; i++) {
+        if (typeof arguments[i] !== "string") {
+            throw (
+                "SET_ZONE_GROUPS: group name must be a string, got " +
+                typeof arguments[i]
+            );
+        }
+        groups.push(arguments[i]);
+    }
+    return function (d) {
+        if (d.zone_groups === undefined) {
+            d.zone_groups = [];
+        }
+        d.zone_groups.push.apply(d.zone_groups, groups);
+    };
+}
+
 // AUTODNSSEC
 // Permitted values are:
 // ""  Do not modify the setting (the default)

@@ -79,6 +79,7 @@
     * [REGISTRAR](language-reference/domain-modifiers/REGISTRAR.md)
     * [RP](language-reference/domain-modifiers/RP.md)
     * [SERVICE](language-reference/domain-modifiers/SERVICE.md)
+    * [SET_ZONE_GROUPS](language-reference/domain-modifiers/SET_ZONE_GROUPS.md)
     * [SMIMEA](language-reference/domain-modifiers/SMIMEA.md)
     * [SOA](language-reference/domain-modifiers/SOA.md)
     * [SPF_BUILDER](language-reference/domain-modifiers/SPF_BUILDER.md)
