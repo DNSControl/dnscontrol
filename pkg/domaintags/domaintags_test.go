@@ -26,6 +26,16 @@ func Test_MakeDomainFixForms(t *testing.T) {
 			wantHasBang:     false,
 		},
 		{
+			name:            "uppercase unicode domain with tag",
+			input:           "Д.COM!Tag",
+			wantTag:         "Tag",
+			wantNameRaw:     "Д.COM",
+			wantNameASCII:   "xn--d1a.com",
+			wantNameUnicode: "д.com",
+			wantUniqueName:  "xn--d1a.com!Tag",
+			wantHasBang:     true,
+		},
+		{
 			name:            "domain with tag",
 			input:           "example.com!mytag",
 			wantTag:         "mytag",
@@ -78,13 +88,16 @@ func Test_MakeDomainFixForms(t *testing.T) {
 		{
 			// Unicode chars should be left alone (as far as case folding goes)
 			// Here are some Armenian characters https://tools.lgm.cl/lettercase.html
-			name:            "mixed case unicode",
-			input:           "fooԷէԸըԹ.com!myTag",
-			wantTag:         "myTag",
-			wantNameRaw:     "fooԷէԸըԹ.com",
-			wantNameASCII:   "xn--foo-b7dfg43aja.com",
-			wantNameUnicode: "fooԷէԸըԹ.com",
-			wantUniqueName:  "xn--foo-b7dfg43aja.com!myTag",
+			name:        "mixed case unicode",
+			input:       "fooԷէԸըԹ.com!myTag",
+			wantTag:     "myTag",
+			wantNameRaw: "fooԷէԸըԹ.com",
+			// The uppercase letters are lowercased before conversion, so
+			// "ԷէԸըԹ" and "էէըըթ" are the same name. (Lowercasing after
+			// conversion gave "xn--foo-b7dfg43aja.com", a different name.)
+			wantNameASCII:   "xn--foo-sdeagai.com",
+			wantNameUnicode: "fooէէըըթ.com",
+			wantUniqueName:  "xn--foo-sdeagai.com!myTag",
 			wantHasBang:     true,
 		},
 		{

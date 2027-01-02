@@ -7,6 +7,7 @@ import (
 
 	dnsv2 "codeberg.org/miekg/dns"
 	dnsutilv2 "codeberg.org/miekg/dns/dnsutil"
+	"github.com/DNSControl/dnscontrol/v5/pkg/domaintags"
 	"github.com/DNSControl/dnscontrol/v5/pkg/mustbe"
 	nrc "github.com/DNSControl/dnscontrol/v5/pkg/nrc"
 	"github.com/DNSControl/dnscontrol/v5/pkg/privatetypes"
@@ -254,11 +255,10 @@ func anyToTypeNum(a any) (uint16, error) {
 }
 
 func makeLabelName(name string) (string, error) {
-	nameASCII, err := idna.ToASCII(name)
+	nameASCII, err := domaintags.ToASCIILower(name)
 	if err != nil {
 		return "", err
 	}
-	nameASCII = strings.ToLower(nameASCII)
 
 	// Avoid pointless duplication.
 	if nameASCII == name {

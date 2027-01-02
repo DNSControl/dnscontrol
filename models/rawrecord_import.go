@@ -2,11 +2,10 @@ package models
 
 import (
 	"fmt"
-	"strings"
 
 	dnsutilv2 "codeberg.org/miekg/dns/dnsutil"
-	"golang.org/x/net/idna"
 
+	"github.com/DNSControl/dnscontrol/v5/pkg/domaintags"
 	"github.com/DNSControl/dnscontrol/v5/pkg/txtutil"
 )
 
@@ -16,7 +15,7 @@ import (
 // dc.EnsureAbsent if they are tagged with ENSURE_ABSENT_REC().
 func (config *DNSConfig) ImportRawRecords() error {
 	// subdomainToASCII converts a D_EXTEND() subdomain to its IDNA (punycode)
-	// form. idna.ToASCII is comparatively expensive and every record in a
+	// form. IDNA conversion is comparatively expensive and every record in a
 	// D_EXTEND block shares the same subdomain value, so the results are
 	// memoized (keyed by the raw subdomain) across the whole import.
 	subdomainCache := map[string]string{}
@@ -27,11 +26,10 @@ func (config *DNSConfig) ImportRawRecords() error {
 		if a, ok := subdomainCache[s]; ok {
 			return a, nil
 		}
-		a, err := idna.ToASCII(s)
+		a, err := domaintags.ToASCIILower(s)
 		if err != nil {
 			return "", err
 		}
-		a = strings.ToLower(a)
 		subdomainCache[s] = a
 		return a, nil
 	}

@@ -7,8 +7,8 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/DNSControl/dnscontrol/v5/pkg/domaintags"
 	"github.com/DNSControl/dnscontrol/v5/pkg/nameutil"
-	"golang.org/x/net/idna"
 )
 
 // subdomainExcludedTypes lists the record types whose labels are NOT rewritten
@@ -181,11 +181,10 @@ func (dc *DomainConfig) labelFromDnsconfigjs(rawLabel, subdomainASCII string) (s
 	labelASCII := rawLabel
 	if rawLabel != "@" {
 		var err error
-		labelASCII, err = idna.ToASCII(rawLabel)
+		labelASCII, err = domaintags.ToASCIILower(rawLabel)
 		if err != nil {
 			return "", fmt.Errorf("label %q rejected by IDNA: %w", rawLabel, err)
 		}
-		labelASCII = strings.ToLower(labelASCII)
 	}
 
 	// All branches below operate on post-IDNA strings.
@@ -229,11 +228,10 @@ func (dc *DomainConfig) labelFromDnsconfigjsHelper(nameRaw string) (string, erro
 	}
 
 	// Normalize to ASCII and Unicode
-	nameASCII, err := idna.ToASCII(name)
+	nameASCII, err := domaintags.ToASCIILower(name)
 	if err != nil {
 		return "", fmt.Errorf("label %q rejected by IDNA: %w", name, err)
 	}
-	nameASCII = strings.ToLower(nameASCII)
 	if nameASCII == name {
 		nameASCII = name // re-use memory
 	}

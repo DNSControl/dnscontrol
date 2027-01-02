@@ -10,7 +10,7 @@ import (
 
 	dnsv2 "codeberg.org/miekg/dns"
 	dnsutilv2 "codeberg.org/miekg/dns/dnsutil"
-	"golang.org/x/net/idna"
+	"github.com/DNSControl/dnscontrol/v5/pkg/domaintags"
 )
 
 func init() {
@@ -374,11 +374,10 @@ func m365Priority(errPrefix, name string, value any) (uint16, error) {
 // and the place the records end up are set independently, and a mismatch would
 // otherwise publish the MX and DKIM records of a different domain.
 func m365DomainGUID(dc *DomainConfig, errPrefix, name, label string) (string, error) {
-	m365Domain, err := idna.ToASCII(strings.TrimRight(strings.TrimSpace(name), "."))
+	m365Domain, err := domaintags.ToASCIILower(strings.TrimRight(strings.TrimSpace(name), "."))
 	if err != nil {
 		return "", fmt.Errorf("%sthe domain name is not a valid IDNA name: %w", errPrefix, err)
 	}
-	m365Domain = strings.ToLower(m365Domain)
 
 	recordName := dc.Name
 	if label != "@" {
