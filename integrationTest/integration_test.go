@@ -2199,8 +2199,7 @@ func makeTests() []*TestGroup {
 		// IGNORE with changes
 		testgroup("IGNORE with modify",
 			not(
-				"NAMECHEAP", // Will fail until converted to use diff2 module.
-				"VERCEL",    // Vercel has a very strict rate limit, let's just skip IGNORE* tests for Vercel
+				"VERCEL", // Vercel has a very strict rate limit, let's just skip IGNORE* tests for Vercel
 			),
 			tc("Create some records",
 				tr("foo", dnsv2.TypeA, "1.1.1.1"),
@@ -2358,8 +2357,7 @@ func makeTests() []*TestGroup {
 		// https://github.com/DNSControl/dnscontrol/issues/3227
 		testgroup("IGNORE w/change b3227",
 			not(
-				"NAMECHEAP", // Will fail until converted to use diff2 module.
-				"VERCEL",    // Vercel has a very strict rate limit, let's just skip IGNORE* tests for Vercel
+				"VERCEL", // Vercel has a very strict rate limit, let's just skip IGNORE* tests for Vercel
 			),
 			tc("Create some records",
 				tr("testignore", dnsv2.TypeA, "8.8.8.8"),

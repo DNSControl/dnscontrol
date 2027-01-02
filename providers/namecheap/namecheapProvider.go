@@ -11,7 +11,9 @@ import (
 	dnsv2 "codeberg.org/miekg/dns"
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/diff2"
+	"github.com/DNSControl/dnscontrol/v5/pkg/nrc"
 	"github.com/DNSControl/dnscontrol/v5/pkg/printer"
+	"github.com/DNSControl/dnscontrol/v5/pkg/privatetypes"
 	"github.com/DNSControl/dnscontrol/v5/pkg/providers"
 	nc "github.com/willpower232/go-namecheap"
 	"golang.org/x/net/publicsuffix"
@@ -167,9 +169,10 @@ func (n *namecheapProvider) GetZoneRecords(dc *models.DomainConfig) (models.Reco
 	if len(records.Hosts) == 2 {
 		if records.Hosts[0].Type == "CNAME" &&
 			strings.Contains(records.Hosts[0].Address, "parkingpage") &&
-			records.Hosts[1].Type == "URL" {
-			// return an empty zone
-			return nil, nil
+			records.Hosts[1].Type == "URL" &&
+			strings.HasPrefix(records.Hosts[1].Address, "http://www."+domain) {
+			// ignore them, but not the SRV records that may exist beside them
+			records.Hosts = nil
 		}
 	}
 
@@ -238,17 +241,39 @@ func (n *namecheapProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, a
 
 	// only create corrections if there are changes
 	if len(desc) > 0 {
-		msg := fmt.Sprintf("GENERATE_ZONE: %s (%d records)%s", dc.Name, len(dc.Records), desc)
+		records := withoutDuplicates(result.DesiredPlus)
+		msg := fmt.Sprintf("GENERATE_ZONE: %s (%d records)%s", dc.Name, len(records), desc)
 		corrections = append(corrections,
 			&models.Correction{
 				Msg: msg,
 				F: func() error {
-					return n.generateRecords(dc)
+					return n.generateRecords(dc.Name, records)
 				},
 			})
 	}
 
 	return corrections, actualChangeCount, nil
+}
+
+// withoutDuplicates returns records with one of each. DesiredPlus repeats a
+// record that is both declared and kept by IGNORE*().
+func withoutDuplicates(records models.Records) models.Records {
+	var unique models.Records
+	seen := map[string]bool{}
+	for _, rc := range records {
+		key := rc.GetLabel() + " " + rc.Type + " " + rc.GetRDATA().String()
+		if !seen[key] {
+			seen[key] = true
+			unique = append(unique, rc)
+		}
+	}
+	return unique
+}
+
+// targetFlags makes a target a full name if only its final dot is missing: the
+// API may leave it out. Without any dot, like "@", it is relative to the domain.
+func targetFlags(target string) nrc.Flags {
+	return nrc.Flags{TargetIsFqdnNoDot: strings.Contains(target, ".")}
 }
 
 func toRecords(result *nc.DomainDNSGetHostsResult, dc *models.DomainConfig) (models.Records, error) {
@@ -260,13 +285,13 @@ func toRecords(result *nc.DomainDNSGetHostsResult, dc *models.DomainConfig) (mod
 		var err error
 		switch dnsHost.Type {
 		case "MX":
-			record, err = dc.NewRecordConfig(label, ttl, dnsv2.TypeMX, dnsHost.MXPref, dnsHost.Address)
-		case "FRAME", "URL", "URL301":
-			record, err = dc.NewRecordConfig(label, ttl, dnsHost.Type, dnsHost.Address)
+			record, err = dc.NewRecordConfig(label, ttl, dnsv2.TypeMX, dnsHost.MXPref, dnsHost.Address, targetFlags(dnsHost.Address))
+		case "ALIAS", "FRAME", "URL", "URL301":
+			record, err = dc.NewRecordConfig(label, ttl, dnsHost.Type, dnsHost.Address, targetFlags(dnsHost.Address))
 		case "TXT":
 			record, err = dc.NewRecordConfig(label, ttl, dnsHost.Type, dnsHost.Address)
 		default:
-			record, err = dc.NewRecordConfigParse(label, ttl, dnsHost.Type, dnsHost.Address)
+			record, err = dc.NewRecordConfigParse(label, ttl, dnsHost.Type, dnsHost.Address, targetFlags(dnsHost.Address))
 		}
 		if err != nil {
 			return nil, err
@@ -281,13 +306,15 @@ func toRecords(result *nc.DomainDNSGetHostsResult, dc *models.DomainConfig) (mod
 func toSRVRecords(result *nc.DomainSRVGetRecordsResult, dc *models.DomainConfig) (models.Records, error) {
 	var records models.Records
 	for _, srvRecord := range result.Records {
-		label := dc.LabelFromShort(srvRecord.Service + srvRecord.Protocol)
+		// toNative sends the service with a trailing dot. Other clients may not.
+		label := dc.LabelFromShort(strings.TrimSuffix(srvRecord.Service, ".") + "." + srvRecord.Protocol)
 		record, err := dc.NewRecordConfig(label, 0,
 			dnsv2.TypeSRV,
 			srvRecord.Priority,
 			srvRecord.Weight,
 			srvRecord.Port,
 			srvRecord.Target,
+			targetFlags(srvRecord.Target),
 		)
 
 		if err != nil {
@@ -338,6 +365,13 @@ func toNative(records models.Records) ([]nc.DomainDNSHost, []nc.DomainSRVRecord)
 				rec.Address = f.Mx
 			case dnsv2.TypeTXT:
 				rec.Address = rc.GetTargetTXTJoined()
+			case privatetypes.TypeURL:
+				// Not String(): it puts the URL in quotes.
+				rec.Address = rc.AsURL().Location
+			case privatetypes.TypeURL301:
+				rec.Address = rc.AsURL301().Location
+			case privatetypes.TypeFRAME:
+				rec.Address = rc.AsFRAME().Target
 			default:
 				rec.Address = rc.GetRDATA().String()
 			}
@@ -350,13 +384,19 @@ func toNative(records models.Records) ([]nc.DomainDNSHost, []nc.DomainSRVRecord)
 	return recs, srvRecs
 }
 
-func (n *namecheapProvider) generateRecords(dc *models.DomainConfig) error {
-	recs, srvRecs := toNative(dc.Records)
-	sld, tld := splitDomain(dc.Name)
+func (n *namecheapProvider) generateRecords(domain string, records models.Records) error {
+	recs, srvRecs := toNative(records)
+	sld, tld := splitDomain(domain)
 	var err error
 	doWithRetry(func() error {
-		_, err = n.client.DomainDNSSetHosts(sld, tld, recs)
+		var result *nc.DomainDNSSetHostsResult
+		result, err = n.client.DomainDNSSetHosts(sld, tld, recs)
 		if err != nil {
+			return err
+		}
+		if result != nil && !result.IsSuccess {
+			// The API reports a refused zone only here. It is not an API error.
+			err = errors.New("namecheap refused the records: setHosts returned IsSuccess=false")
 			return err
 		}
 		_, err = n.client.DomainSRVSetRecords(sld, tld, srvRecs)
