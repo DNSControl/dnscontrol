@@ -493,7 +493,6 @@ func makeTests() []*TestGroup {
 				"NAMEDOTCOM",        // "Ignores @ for NS records"
 				"NETCUP",            // NS records not currently supported.
 				"NETCUP_V2",         // Apex NS records are immutable in netcup CloudDNS.
-				"NEXDNS",            // The apex NS records follow the zone's nameserver group and are not editable.
 				"NODERINGS",         // Apex NS records are managed by NodeRings.
 				"NS1",               // Test leaves NS1 in a confused state.
 				"OPENPROVIDER",      // Openprovider manages the apex NS records and does not allow changing them.
@@ -2438,7 +2437,6 @@ func makeTests() []*TestGroup {
 				"MISAKA",            // Believed to not page.
 				"NAMEDOTCOM",        // Their API is so damn slow. We'll add it back as needed.
 				"NETLIFY",           // Belived to not page.
-				"NEXDNS",            // Belived to not page.
 				"NS1",               // Free acct only allows 50 records, therefore we skip
 				"OPENPROVIDER",      // Bulk cleanup intermittently fails with API gateway timeouts.
 				"OVH",               // Believed to not page.
@@ -2453,7 +2451,7 @@ func makeTests() []*TestGroup {
 				MYTHICBEASTS, NAMEOCEAN, NETNOD, POWERDNS, ROUTE53,
 				SAKURACLOUD
 				Known non-pagers: (should NOT run this test)
-				ALIDNS, BUNNY_DNS, LINODE, MISAKA, NETLIFY, NEXDNS, OVH
+				ALIDNS, BUNNY_DNS, LINODE, MISAKA, NETLIFY, OVH
 			*/
 			tc("99 records", manyA("pager101-rec%04d", "1.2.3.4", 99)...),
 			tc("100 records", manyA("pager101-rec%04d", "1.2.3.4", 100)...),

@@ -358,11 +358,6 @@
     "apiUrl": "$NETNOD_APIURL",
     "domain": "$NETNOD_DOMAIN"
   },
-  "NEXDNS": {
-    "TYPE": "NEXDNS",
-    "api_token": "$NEXDNS_API_TOKEN",
-    "domain": "$NEXDNS_DOMAIN"
-  },
   "NODERINGS": {
     "TYPE": "NODERINGS",
     "api_token": "$NODERINGS_API_TOKEN",
