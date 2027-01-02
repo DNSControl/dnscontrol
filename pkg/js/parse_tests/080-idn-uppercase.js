@@ -7,8 +7,12 @@ D("ДОМЕН.РФ", REGISTRAR(), SERVICE("bind"),
     MX("@", 10, "ＭＡＩＬ.example.com."),
 );
 
-// D_EXTEND() subdomains are mapped the same way. (D_EXTEND() finds the
-// D() by comparing the names as typed, so it uses the same spelling.)
-D_EXTEND("Ж.ДОМЕН.РФ",
+// D_EXTEND() subdomains are mapped the same way. D_EXTEND() finds the D()
+// without regard to case, so the lowercase and mixed-case spellings extend
+// the same zone.
+D_EXTEND("Ж.домен.рф",
     A("Ц", "192.0.2.3"),
+);
+D_EXTEND("ж.Домен.Рф",
+    A("Ч", "192.0.2.4"),
 );

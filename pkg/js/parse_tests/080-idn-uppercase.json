@@ -47,10 +47,21 @@
         },
         {
           "comparablev3": "192.0.2.3",
-          "filepos": "[line:13:5]",
+          "filepos": "[line:14:5]",
           "name": "xn--v1a.xn--f1a",
           "name_unicode": "\u0446.\u0436",
           "rdata": "192.0.2.3",
+          "subdomain": "xn--f1a",
+          "ttl": 300,
+          "type": "A",
+          "typenum": 1
+        },
+        {
+          "comparablev3": "192.0.2.4",
+          "filepos": "[line:17:5]",
+          "name": "xn--w1a.xn--f1a",
+          "name_unicode": "\u0447.\u0436",
+          "rdata": "192.0.2.4",
           "subdomain": "xn--f1a",
           "ttl": 300,
           "type": "A",
