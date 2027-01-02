@@ -31,6 +31,65 @@ type ZoneLister interface {
 	ListZones() ([]string, error)
 }
 
+// ZoneSurveyor should be implemented by DNS providers that can report,
+// for many zones at once, which exist, their IDs and their nameservers.
+// newpreview and newpush call SurveyZones once for the zones of each
+// credentials entry (and SERVICE() metadata). Providers that do not
+// implement it are surveyed with ListZones() (ZoneLister) and
+// GetNameservers(), one zone at a time. See
+// documentation/advanced-features/writing-providers.md.
+type ZoneSurveyor interface {
+	// SurveyZones fills in the provider's fields of each ZoneSurvey, with
+	// as few API calls as possible. An error makes every zone unknown; to
+	// report that only one zone could not be checked, set its Err.
+	SurveyZones(zones []*ZoneSurvey) error
+}
+
+// ZoneSurvey is one zone for ZoneSurveyor.SurveyZones to report on.
+type ZoneSurvey struct {
+	// Set by DNSControl:
+
+	Name         string // The zone name: punycode, lowercase, no trailing dot.
+	Tag          string // The split horizon tag, or "". Some APIs name split horizon zones by tag.
+	UniqueName   string // Name, or Name + "!" + Tag.
+	DomainConfig *models.DomainConfig
+
+	// WantNameservers is false when the zone's delegation will not be
+	// checked, so the nameservers need not be gathered.
+	WantNameservers bool
+
+	// Set by the provider:
+
+	// Exists reports that the zone exists at the provider, and so need not
+	// be created.
+	Exists bool
+
+	// ID is the provider's ID for the zone in its API: the zone name or an
+	// opaque string. It must be set if Exists, and "" if not.
+	ID string
+
+	// Nameservers are the nameservers this provider adds to the zone's
+	// delegation (names without a trailing dot). An empty list means there
+	// are none to add, for example because the zone has no delegation.
+	// Some registrars require the delegation to omit the provider's default
+	// nameservers; such providers leave them out. Ignored unless
+	// NameserversKnown.
+	Nameservers []*models.Nameserver
+
+	// NameserversKnown reports that Nameservers was gathered. Leave it
+	// false if the provider can not tell.
+	NameserversKnown bool
+
+	// NameserverAddrs are the IP addresses of the nameservers, for those
+	// the provider knows, keyed by the nameserver's name (lowercase, no
+	// trailing dot). A nameserver with no key has unknown addresses.
+	NameserverAddrs map[string]models.NameserverAddrs
+
+	// Err reports that this zone could not be checked. Its other fields
+	// are then ignored.
+	Err error
+}
+
 // RecordAuditor is a function that verifies that all the records
 // are supportable by this provider. It returns a list of errors
 // detailing records that this provider can not support.

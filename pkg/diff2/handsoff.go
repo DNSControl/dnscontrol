@@ -126,7 +126,7 @@ func handsoff(
 	var externalDNSIgnored models.Records
 	if ignoreExternalDNS {
 		externalDNSIgnored = GetExternalDNSIgnoredRecords(existing, domain, externalDNSPrefix)
-		if len(externalDNSIgnored) != 0 {
+		if len(externalDNSIgnored) != 0 && printer.ReportIgnored {
 			msgs = append(msgs, fmt.Sprintf("%d records not being deleted because of IGNORE_EXTERNAL_DNS%s", len(externalDNSIgnored), punct))
 			msgs = append(msgs, reportSkips(externalDNSIgnored, !printer.SkinnyReport)...)
 		}
@@ -137,11 +137,13 @@ func handsoff(
 	if err != nil {
 		return nil, nil, err
 	}
-	if len(foreign) != 0 {
+	// The reports of ignored records can be turned off (printer.ReportIgnored);
+	// the warnings below can not.
+	if len(foreign) != 0 && printer.ReportIgnored {
 		msgs = append(msgs, fmt.Sprintf("%d records not being deleted because of NO_PURGE%s", len(foreign), punct))
 		msgs = append(msgs, reportSkips(foreign, !printer.SkinnyReport)...)
 	}
-	if len(ignorable) != 0 {
+	if len(ignorable) != 0 && printer.ReportIgnored {
 		msgs = append(msgs, fmt.Sprintf("%d records not being deleted because of IGNORE*()%s", len(ignorable), punct))
 		msgs = append(msgs, reportSkips(ignorable, !printer.SkinnyReport)...)
 	}

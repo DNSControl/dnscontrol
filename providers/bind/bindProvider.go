@@ -190,7 +190,7 @@ func (c *bindProvider) ListZones() ([]string, error) {
 // GetZoneRecords gets the records of a zone and returns them in RecordConfig format.
 func (c *bindProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {
 	if _, err := os.Stat(c.directory); os.IsNotExist(err) {
-		printer.Printf("\nWARNING: BIND directory %q does not exist! (will create)\n", c.directory)
+		printer.FileCreationNeeded("\nWARNING: BIND directory %q does not exist! (will create)\n", c.directory)
 	}
 	zonefile, err := c.zoneFilePath(dc)
 	if err != nil {
@@ -324,7 +324,7 @@ func (c *bindProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, foundR
 		&models.Correction{
 			Msg: msg,
 			F: func() error {
-				printer.Printf("WRITING ZONEFILE: %q (serial %d)\n", zonefile, serial)
+				printer.FileCreation("WRITING ZONEFILE: %q (serial %d)\n", zonefile, serial)
 				fname, err := preprocessFilename(zonefile)
 				if err != nil {
 					return fmt.Errorf("could not create zonefile: %w", err)

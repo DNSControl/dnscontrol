@@ -9,6 +9,7 @@ import (
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/dnsrr"
 	"github.com/DNSControl/dnscontrol/v5/pkg/js"
+	"github.com/DNSControl/dnscontrol/v5/pkg/printer"
 	testifyrequire "github.com/stretchr/testify/require"
 )
 
@@ -504,5 +505,52 @@ func Test_ignore_external_dns_conflict(t *testing.T) {
 	}
 	if myappCount != 1 {
 		t.Errorf("Expected exactly 1 myapp A record in result, got %d", myappCount)
+	}
+}
+
+// Test_handsoff_reportIgnored checks that printer.ReportIgnored turns off
+// the reports of ignored records, but not the warnings or what is kept.
+func Test_handsoff_reportIgnored(t *testing.T) {
+	domain := "f.com"
+	existing := models.Records{
+		makeTestRecord("a-myapp", "TXT", "heritage=external-dns,external-dns/owner=k8s-cluster", domain),
+		makeTestRecord("myapp", "A", "10.0.0.1", domain),
+		makeTestRecord("legacy", "A", "10.0.0.2", domain), // Kept by NO_PURGE.
+	}
+	desired := models.Records{
+		makeTestRecord("myapp", "A", "192.168.1.1", domain), // Conflicts with external-dns.
+	}
+	run := func() (models.Records, string) {
+		t.Helper()
+		result, msgs, err := handsoff(domain, existing, desired, nil, nil, false, true, true, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return result, strings.Join(msgs, "\n")
+	}
+
+	saved := printer.ReportIgnored
+	defer func() { printer.ReportIgnored = saved }()
+
+	printer.ReportIgnored = true
+	resultOn, msgsOn := run()
+	for _, want := range []string{"because of NO_PURGE", "because of IGNORE_EXTERNAL_DNS", "WARNING:"} {
+		if !strings.Contains(msgsOn, want) {
+			t.Errorf("ReportIgnored=true: messages do not contain %q:\n%s", want, msgsOn)
+		}
+	}
+
+	printer.ReportIgnored = false
+	resultOff, msgsOff := run()
+	for _, notWant := range []string{"not being deleted"} {
+		if strings.Contains(msgsOff, notWant) {
+			t.Errorf("ReportIgnored=false: messages contain %q:\n%s", notWant, msgsOff)
+		}
+	}
+	if !strings.Contains(msgsOff, "WARNING:") {
+		t.Errorf("ReportIgnored=false: the external-dns warning is missing:\n%s", msgsOff)
+	}
+	if len(resultOn) != len(resultOff) {
+		t.Errorf("ReportIgnored changed the records kept: %d vs %d", len(resultOn), len(resultOff))
 	}
 }

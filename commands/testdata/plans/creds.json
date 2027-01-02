@@ -1,0 +1,7 @@
+{
+  "none": { "TYPE": "NONE" },
+  "bind": { "TYPE": "BIND" },
+  "gandi": { "TYPE": "GANDI_V5" },
+  "gandi2": { "TYPE": "GANDI_V5" },
+  "slow": { "TYPE": "BIND", "_exclude_from_defaults": "true" }
+}
