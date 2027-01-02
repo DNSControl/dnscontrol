@@ -140,10 +140,6 @@ func (a *aliDNSDsp) GetZoneRecords(dc *models.DomainConfig) (models.Records, err
 	return out, nil
 }
 
-func (a *aliDNSDsp) ListZones() ([]string, error) {
-	return a.describeDomainsAll()
-}
-
 func removeTrailingDot(record string) string {
 	return strings.TrimSuffix(record, ".")
 }

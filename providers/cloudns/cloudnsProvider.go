@@ -301,20 +301,6 @@ func (c *cloudnsProvider) EnsureZoneExists(dc *models.DomainConfig) error {
 	return c.createDomain(domain)
 }
 
-// ListZones returns names of all DNS zones managed by this provider.
-func (c *cloudnsProvider) ListZones() ([]string, error) {
-	if err := c.fetchZones(); err != nil {
-		return nil, err
-	}
-
-	zones := make([]string, 0, len(c.domainIndex))
-	for zone := range c.domainIndex {
-		zones = append(zones, zone)
-	}
-
-	return zones, nil
-}
-
 // parses the ClouDNS format into our standard RecordConfig.
 func toRc(dc *models.DomainConfig, r *domainRecord) (*models.RecordConfig, error) {
 	var err error

@@ -236,16 +236,6 @@ func (a *edgeDNSProvider) GetZoneRecords(dc *models.DomainConfig) (models.Record
 	return records, nil
 }
 
-// ListZones returns all DNS zones managed by this provider.
-func (a *edgeDNSProvider) ListZones() ([]string, error) {
-	ctx := context.Background()
-	zones, err := a.listZones(ctx, a.contractID)
-	if err != nil {
-		return nil, err
-	}
-	return zones, nil
-}
-
 func managedTTL(dc *models.DomainConfig, fqdn, rtype string) uint32 {
 	for _, r := range dc.Records {
 		if r.NameFQDN == fqdn && r.Type == rtype {

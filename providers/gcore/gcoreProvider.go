@@ -241,21 +241,6 @@ func (c *gcoreProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, exist
 	return result, actualChangeCount, nil
 }
 
-// ListZones return all the zones in the account.
-func (c *gcoreProvider) ListZones() ([]string, error) {
-	zones, err := c.provider.AllZones(c.ctx, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	var zoneList []string
-	for _, zone := range zones {
-		zoneList = append(zoneList, zone.Name)
-	}
-
-	return zoneList, nil
-}
-
 func comparableFunc(rec *models.RecordConfig) string {
 	if len(rec.Metadata) == 0 {
 		return ""

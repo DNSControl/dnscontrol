@@ -241,8 +241,3 @@ func nativeToRecords(dc *models.DomainConfig, rrSet *hcloud.ZoneRRSet, zoneTTL u
 	}
 	return recs, nil
 }
-
-// ListZones lists the zones on this account.
-func (h *hetznerv2Provider) ListZones() ([]string, error) {
-	return h.zoneCache.GetZoneNames()
-}

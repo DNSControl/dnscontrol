@@ -199,15 +199,6 @@ func (g *gcloudProvider) loadZoneInfo() error {
 	return nil
 }
 
-// ListZones returns the list of zones (domains) in this account.
-func (g *gcloudProvider) ListZones() ([]string, error) {
-	var zones []string
-	for i := range g.zones {
-		zones = append(zones, strings.TrimSuffix(i, "."))
-	}
-	return zones, nil
-}
-
 func (g *gcloudProvider) getZone(domain string) (*gdns.ManagedZone, error) {
 	return g.zones[domain+"."], nil
 }

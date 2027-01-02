@@ -83,11 +83,6 @@ func (p *netcupv2Provider) fetchAllZones() (map[string]*apiDomain, error) {
 	return zones, nil
 }
 
-// ListZones lists the CloudDNS-managed zones on this account.
-func (p *netcupv2Provider) ListZones() ([]string, error) {
-	return p.zoneCache.GetZoneNames()
-}
-
 func (p *netcupv2Provider) fetchActiveRecords(domain string) (*apiDomain, []apiRecord, error) {
 	encoded, err := idna.ToASCII(domain)
 	if err != nil {

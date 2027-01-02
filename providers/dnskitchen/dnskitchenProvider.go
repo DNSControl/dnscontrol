@@ -89,11 +89,6 @@ func (*dnskitchenProvider) GetNameservers(_ string) ([]*models.Nameserver, error
 	return models.ToNameservers(defaultNameservers)
 }
 
-// ListZones returns the names of the zones on this account.
-func (p *dnskitchenProvider) ListZones() ([]string, error) {
-	return p.client.listZones()
-}
-
 // GetZoneRecords returns the records of a zone in RecordConfig format.
 func (p *dnskitchenProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {
 	records, err := p.client.getRecords(dc.Name)

@@ -155,14 +155,6 @@ func (api *realtimeregisterAPI) GetZoneRecordsCorrections(dc *models.DomainConfi
 	return corrections, actualChangeCount, nil
 }
 
-func (api *realtimeregisterAPI) ListZones() ([]string, error) {
-	zones, err := api.getAllZones()
-	if err != nil {
-		return nil, err
-	}
-	return zones, nil
-}
-
 func (api *realtimeregisterAPI) GetRegistrarCorrections(dc *models.DomainConfig) ([]*models.Correction, error) {
 	nameservers, err := api.getDomainNameservers(dc.Name)
 	if err != nil {

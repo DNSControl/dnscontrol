@@ -11,7 +11,6 @@ import (
 	"net/url"
 	"os"
 	"path"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -184,16 +183,6 @@ func (c *hednsProvider) Initialize(cfg map[string]string, _ json.RawMessage, opt
 
 	c.SetConversionObserver(options.WithDefaults().ConversionObserver)
 	return nil
-}
-
-// ListZones list all zones on this provider.
-func (c *hednsProvider) ListZones() ([]string, error) {
-	domains, err := c.zoneCache.GetZoneNames()
-	if err != nil {
-		return nil, err
-	}
-	sort.Strings(domains)
-	return domains, nil
 }
 
 // EnsureZoneExists creates a zone if it does not exist.

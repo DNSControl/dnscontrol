@@ -186,21 +186,6 @@ func (a *azurednsProvider) GetNameservers(domain string) ([]*models.Nameserver, 
 	return models.ToNameserversStripTD(nss)
 }
 
-func (a *azurednsProvider) ListZones() ([]string, error) {
-	zonesResult, err := a.getExistingZones()
-	if err != nil {
-		return nil, err
-	}
-	var zones []string
-
-	for _, z := range zonesResult {
-		domain := strings.TrimSuffix(*z.Name, ".")
-		zones = append(zones, domain)
-	}
-
-	return zones, nil
-}
-
 // GetZoneRecords gets the records of a zone and returns them in RecordConfig format.
 func (a *azurednsProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {
 	existingRecords, _, _, err := a.getExistingRecords(dc)

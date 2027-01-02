@@ -377,27 +377,6 @@ func (n *namecheapProvider) GetNameservers(domainName string) ([]*models.Nameser
 	return models.ToNameservers(NamecheapDefaultNs)
 }
 
-func (n *namecheapProvider) ListZones() ([]string, error) {
-	var zoneList []string
-	page := 1
-	for {
-		zones, paging, err := n.listZonesPage(page)
-		if err != nil {
-			return nil, err
-		}
-
-		for _, zone := range zones {
-			zoneList = append(zoneList, zone.Name)
-		}
-
-		if paging.TotalItems == 0 || paging.PageSize == 0 || len(zoneList) >= paging.TotalItems {
-			return zoneList, nil
-		}
-
-		page++
-	}
-}
-
 func (n *namecheapProvider) listZonesPage(page int) ([]nc.DomainGetListResult, domainsGetListResponsePaging, error) {
 	params := url.Values{}
 	params.Set("ApiUser", n.client.ApiUser)

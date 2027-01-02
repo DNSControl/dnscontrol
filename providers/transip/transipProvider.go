@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"sort"
 	"strings"
 
 	dnsv2 "codeberg.org/miekg/dns"
@@ -112,27 +111,6 @@ func init() {
 		PortalURL: "https://www.transip.nl/cp/account/api/",
 		Notes:     "TransIP supports two auth methods: a short lived access token, or an account name paired with a long lived private key.",
 	})
-}
-
-func (n *transipProvider) ListZones() ([]string, error) {
-	var domains []string
-
-retry:
-	domainsMap, err := n.domains.GetAll()
-	if retryNeeded(err) {
-		goto retry
-	}
-	if err != nil {
-		return nil, err
-	}
-
-	for _, domainname := range domainsMap {
-		domains = append(domains, domainname.Name)
-	}
-
-	sort.Strings(domains)
-
-	return domains, nil
 }
 
 // GetZoneRecordsCorrections returns a list of corrections that will turn existing records into dc.Records.

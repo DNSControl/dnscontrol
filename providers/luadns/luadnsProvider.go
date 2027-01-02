@@ -100,18 +100,6 @@ func (l *luadnsProvider) GetNameservers(domain string) ([]*models.Nameserver, er
 	return models.ToNameserversStripTD(l.nameServers)
 }
 
-// ListZones returns a list of the DNS zones.
-func (l *luadnsProvider) ListZones() ([]string, error) {
-	if err := l.fetchDomainList(); err != nil {
-		return nil, err
-	}
-	zoneList := make([]string, 0, len(l.zones))
-	for _, d := range l.zones {
-		zoneList = append(zoneList, d.Name)
-	}
-	return zoneList, nil
-}
-
 // GetZoneRecords gets the records of a zone and returns them in RecordConfig format.
 func (l *luadnsProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {
 	domain := dc.Name
