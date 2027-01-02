@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
+	"github.com/DNSControl/dnscontrol/v5/pkg/diff2"
 )
 
 func Test_whichZonesToProcess(t *testing.T) {
@@ -357,5 +358,75 @@ func Test_oneZone_pendingCreationSkipsDelegation(t *testing.T) {
 	}
 	if got := zone.GetChangeCount("reg"); got != 0 {
 		t.Errorf("registrar change count = %d, want 0", got)
+	}
+}
+
+// fakeNSZoneProvider is a fakeDNSProvider that serves a zone with NS records.
+type fakeNSZoneProvider struct{ fakeDNSProvider }
+
+func (f *fakeNSZoneProvider) GetZoneRecords(dc *models.DomainConfig) (models.Records, error) {
+	var recs models.Records
+	for _, ns := range []string{"ns1.example.org.", "ns1.example.net.", "ns2.example.net."} {
+		rc, err := dc.NewRecordConfig("@", 300, "NS", ns)
+		if err != nil {
+			return nil, err
+		}
+		recs = append(recs, rc)
+	}
+	return recs, nil
+}
+
+func (f *fakeNSZoneProvider) GetZoneRecordsCorrections(dc *models.DomainConfig, existing models.Records) ([]*models.Correction, int, error) {
+	changes, count, err := diff2.ByRecord(existing, dc, nil)
+	var corrections []*models.Correction
+	for _, change := range changes {
+		if change.Type == diff2.REPORT {
+			continue
+		}
+		corrections = append(corrections, &models.Correction{Msg: change.MsgsJoined, F: func() error { return nil }})
+	}
+	return corrections, count, err
+}
+
+// When a provider can't list its nameservers, the NS records that are already
+// in the zone must not be deleted. Other changes go on.
+func Test_oneZone_nameserverErrorKeepsNS(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		wantErr bool
+	}{
+		{name: "nameservers listed"},
+		{name: "nameserver listing fails", wantErr: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			zone := models.MustNewDomainConfig("example.com")
+			zone.Nameservers = []*models.Nameserver{{Name: "ns1.example.org"}} // NAMESERVER("ns1.example.org.")
+			www, recErr := zone.NewRecordConfig("www", 300, "A", "192.0.2.1")
+			if recErr != nil {
+				t.Fatal(recErr)
+			}
+			zone.Records = models.Records{www}
+			zone.RegistrarName = "reg"
+			zone.RegistrarInstance = &models.RegistrarInstance{Name: "reg", Driver: &fakeRegistrar{}}
+			zone.DNSProviderInstances = []*models.DNSProviderInstance{
+				{Name: "ok", Driver: &fakeNSZoneProvider{}},
+				{Name: "other", Driver: &fakeDNSProvider{zoneExists: !tc.wantErr}, NumberOfNameservers: -1},
+			}
+
+			err := oneZone(zone, PPreviewArgs{Providers: "ok"}, true)
+			if (err != nil) != tc.wantErr {
+				t.Errorf("oneZone() error = %v, want error %v", err, tc.wantErr)
+			}
+			var got []string
+			for _, c := range zone.GetCorrections("ok") {
+				got = append(got, c.Msg)
+			}
+			if len(got) != 1 || !strings.Contains(got[0], "CREATE www.example.com A 192.0.2.1") {
+				t.Errorf("corrections = %q, want only the new A record", got)
+			}
+			if got := zone.GetCorrections("reg"); tc.wantErr && (len(got) != 1 || !strings.Contains(got[0].Msg, "apex NS records are left as they are; Error: ")) {
+				t.Errorf("registrar corrections = %+v, want the listing error and what happens to the NS records", got)
+			}
+		})
 	}
 }
