@@ -22,6 +22,7 @@ This table lists what each level prints. "if" means only if it is non-zero (or, 
 | Item | Description | `--brief` | default | `--full` | `--debug` |
 |---|---|---|---|---|---|
 | `phase` | Phase title | on | on | on | on |
+| `plan` | The plan: what will be gathered and changed |  |  | on | on |
 | `wait` | Awaiting concurrent items |  |  |  | on |
 | `headzone` | Zone heading (If: only if the zone has corrections) | if | always | always | always |
 | `providerhead` | DNS provider heading (If: only if it has corrections) | if | if | always | always |

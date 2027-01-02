@@ -256,12 +256,10 @@ func run(args PreviewArgs, push bool, interactive bool, out printer.CLI, report 
 		return nil
 	}
 
-	// TODO: The plan is printed for every preset while the phases are
-	// being written. Decide which Item it belongs to.
 	o.Phase("GATHER PHASE:")
-	o.Printf("%s", FormatPlan(plan))
+	PrintPlan(o, plan)
 	o.Phase("CHANGE PHASE:")
-	o.Printf("%s", FormatZones(plan))
+	PrintZones(o, plan)
 
 	// // Group configured providers by provider type and credential entry, then
 	// // list the zones that use each combination.

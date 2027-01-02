@@ -17,6 +17,7 @@ func runScenario(o *Output, nErrors int) {
 
 	o.BasicOp("Reading dnsconfig.js\n")
 	o.DebugOp("Gathering example.com at bind\n")
+	o.Plan("BIND\n  bind\n    example.com\n")
 	o.Phase("PHASE 1: GATHERING data")
 	o.Wait("concurrent gathering(s)")
 	o.Phase("PHASE 2: CORRECTIONS")
@@ -72,6 +73,9 @@ WARNING: something odd
 Done. 2 corrections.
 `},
 		{PresetFull, `Reading dnsconfig.js
+BIND
+  bind
+    example.com
 PHASE 1: GATHERING data
 PHASE 2: CORRECTIONS
 ******************** Domain: example.com
@@ -97,6 +101,9 @@ Completed with 0 errors.
 		// --debug starts each line with the slug of what printed it.
 		{PresetDebug, `[basicops]           Reading dnsconfig.js
 [debugops]           Gathering example.com at bind
+[plan]               BIND
+[plan]                 bind
+[plan]                   example.com
 [phase]              PHASE 1: GATHERING data
 [wait]               Waiting for concurrent gathering(s) to complete...
 [phase]              PHASE 2: CORRECTIONS

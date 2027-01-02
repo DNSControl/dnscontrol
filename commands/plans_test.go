@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"bytes"
 	_ "embed"
 	"encoding/json"
 	"strings"
@@ -8,6 +9,7 @@ import (
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/js"
+	"github.com/DNSControl/dnscontrol/v5/pkg/printer"
 )
 
 //go:embed testdata/plans/dnsconfig.js
@@ -47,7 +49,41 @@ func loadPlanTestConfigAndCreds(t *testing.T) (*models.DNSConfig, map[string]map
 	return cfg, creds
 }
 
-func TestFormatPlan(t *testing.T) {
+// planText returns what PrintPlan prints with --full.
+func planText(plan Plan) string {
+	var buf bytes.Buffer
+	PrintPlan(printer.NewOutput(&buf, printer.PresetFull), plan)
+	return buf.String()
+}
+
+// zonesText returns what PrintZones prints with --full.
+func zonesText(plan Plan) string {
+	var buf bytes.Buffer
+	PrintZones(printer.NewOutput(&buf, printer.PresetFull), plan)
+	return buf.String()
+}
+
+// TestPrintPlanPresets checks that the plan is printed only with --full
+// and --debug, and labelled with --debug.
+func TestPrintPlanPresets(t *testing.T) {
+	plan := GeneratePlan(loadPlanTestConfig(t), nil)
+	for _, p := range []printer.Preset{printer.PresetBrief, printer.PresetDefault} {
+		var buf bytes.Buffer
+		o := printer.NewOutput(&buf, p)
+		PrintPlan(o, plan)
+		PrintZones(o, plan)
+		if buf.Len() != 0 {
+			t.Errorf("%s: printed the plan:\n%s", p, buf.String())
+		}
+	}
+	var buf bytes.Buffer
+	PrintZones(printer.NewOutput(&buf, printer.PresetDebug), plan)
+	if got := buf.String(); !strings.HasPrefix(got, "[plan]               other.org (gandi)\n[plan]                 gandi2\n") {
+		t.Errorf("--debug: got:\n%s", got)
+	}
+}
+
+func TestPrintPlan(t *testing.T) {
 	plan := GeneratePlan(loadPlanTestConfig(t), nil)
 
 	want := `GANDI_V5
@@ -65,8 +101,8 @@ BIND
 (no DNS provider)
     parked.net (gandi)
 `
-	if got := FormatPlan(plan); got != want {
-		t.Errorf("FormatPlan() mismatch:\n--- got ---\n%s--- want ---\n%s", got, want)
+	if got := planText(plan); got != want {
+		t.Errorf("PrintPlan() mismatch:\n--- got ---\n%s--- want ---\n%s", got, want)
 	}
 }
 
@@ -133,7 +169,7 @@ func TestGeneratePlanZoneDetails(t *testing.T) {
 	}
 }
 
-func TestFormatZones(t *testing.T) {
+func TestPrintZones(t *testing.T) {
 	plan := GeneratePlan(loadPlanTestConfig(t), nil)
 
 	// Zones in dnsconfig.js order; SERVICE()s in the order they are called.
@@ -149,8 +185,8 @@ parked.net (gandi)
 slow.org
   slow
 `
-	if got := FormatZones(plan); got != want {
-		t.Errorf("FormatZones() mismatch:\n--- got ---\n%s--- want ---\n%s", got, want)
+	if got := zonesText(plan); got != want {
+		t.Errorf("PrintZones() mismatch:\n--- got ---\n%s--- want ---\n%s", got, want)
 	}
 }
 
@@ -324,7 +360,7 @@ func TestGeneratePlanFilters(t *testing.T) {
 	}
 }
 
-func TestFormatPlanSkips(t *testing.T) {
+func TestPrintPlanSkips(t *testing.T) {
 	cfg, creds := loadPlanTestConfigAndCreds(t)
 	args := PlanFilterArgs{Zones: "other.org,parked.net", UpdateRecords: "!PROVIDER=gandi2", UpdateDelegations: "none"}
 
@@ -342,16 +378,16 @@ func TestFormatPlanSkips(t *testing.T) {
 (no DNS provider)
     parked.net (gandi)
 `
-	if got := FormatPlan(plan); got != wantPlan {
-		t.Errorf("FormatPlan() mismatch:\n--- got ---\n%s--- want ---\n%s", got, wantPlan)
+	if got := planText(plan); got != wantPlan {
+		t.Errorf("PrintPlan() mismatch:\n--- got ---\n%s--- want ---\n%s", got, wantPlan)
 	}
 	wantZones := `other.org (gandi) [skip: delegation]
   gandi2
   gandi
 parked.net (gandi) [skip: delegation]
 `
-	if got := FormatZones(plan); got != wantZones {
-		t.Errorf("FormatZones() mismatch:\n--- got ---\n%s--- want ---\n%s", got, wantZones)
+	if got := zonesText(plan); got != wantZones {
+		t.Errorf("PrintZones() mismatch:\n--- got ---\n%s--- want ---\n%s", got, wantZones)
 	}
 
 	// With populate on, they are.
@@ -360,8 +396,8 @@ parked.net (gandi) [skip: delegation]
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := FormatPlan(GeneratePlan(cfg, pf))
+	got := planText(GeneratePlan(cfg, pf))
 	if !strings.Contains(got, "other.org (gandi) [skip: populate, records]\n") {
-		t.Errorf("FormatPlan() does not show the populate skip:\n%s", got)
+		t.Errorf("PrintPlan() does not show the populate skip:\n%s", got)
 	}
 }

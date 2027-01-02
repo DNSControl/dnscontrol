@@ -58,6 +58,7 @@ type Item int
 // The Items. Keep in the order of itemTable.
 const (
 	ItemPhase              Item = iota // Phase title.
+	ItemPlan                           // The plan: what will be gathered and changed.
 	ItemWait                           // Awaiting concurrent items.
 	ItemHeadZone                       // Zone heading.
 	ItemProviderHead                   // DNS provider heading.
@@ -102,6 +103,7 @@ type ItemInfo struct {
 // default, --brief, --full, --debug.
 var itemTable = [numItems]ItemInfo{
 	ItemPhase:              {"phase", "Phase title", false, [numPresets]Mode{Always, Always, Always, Always}},
+	ItemPlan:               {"plan", "The plan: what will be gathered and changed", false, [numPresets]Mode{Off, Off, Always, Always}},
 	ItemWait:               {"wait", "Awaiting concurrent items", false, [numPresets]Mode{Off, Off, Off, Always}},
 	ItemHeadZone:           {"headzone", "Zone heading (If: only if the zone has corrections)", true, [numPresets]Mode{Always, If, Always, Always}},
 	ItemProviderHead:       {"providerhead", "DNS provider heading (If: only if it has corrections)", true, [numPresets]Mode{If, If, Always, Always}},
@@ -289,6 +291,13 @@ func (o *Output) Errorf(format string, args ...any) { o.printf("error", "ERROR: 
 func (o *Output) Phase(title string) {
 	if o.show(ItemPhase, 1) {
 		o.printf(ItemPhase.Info().Slug, "%s\n", title)
+	}
+}
+
+// Plan prints a line of the plan (ItemPlan).
+func (o *Output) Plan(format string, args ...any) {
+	if o.show(ItemPlan, 1) {
+		o.printf(ItemPlan.Info().Slug, format, args...)
 	}
 }
 

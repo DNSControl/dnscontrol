@@ -1,10 +1,10 @@
 package commands
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
+	"github.com/DNSControl/dnscontrol/v5/pkg/printer"
 	"github.com/DNSControl/dnscontrol/v5/pkg/zonefilter"
 )
 
@@ -153,23 +153,23 @@ func registrarName(dc *models.DomainConfig) string {
 // IsEmpty reports whether the plan has nothing in it.
 func (p Plan) IsEmpty() bool { return len(p.Zones) == 0 }
 
-// FormatPlan renders the GATHER PHASE as text: provider types, then the
+// PrintPlan prints the GATHER PHASE of the plan as printer.ItemPlan lines
+// (printed only with --full and --debug): provider types, then the
 // credentials entries of each, then the zones (by UniqueName) of each
 // entry, one per line. A zone whose registrar is not NONE is followed by
 // the registrar's credentials entry name in parentheses, and then by the
 // phases it skips, if any. Zones with no SERVICE() are listed under
 // "(no DNS provider)", with no credentials entry line.
-func FormatPlan(plan Plan) string {
-	var b strings.Builder
+func PrintPlan(o *printer.Output, plan Plan) {
 	for _, pp := range plan.Providers {
 		if pp.ProviderType == NoDNSProvider {
-			fmt.Fprintf(&b, "(no DNS provider)\n")
+			o.Plan("(no DNS provider)\n")
 		} else {
-			fmt.Fprintf(&b, "%s\n", pp.ProviderType)
+			o.Plan("%s\n", pp.ProviderType)
 		}
 		for _, cp := range pp.Creds {
 			if cp.CredEntry != NoDNSProvider {
-				fmt.Fprintf(&b, "  %s\n", cp.CredEntry)
+				o.Plan("  %s\n", cp.CredEntry)
 			}
 			for _, zp := range cp.Zones {
 				var skips []string
@@ -181,32 +181,30 @@ func FormatPlan(plan Plan) string {
 						skips = append(skips, "records")
 					}
 				}
-				fmt.Fprintf(&b, "    %s%s\n", zoneLabel(zp.UniqueName, zp.Domain.RegistrarInstance), skipLabel(skips))
+				o.Plan("    %s%s\n", zoneLabel(zp.UniqueName, zp.Domain.RegistrarInstance), skipLabel(skips))
 			}
 		}
 	}
-	return b.String()
 }
 
-// FormatZones renders the CHANGE PHASE as text: each zone (by UniqueName)
+// PrintZones prints the CHANGE PHASE of the plan as printer.ItemPlan
+// lines (printed only with --full and --debug): each zone (by UniqueName)
 // in dnsconfig.js order, followed by the credentials entries of its
 // SERVICE()s that are in the plan, one per line, in the order the SERVICE()
 // calls appear. A zone whose registrar is not NONE is followed by the
 // registrar's credentials entry name in parentheses, and then by
 // "[skip: delegation]" if --update-delegations skips it.
-func FormatZones(plan Plan) string {
-	var b strings.Builder
+func PrintZones(o *printer.Output, plan Plan) {
 	for _, zc := range plan.Zones {
 		var skips []string
 		if zc.SkipDelegation {
 			skips = append(skips, "delegation")
 		}
-		fmt.Fprintf(&b, "%s%s\n", zoneLabel(zc.UniqueName, zc.Domain.RegistrarInstance), skipLabel(skips))
+		o.Plan("%s%s\n", zoneLabel(zc.UniqueName, zc.Domain.RegistrarInstance), skipLabel(skips))
 		for _, p := range zc.DNSProviders {
-			fmt.Fprintf(&b, "  %s\n", p.Name)
+			o.Plan("  %s\n", p.Name)
 		}
 	}
-	return b.String()
 }
 
 // skipLabel returns " [skip: a, b]", or "" if skips is empty.
