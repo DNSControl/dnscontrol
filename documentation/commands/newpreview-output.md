@@ -10,7 +10,7 @@ replace `preview` and `push`. Their output may change in incompatible ways.
 * `--brief`: only what changes. Headings and counts are printed only if they are non-zero.
 * the default, if no flag is given.
 * `--full`: every heading and count, even if zero, plus basic operations and statistics.
-* `--debug` (a [global flag](globalflags.md): `dnscontrol --debug newpreview`): everything. It overrides `--brief` and `--full`.
+* `--debug` (a [global flag](globalflags.md): `dnscontrol --debug newpreview`): everything. It overrides `--brief` and `--full`. Each line starts with the name of the item (in the table below) that printed it, such as `[numcorr]`. Warnings, errors and informational messages are labelled `[warning]`, `[error]` and `[report]`. Output that is not one of these items, including provider debug messages, has no label.
 
 `--brief` and `--full` can not be used together. Everything is printed to standard output. Errors and warnings are always printed.
 

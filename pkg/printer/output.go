@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"sync"
 
 	"github.com/DNSControl/dnscontrol/v5/models"
 )
@@ -162,23 +163,36 @@ func ApplyPreset(p Preset, reportMax int) {
 	SkinnyReport = p.Mode(ItemIgnored) != Always
 	showFileCreation = p.Mode(ItemFileCreation) != Off
 	showFileCreationNeeded = p.Mode(ItemFileCreationNeeded) != Off
+	labelFileMessages = p == PresetDebug
 }
 
 // ReportIgnored is false to leave out the report of ignored/NO_PURGE'd
 // records (pkg/diff2). The old preview/push leave it true.
 var ReportIgnored = true
 
-// The old preview/push print both file messages; ApplyPreset changes this.
+// The old preview/push print both file messages, unlabelled; ApplyPreset
+// changes this.
 var (
 	showFileCreation       = true
 	showFileCreationNeeded = true
+	labelFileMessages      = false
 )
+
+// printLabelled prints to DefaultPrinter, with --debug labelling each line
+// with its slug. It assumes the text ends its line.
+func printLabelled(it Item, format string, args ...any) {
+	s := fmt.Sprintf(format, args...)
+	if labelFileMessages {
+		s, _ = labelLines(it.Info().Slug, s, false)
+	}
+	DefaultPrinter.Printf("%s", s)
+}
 
 // FileCreation prints news that a file or directory is being created
 // (ItemFileCreation). It is for providers, such as BIND, that write files.
 func FileCreation(format string, args ...any) {
 	if showFileCreation {
-		DefaultPrinter.Printf(format, args...)
+		printLabelled(ItemFileCreation, format, args...)
 	}
 }
 
@@ -186,15 +200,20 @@ func FileCreation(format string, args ...any) {
 // exist and will be created (ItemFileCreationNeeded).
 func FileCreationNeeded(format string, args ...any) {
 	if showFileCreationNeeded {
-		DefaultPrinter.Printf(format, args...)
+		printLabelled(ItemFileCreationNeeded, format, args...)
 	}
 }
 
 // Output is the printer of newpreview/newpush. Each method prints one
 // Item, if the preset says so. Printf, Warnf and Errorf always print.
+// With --debug, each line starts with the slug of the Item that printed
+// it ("[numcorr]"), or "[warning]", "[error]" or "[report]".
 type Output struct {
 	w      io.Writer
 	preset Preset
+
+	mu      sync.Mutex // Protects midLine and keeps lines whole.
+	midLine bool       // The last text printed did not end its line.
 }
 
 // NewOutput returns an Output that writes to w what p selects.
@@ -216,30 +235,67 @@ func (o *Output) show(it Item, n int) bool {
 	return false
 }
 
-func (o *Output) printf(format string, args ...any) {
-	fmt.Fprintf(o.w, format, args...)
+// printf prints. With --debug, each line starts with label (see labelLines).
+func (o *Output) printf(label, format string, args ...any) {
+	s := fmt.Sprintf(format, args...)
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if o.preset == PresetDebug {
+		s, o.midLine = labelLines(label, s, o.midLine)
+	}
+	io.WriteString(o.w, s)
+}
+
+// labelWidth is the width of the longest label, "[filecreationneeded]".
+const labelWidth = len("[filecreationneeded]")
+
+// labelLines starts each line of s with "[label]", padded so that the
+// text after it lines up. An empty label is replaced by blanks. midLine
+// says that the last text printed did not end its line, so the first line
+// of s continues it and gets no label. It returns the labelled text, and
+// whether it too ends in the middle of a line.
+func labelLines(label, s string, midLine bool) (string, bool) {
+	if s == "" {
+		return s, midLine
+	}
+	prefix := strings.Repeat(" ", labelWidth+1)
+	if label != "" {
+		prefix = fmt.Sprintf("%-*s ", labelWidth, "["+label+"]")
+	}
+	var b strings.Builder
+	for line := range strings.SplitAfterSeq(s, "\n") {
+		if line == "" {
+			continue // After the final "\n".
+		}
+		if !midLine {
+			b.WriteString(prefix)
+		}
+		b.WriteString(line)
+		midLine = !strings.HasSuffix(line, "\n")
+	}
+	return b.String(), midLine
 }
 
 // Printf always prints. Use it only for output that is not an Item.
-func (o *Output) Printf(format string, args ...any) { o.printf(format, args...) }
+func (o *Output) Printf(format string, args ...any) { o.printf("", format, args...) }
 
 // Warnf always prints a warning.
-func (o *Output) Warnf(format string, args ...any) { o.printf("WARNING: "+format, args...) }
+func (o *Output) Warnf(format string, args ...any) { o.printf("warning", "WARNING: "+format, args...) }
 
 // Errorf always prints an error.
-func (o *Output) Errorf(format string, args ...any) { o.printf("ERROR: "+format, args...) }
+func (o *Output) Errorf(format string, args ...any) { o.printf("error", "ERROR: "+format, args...) }
 
 // Phase prints a phase title (ItemPhase).
 func (o *Output) Phase(title string) {
 	if o.show(ItemPhase, 1) {
-		o.printf("%s\n", title)
+		o.printf(ItemPhase.Info().Slug, "%s\n", title)
 	}
 }
 
 // Wait prints that we are waiting for concurrent work (ItemWait).
 func (o *Output) Wait(what string) {
 	if o.show(ItemWait, 1) {
-		o.printf("Waiting for %s to complete...\n", what)
+		o.printf(ItemWait.Info().Slug, "Waiting for %s to complete...\n", what)
 	}
 }
 
@@ -247,7 +303,7 @@ func (o *Output) Wait(what string) {
 // corrections (ItemHeadZone).
 func (o *Output) ZoneHeading(dc *models.DomainConfig, nCorrections int) {
 	if o.show(ItemHeadZone, nCorrections) {
-		o.printf("******************** Domain: %s\n", dc.DisplayName)
+		o.printf(ItemHeadZone.Info().Slug, "******************** Domain: %s\n", dc.DisplayName)
 	}
 }
 
@@ -255,7 +311,7 @@ func (o *Output) ZoneHeading(dc *models.DomainConfig, nCorrections int) {
 // nCorrections corrections (ItemProviderHead).
 func (o *Output) ProviderHeading(name string, nCorrections int) {
 	if o.show(ItemProviderHead, nCorrections) {
-		o.printf("----- DNS Provider: %s...\n", name)
+		o.printf(ItemProviderHead.Info().Slug, "----- DNS Provider: %s...\n", name)
 	}
 }
 
@@ -263,7 +319,7 @@ func (o *Output) ProviderHeading(name string, nCorrections int) {
 // nCorrections corrections (ItemRegistrarHead).
 func (o *Output) RegistrarHeading(name string, nCorrections int) {
 	if o.show(ItemRegistrarHead, nCorrections) {
-		o.printf("----- Registrar: %s...\n", name)
+		o.printf(ItemRegistrarHead.Info().Slug, "----- Registrar: %s...\n", name)
 	}
 }
 
@@ -271,14 +327,14 @@ func (o *Output) RegistrarHeading(name string, nCorrections int) {
 // registrar (ItemNumCorr).
 func (o *Output) NumCorrections(name string, n int) {
 	if o.show(ItemNumCorr, n) {
-		o.printf("%d correction%s (%s)\n", n, plural(n), name)
+		o.printf(ItemNumCorr.Info().Slug, "%d correction%s (%s)\n", n, plural(n), name)
 	}
 }
 
 // Correction prints the i'th (from 0) correction (ItemDiffs).
 func (o *Output) Correction(i int, c *models.Correction) {
 	if o.show(ItemDiffs, 1) {
-		o.printf("#%d: %s\n", i+1, c.Msg)
+		o.printf(ItemDiffs.Info().Slug, "#%d: %s\n", i+1, c.Msg)
 	}
 }
 
@@ -287,13 +343,13 @@ func (o *Output) Correction(i int, c *models.Correction) {
 // warnings. The report of ignored records among them is controlled by
 // ApplyPreset.
 func (o *Output) Report(i int, c *models.Correction) {
-	o.printf("INFO#%d: %s\n", i+1, c.Msg)
+	o.printf("report", "INFO#%d: %s\n", i+1, c.Msg)
 }
 
 // TotalCorrections prints the total number of corrections (ItemTotalCor).
 func (o *Output) TotalCorrections(n int) {
 	if o.show(ItemTotalCor, 1) {
-		o.printf("Done. %d correction%s.\n", n, plural(n))
+		o.printf(ItemTotalCor.Info().Slug, "Done. %d correction%s.\n", n, plural(n))
 	}
 }
 
@@ -301,28 +357,28 @@ func (o *Output) TotalCorrections(n int) {
 // (ItemBasicOps).
 func (o *Output) BasicOp(format string, args ...any) {
 	if o.show(ItemBasicOps, 1) {
-		o.printf(format, args...)
+		o.printf(ItemBasicOps.Info().Slug, format, args...)
 	}
 }
 
 // DebugOp prints a detailed operation (ItemDebugOps).
 func (o *Output) DebugOp(format string, args ...any) {
 	if o.show(ItemDebugOps, 1) {
-		o.printf(format, args...)
+		o.printf(ItemDebugOps.Info().Slug, format, args...)
 	}
 }
 
 // InaccurateStats prints the "Inaccurate statistics" line (ItemInaccurateStats).
 func (o *Output) InaccurateStats(stats string) {
 	if o.show(ItemInaccurateStats, 1) {
-		o.printf("Inaccurate statistics: %s\n", stats)
+		o.printf(ItemInaccurateStats.Info().Slug, "Inaccurate statistics: %s\n", stats)
 	}
 }
 
 // Completed prints the "completed with N errors" line (ItemCompleted).
 func (o *Output) Completed(nErrors int) {
 	if o.show(ItemCompleted, nErrors) {
-		o.printf("Completed with %d error%s.\n", nErrors, plural(nErrors))
+		o.printf(ItemCompleted.Info().Slug, "Completed with %d error%s.\n", nErrors, plural(nErrors))
 	}
 }
 

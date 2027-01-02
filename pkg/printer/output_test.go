@@ -94,30 +94,31 @@ Done. 2 corrections.
 Inaccurate statistics: 2 zones
 Completed with 0 errors.
 `},
-		{PresetDebug, `Reading dnsconfig.js
-Gathering example.com at bind
-PHASE 1: GATHERING data
-Waiting for concurrent gathering(s) to complete...
-PHASE 2: CORRECTIONS
-******************** Domain: example.com
------ DNS Provider: bind...
-2 corrections (bind)
-#1: + CREATE www.example.com A 192.0.2.1
-#2: - DELETE old.example.com A 192.0.2.2
-INFO#1: 1 records not being deleted because of NO_PURGE:
------ DNS Provider: gandi...
-0 corrections (gandi)
------ Registrar: gandi...
-0 corrections (gandi)
-******************** Domain: example.org
------ DNS Provider: bind...
-0 corrections (bind)
------ Registrar: gandi...
-0 corrections (gandi)
-WARNING: something odd
-Done. 2 corrections.
-Inaccurate statistics: 2 zones
-Completed with 0 errors.
+		// --debug starts each line with the slug of what printed it.
+		{PresetDebug, `[basicops]           Reading dnsconfig.js
+[debugops]           Gathering example.com at bind
+[phase]              PHASE 1: GATHERING data
+[wait]               Waiting for concurrent gathering(s) to complete...
+[phase]              PHASE 2: CORRECTIONS
+[headzone]           ******************** Domain: example.com
+[providerhead]       ----- DNS Provider: bind...
+[numcorr]            2 corrections (bind)
+[diffs]              #1: + CREATE www.example.com A 192.0.2.1
+[diffs]              #2: - DELETE old.example.com A 192.0.2.2
+[report]             INFO#1: 1 records not being deleted because of NO_PURGE:
+[providerhead]       ----- DNS Provider: gandi...
+[numcorr]            0 corrections (gandi)
+[registrarhead]      ----- Registrar: gandi...
+[numcorr]            0 corrections (gandi)
+[headzone]           ******************** Domain: example.org
+[providerhead]       ----- DNS Provider: bind...
+[numcorr]            0 corrections (bind)
+[registrarhead]      ----- Registrar: gandi...
+[numcorr]            0 corrections (gandi)
+[warning]            WARNING: something odd
+[totalcor]           Done. 2 corrections.
+[inaccuratestats]    Inaccurate statistics: 2 zones
+[completed]          Completed with 0 errors.
 `},
 	}
 	for _, tt := range tests {
@@ -135,7 +136,11 @@ func TestOutputCompletedWithErrors(t *testing.T) {
 	for p := range numPresets {
 		var buf bytes.Buffer
 		NewOutput(&buf, p).Completed(1)
-		if got := buf.String(); got != "Completed with 1 error.\n" {
+		want := "Completed with 1 error.\n"
+		if p == PresetDebug {
+			want = "[completed]          " + want
+		}
+		if got := buf.String(); got != want {
 			t.Errorf("%s: Completed(1) printed %q", p, got)
 		}
 	}
@@ -221,11 +226,11 @@ func TestPresetTableMarkdown(t *testing.T) {
 func saveGlobals(t *testing.T) {
 	t.Helper()
 	maxReport, reportIgnored, skinny := MaxReport, ReportIgnored, SkinnyReport
-	creation, needed := showFileCreation, showFileCreationNeeded
+	creation, needed, label := showFileCreation, showFileCreationNeeded, labelFileMessages
 	w := DefaultPrinter.Writer
 	t.Cleanup(func() {
 		MaxReport, ReportIgnored, SkinnyReport = maxReport, reportIgnored, skinny
-		showFileCreation, showFileCreationNeeded = creation, needed
+		showFileCreation, showFileCreationNeeded, labelFileMessages = creation, needed, label
 		DefaultPrinter.Writer = w
 	})
 }
@@ -257,8 +262,8 @@ func TestFileCreationMessages(t *testing.T) {
 	var buf bytes.Buffer
 	DefaultPrinter.Writer = &buf
 
-	// Before ApplyPreset (the old preview/push), both are printed.
-	showFileCreation, showFileCreationNeeded = true, true
+	// Before ApplyPreset (the old preview/push), both are printed, unlabelled.
+	showFileCreation, showFileCreationNeeded, labelFileMessages = true, true, false
 	FileCreationNeeded("needed\n")
 	FileCreation("created\n")
 	if got := buf.String(); got != "needed\ncreated\n" {
@@ -271,5 +276,53 @@ func TestFileCreationMessages(t *testing.T) {
 	FileCreation("created\n")
 	if got := buf.String(); got != "created\n" {
 		t.Errorf("default preset: got %q", got)
+	}
+
+	// --debug prints both, labelled.
+	buf.Reset()
+	ApplyPreset(PresetDebug, 5)
+	FileCreationNeeded("needed\n")
+	FileCreation("created\n")
+	if got := buf.String(); got != "[filecreationneeded] needed\n[filecreation]       created\n" {
+		t.Errorf("--debug preset: got %q", got)
+	}
+}
+
+func TestLabelLines(t *testing.T) {
+	tests := []struct {
+		label, s    string
+		midLine     bool
+		want        string
+		wantMidLine bool
+	}{
+		{"diffs", "one\n", false, "[diffs]              one\n", false},
+		{"diffs", "one\ntwo\n", false, "[diffs]              one\n[diffs]              two\n", false},
+		{"wait", "Waiting...", false, "[wait]               Waiting...", true},
+		{"wait", "DONE\n", true, "DONE\n", false}, // Continues the line.
+		{"wait", " more\nnext\n", true, " more\n[wait]               next\n", false},
+		{"", "plain\n", false, "                     plain\n", false},
+		{"diffs", "", true, "", true},
+		{"filecreationneeded", "x\n", false, "[filecreationneeded] x\n", false},
+	}
+	for _, tt := range tests {
+		got, gotMid := labelLines(tt.label, tt.s, tt.midLine)
+		if got != tt.want || gotMid != tt.wantMidLine {
+			t.Errorf("labelLines(%q, %q, %v) = %q, %v; want %q, %v", tt.label, tt.s, tt.midLine, got, gotMid, tt.want, tt.wantMidLine)
+		}
+	}
+}
+
+func TestOutputDebugMultiLine(t *testing.T) {
+	var buf bytes.Buffer
+	o := NewOutput(&buf, PresetDebug)
+	o.Correction(0, &models.Correction{Msg: "MODIFY www A\n  - 192.0.2.1\n  + 192.0.2.2"})
+	o.Printf("partial")
+	o.Printf(" line\n")
+	want := "[diffs]              #1: MODIFY www A\n" +
+		"[diffs]                - 192.0.2.1\n" +
+		"[diffs]                + 192.0.2.2\n" +
+		"                     partial line\n"
+	if got := buf.String(); got != want {
+		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}
 }
