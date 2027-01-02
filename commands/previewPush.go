@@ -47,7 +47,9 @@ type PreviewArgs struct {
 	NoPopulate        bool
 	PopulateOnPreview bool
 	Report            string
+	Brief             bool
 	Full              bool
+	ReportMax         int
 }
 
 // ReportItem is a record of corrections for a particular domain/provider/registrar.
@@ -110,18 +112,20 @@ func (args *PreviewArgs) flags() []cli.Flag {
 		Usage:       `Auto-create zones on preview`,
 	})
 	flags = append(flags, &cli.BoolFlag{
+		Name:        "brief",
+		Destination: &args.Brief,
+		Usage:       `Print only what changes: headings and counts only if non-zero`,
+	})
+	flags = append(flags, &cli.BoolFlag{
 		Name:        "full",
 		Destination: &args.Full,
-		Usage:       `Add headings, providers names, notifications of no changes, etc`,
+		Usage:       `Print all headings and counts, even if zero, and basic operations (the global --debug prints everything)`,
 	})
 	flags = append(flags, &cli.IntFlag{
-		Name:   "reportmax",
-		Hidden: false,
-		Usage:  `Limit the IGNORE/NO_PURGE report to this many lines (Expermental. Will change in the future.)`,
-		Action: func(ctx context.Context, c *cli.Command, maxreport int) error {
-			printer.MaxReport = maxreport
-			return nil
-		},
+		Name:        "reportmax",
+		Destination: &args.ReportMax,
+		Value:       5,
+		Usage:       `Limit the IGNORE/NO_PURGE report to this many lines per zone (--full and --debug show all)`,
 	})
 	flags = append(flags, &cli.BoolFlag{
 		Name:   "disable-list-zones",
@@ -188,21 +192,26 @@ func Push(args PushArgs) error {
 
 // run is the main routine common to preview/push.
 func run(args PreviewArgs, push bool, interactive bool, out printer.CLI, report string) error {
-	// This is a hack until we have the new printer replacement.
-	printer.SkinnyReport = !args.Full
-	fullMode := args.Full
+	// Decide what to print. The global --debug overrides --brief/--full.
+	preset, err := printer.ChoosePreset(args.Brief, args.Full, printer.DefaultPrinter.Verbose)
+	if err != nil {
+		return err
+	}
+	printer.ApplyPreset(preset, args.ReportMax)
+	o := printer.NewOutput(printer.DefaultPrinter.Writer, preset)
+	_ = out // Replaced by o; the commented-out code below still refers to it.
 
 	// if obsoleteDiff2FlagUsed {
 	// 	printer.Println("WARNING: Please remove obsolete --diff2 flag. This will be an error in v5 or later. See https://github.com/DNSControl/dnscontrol/issues/2262")
 	// }
 
-	out.PrintfIf(fullMode, "Reading dnsconfig.js or equiv.\n")
+	o.BasicOp("Reading dnsconfig.js or equiv.\n")
 	cfg, err := GetDNSConfig(args.GetDNSConfigArgs)
 	if err != nil {
 		return err
 	}
 
-	out.PrintfIf(fullMode, "Reading creds: %q\n", args.CredsFile)
+	o.BasicOp("Reading creds: %q\n", args.CredsFile)
 	providerConfigs, err := credsfile.LoadProviderConfigs(args.CredsFile)
 	if err != nil {
 		return err
@@ -210,7 +219,7 @@ func run(args PreviewArgs, push bool, interactive bool, out printer.CLI, report 
 	// Replace "-" provider types with the TYPE from creds.json.
 	msgs, err := populateProviderTypes(cfg, providerConfigs)
 	if len(msgs) != 0 {
-		fmt.Fprintln(os.Stderr, strings.Join(msgs, "\n"))
+		o.Printf("%s\n", strings.Join(msgs, "\n"))
 	}
 	if err != nil {
 		return err
@@ -218,7 +227,7 @@ func run(args PreviewArgs, push bool, interactive bool, out printer.CLI, report 
 
 	// Decide what is in the plan, and what each phase skips.
 	for _, w := range checkCredsNames(providerConfigs) {
-		out.Warnf("%s\n", w)
+		o.Warnf("%s\n", w)
 	}
 	if err := checkServiceNames(cfg); err != nil {
 		return err
@@ -234,22 +243,25 @@ func run(args PreviewArgs, push bool, interactive bool, out printer.CLI, report 
 		return err
 	}
 	for _, w := range warnings {
-		out.Warnf("%s\n", w)
+		o.Warnf("%s\n", w)
 	}
+	o.DebugOp("Generating the plan.\n")
 	plan := GeneratePlan(cfg, filters)
 	if len(cfg.Domains) == 0 {
-		out.Printf("INFO: dnsconfig.js defines no zones. Nothing to do.\n")
+		o.Printf("INFO: dnsconfig.js defines no zones. Nothing to do.\n")
 		return nil
 	}
 	if plan.IsEmpty() {
-		out.Printf("INFO: the filters (--zones, --providers) exclude every zone. Nothing to do.\n")
+		o.Printf("INFO: the filters (--zones, --providers) exclude every zone. Nothing to do.\n")
 		return nil
 	}
 
-	out.Printf("%s", "GATHER PHASE:\n")
-	out.Printf("%s", FormatPlan(plan))
-	out.Printf("%s", "CHANGE PHASE:\n")
-	out.Printf("%s", FormatZones(plan))
+	// TODO: The plan is printed for every preset while the phases are
+	// being written. Decide which Item it belongs to.
+	o.Phase("GATHER PHASE:")
+	o.Printf("%s", FormatPlan(plan))
+	o.Phase("CHANGE PHASE:")
+	o.Printf("%s", FormatZones(plan))
 
 	// // Group configured providers by provider type and credential entry, then
 	// // list the zones that use each combination.

@@ -223,6 +223,7 @@
 ## Commands
 
 * [preview/push](commands/preview-push.md)
+* [newpreview/newpush output](commands/newpreview-output.md)
 * [check-creds](commands/check-creds.md)
 * [get-zones](commands/get-zones.md)
 * [init](commands/init.md)

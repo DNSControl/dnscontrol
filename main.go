@@ -13,7 +13,7 @@ import (
 	"github.com/fatih/color"
 )
 
-//go:generate go run build/generate/generate.go build/generate/featureMatrix.go build/generate/functionTypes.go build/generate/dtsFile.go build/generate/ownersFile.go build/generate/labelerFile.go build/generate/readmeTable.go
+//go:generate go run build/generate/generate.go build/generate/featureMatrix.go build/generate/functionTypes.go build/generate/dtsFile.go build/generate/ownersFile.go build/generate/labelerFile.go build/generate/readmeTable.go build/generate/outputPresets.go
 //go:generate go run ./build/integrationprofiles
 
 func main() {

@@ -22,4 +22,7 @@ func main() {
 	if err := generateReadmeProvidersTable(); err != nil {
 		log.Fatal(err)
 	}
+	if err := generateOutputPresetsTable(); err != nil {
+		log.Fatal(err)
+	}
 }
