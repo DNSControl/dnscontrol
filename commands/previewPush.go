@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/DNSControl/dnscontrol/v5/models"
 	"github.com/DNSControl/dnscontrol/v5/pkg/bindserial"
 	"github.com/DNSControl/dnscontrol/v5/pkg/credsfile"
 	"github.com/DNSControl/dnscontrol/v5/pkg/printer"
@@ -190,56 +191,11 @@ func run(args PreviewArgs, push bool, interactive bool, out printer.CLI, report 
 	// 	printer.Println("WARNING: Please remove obsolete --diff2 flag. This will be an error in v5 or later. See https://github.com/DNSControl/dnscontrol/issues/2262")
 	// }
 
-	o.BasicOp("Reading dnsconfig.js or equiv.\n")
-	cfg, err := GetDNSConfig(args.GetDNSConfigArgs)
-	if err != nil {
+	ps, err := preparePlan(args.GetDNSConfigArgs, args.GetCredentialsArgs, args.PlanFilterArgs, args.NoPopulate, o)
+	if ps == nil || err != nil {
 		return err
 	}
-
-	o.BasicOp("Reading creds: %q\n", args.CredsFile)
-	providerConfigs, err := credsfile.LoadProviderConfigs(args.CredsFile)
-	if err != nil {
-		return err
-	}
-	// Replace "-" provider types with the TYPE from creds.json.
-	msgs, err := populateProviderTypes(cfg, providerConfigs)
-	if len(msgs) != 0 {
-		o.Printf("%s\n", strings.Join(msgs, "\n"))
-	}
-	if err != nil {
-		return err
-	}
-
-	// Decide what is in the plan, and what each phase skips.
-	for _, w := range checkCredsNames(providerConfigs) {
-		o.Warnf("%s\n", w)
-	}
-	if err := checkServiceNames(cfg); err != nil {
-		return err
-	}
-	if args.NoPopulate && args.PopulateZones != "" {
-		return errors.New("--no-populate and --populate-zones can not be used together; use --populate-zones=none")
-	}
-	// The populate phase runs in both preview and push unless --no-populate.
-	// push creates missing zones; preview creates them only with
-	// --populate-on-preview, and otherwise announces they would be created.
-	filters, warnings, err := compilePlanFilters(args.PlanFilterArgs, excludedByDefault(providerConfigs), !args.NoPopulate)
-	if err != nil {
-		return err
-	}
-	for _, w := range warnings {
-		o.Warnf("%s\n", w)
-	}
-	o.DebugOp("Generating the plan.\n")
-	plan := GeneratePlan(cfg, filters, o)
-	if len(cfg.Domains) == 0 {
-		o.Printf("INFO: dnsconfig.js defines no zones. Nothing to do.\n")
-		return nil
-	}
-	if plan.IsEmpty() {
-		o.Printf("INFO: the filters (--zones, --providers) exclude every zone. Nothing to do.\n")
-		return nil
-	}
+	cfg, providerConfigs, plan := ps.cfg, ps.providerConfigs, ps.plan
 
 	o.DebugOp("Initializing the DNS providers.\n")
 	if err := initPlanDrivers(cfg, providerConfigs, plan); err != nil {
@@ -1001,3 +957,68 @@ func run(args PreviewArgs, push bool, interactive bool, out printer.CLI, report 
 // func PInitializeProviders(cfg *models.DNSConfig, providerConfigs map[string]map[string]string, notifyFlag bool) (notifications.Notifier, error) {
 // 	return InitializeProviders(cfg, providerConfigs, notifyFlag)
 // }
+
+// planSetup is what preparePlan read and decided.
+type planSetup struct {
+	cfg             *models.DNSConfig
+	providerConfigs map[string]map[string]string
+	plan            Plan
+}
+
+// preparePlan reads dnsconfig.js and creds.json, checks them, and
+// generates the plan: the steps that do not call a provider's API. It
+// returns nil (and no error) if there is nothing to do, having said why.
+func preparePlan(cfgArgs GetDNSConfigArgs, credArgs GetCredentialsArgs, pfArgs PlanFilterArgs, noPopulate bool, o *printer.Output) (*planSetup, error) {
+	o.BasicOp("Reading dnsconfig.js or equiv.\n")
+	cfg, err := GetDNSConfig(cfgArgs)
+	if err != nil {
+		return nil, err
+	}
+
+	o.BasicOp("Reading creds: %q\n", credArgs.CredsFile)
+	providerConfigs, err := credsfile.LoadProviderConfigs(credArgs.CredsFile)
+	if err != nil {
+		return nil, err
+	}
+	// Replace "-" provider types with the TYPE from creds.json.
+	msgs, err := populateProviderTypes(cfg, providerConfigs)
+	if len(msgs) != 0 {
+		o.Printf("%s\n", strings.Join(msgs, "\n"))
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	// Decide what is in the plan, and what each phase skips.
+	for _, w := range checkCredsNames(providerConfigs) {
+		o.Warnf("%s\n", w)
+	}
+	if err := checkServiceNames(cfg); err != nil {
+		return nil, err
+	}
+	if noPopulate && pfArgs.PopulateZones != "" {
+		return nil, errors.New("--no-populate and --populate-zones can not be used together; use --populate-zones=none")
+	}
+	// The populate phase runs in both preview and push unless --no-populate.
+	// push creates missing zones; preview creates them only with
+	// --populate-on-preview, and otherwise announces they would be created.
+	filters, warnings, err := compilePlanFilters(pfArgs, excludedByDefault(providerConfigs), !noPopulate)
+	if err != nil {
+		return nil, err
+	}
+	for _, w := range warnings {
+		o.Warnf("%s\n", w)
+	}
+	o.DebugOp("Generating the plan.\n")
+	plan := GeneratePlan(cfg, filters, o)
+	if len(cfg.Domains) == 0 {
+		o.Printf("INFO: dnsconfig.js defines no zones. Nothing to do.\n")
+		return nil, nil
+	}
+	if plan.IsEmpty() {
+		o.Printf("INFO: the filters (--zones, --providers) exclude every zone. Nothing to do.\n")
+		return nil, nil
+	}
+
+	return &planSetup{cfg: cfg, providerConfigs: providerConfigs, plan: plan}, nil
+}
